@@ -48,3 +48,5 @@ todo.txt
 /Lecture-Notes/.build/
 /Lecture-Notes/artificial-intelligence.epub.tmp
 /Lecture-Notes/_minted/
+# the PDF is published as an asset of the GitHub release "lecture-notes"
+Lecture-Notes/artificial-intelligence.pdf

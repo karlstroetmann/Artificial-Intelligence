@@ -14,7 +14,7 @@ $\mathcal{G} = \langle G, e, \circ, i \rangle$
 \\[0.2cm]
 subject to the following conditions:
 \begin{enumerate}[(a)]
-    \item $G$ is a set, whose elements are referred to as \textcolor{blue}{group elements}.
+    \item $G$ is a set whose elements are referred to as \textcolor{blue}{group elements}.
     \item $e \in G$, signifying that $e$ is an element of $G$.
 
           The element $e$ is the \blue{neutral element} of $\mathcal{G}$.
@@ -80,7 +80,7 @@ The structure of this chapter is organized as follows:
 \section{Equational Proofs}
 This section defines the notion of an \blue{equational proof} precisely and discusses how equational proofs can
 be carried out via \blue{term rewriting}.  In order to do this, we have to define a number of more elementary
-notions like \blue{functions symbols}, \blue{variables}, \blue{terms}, and \blue{substitutions}.  We begin with 
+notions like \blue{function symbols}, \blue{variables}, \blue{terms}, and \blue{substitutions}.  We begin with 
 the notion of a signature.
 
 \begin{Definition}[Signature]
@@ -119,7 +119,7 @@ The signature of \blue{group theory} $\Sigma_G$ can be defined as follows:
 \end{enumerate}
 
 \noindent
-Having defined the notion of a signature we proceed to define terms.
+Having defined the notion of a signature, we proceed to define terms.
 
 \begin{Definition}[Term,  $\mathcal{T}_\Sigma$]
   If $\Sigma = \langle \mathcal{V}, \mathcal{F}, \textsl{arity} \rangle$ is a signature, the set of
@@ -148,8 +148,8 @@ Given the signature $\Sigma_G$ defined above, we have the following:
 
 \remark
 Later on we will often use an \blue{infix notation} for binary function symbols.  In general, if $f$ is a
-binary function symbol, then the term $f(t_1,t_2)$ is written as $t_1 \,f\; t_2$.  If this notation would
-result in an ambiguity because either $t_1$ or $t_2$ is also written in infix notation, then we use parenthesis
+binary function symbol, then the term $f(t_1,t_2)$ is written as $t_1 \,f\; t_2$.  If this notation
+resulted in an ambiguity because either $t_1$ or $t_2$ is also written in infix notation, then we use parentheses
 to resolve the ambiguity.  For example, we will write
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -172,7 +172,7 @@ We use the notation $s \approx t$ instead of the notation $s=t$ in order to dist
 $\Sigma$-\blue{equation} and the notion of \blue{equality} of terms.  So when $s$ and $t$ are $\Sigma$-terms and we
 write $s = t$ we do mean that $s$ and $t$ are literally the same terms, while writing $s \approx t$
 means that we are interested in the logical consequences that would follow from the assumption that the
-interpretation of $s$ and $t$ are the same in certain \blue{$\Sigma$-algebras}.  The notion of a $\Sigma$-algebra
+interpretations of $s$ and $t$ are the same in certain \blue{$\Sigma$-algebras}.  The notion of a $\Sigma$-algebra
 is defined next.  \eoxs
 
 \begin{Definition}[$\Sigma$-Algebra]
@@ -232,7 +232,7 @@ $\mathcal{J}(\circ)(x, y) := (x + y) \;\texttt{\%}\; 2$.
   \hspace*{1.3cm}
   $I: \mathcal{V}  \rightarrow A$
   \\[0.2cm]
-  that is the variable assignment $I$ maps every variable $v \in \mathcal{V}$ to a value in the set $A$.
+  that is, the variable assignment $I$ maps every variable $v \in \mathcal{V}$ to a value in the set $A$.
   
 \end{Definition}
 
@@ -260,7 +260,7 @@ $\mathcal{J}(\circ)(x, y) := (x + y) \;\texttt{\%}\; 2$.
 \end{Definition}
 
 \example
-Continuing the previous example we have the following:
+Continuing the previous example, we have the following:
 \begin{enumerate}
 \item $\textfrak{G} \models e \circ x \approx x$,
 \item $\textfrak{G} \models i(x) \circ x \approx e$,
@@ -287,7 +287,7 @@ This set of equations defines the variety of \blue{groups}.  You can check that 
 $\textfrak{G}$ is a member of this variety and hence it is a group.  
 \eoxs
 
-Given a set of $\Sigma$-equations $E$ it is natural to ask which other equations are \blue{logical consequences} of
+Given a set of $\Sigma$-equations $E$, it is natural to ask which other equations are \blue{logical consequences} of
 the equations in $E$.  This notion is defined below. 
 
 \begin{Definition}[Logical Consequence]
@@ -318,11 +318,11 @@ then we have
 $E \models x \circ i(x) \approx e$.  \eox
 
 The notion $E \models s \approx t$ is a \blue{semantic notion}.  We cannot hope to implement this notion directly
-because if a set of equations $E$ and a possible logical consequence $s \approx t$ is given, there are, in
+because if a set of equations $E$ and a possible logical consequence $s \approx t$ are given, there are, in
 general, infinitely many $\Sigma$-algebras that have to be checked.  Fortunately, the notion 
 $E \models s \approx t$ has a \blue{syntactical analog} $E \vdash s \approx t$ (read: $E$ proves $s \approx t$)
-that can be implemented and that is at least \blue{semi-decidable}, i.e.~we can create a program that given 
-a set of equations $E$ and an equation $s \approx t$ will return \texttt{True} if $E \vdash s \approx t$ holds, and will
+that can be implemented and that is at least \blue{semi-decidable}, i.e.~we can create a program that, given 
+a set of equations $E$ and an equation $s \approx t$, will return \texttt{True} if $E \vdash s \approx t$ holds, and will
 either return \texttt{False} or run forever if $E \vdash s \approx t$ does not hold.  Even more fortunately,
 \href{https://en.wikipedia.org/wiki/G%C3%B6del%27s_completeness_theorem}{G\"{o}del's completeness theorem} 
 implies that the syntactical notion coincides with the semantic notion, i.e.~we have
@@ -350,7 +350,7 @@ the notion of a \blue{substitution}.
   \hspace*{1.3cm}
   $\sigma = \{ x_1 \mapsto t_1, \cdots, x_n \mapsto t_n \}$.
   \\[0.2cm]
-  The set of all $\Sigma$-Substitutions is denoted as $\mathtt{Subst}(\Sigma)$.
+  The set of all $\Sigma$-substitutions is denoted as $\mathtt{Subst}(\Sigma)$.
   \eoxs
 \end{Definition}
 
@@ -368,7 +368,7 @@ by induction on $t$:
   Given a signature $\Sigma$ and a set of $\Sigma$-equations $E$, the notion
   $E \vdash s \approx t$ is defined inductively.
   \begin{enumerate}
-  \item $E \vdash s \approx t$ \quad for every $\Sigma$-equations $(s \approx t) \in E$. \hspace*{\fill} (\blue{Axioms})
+  \item $E \vdash s \approx t$ \quad for every $\Sigma$-equation $(s \approx t) \in E$. \hspace*{\fill} (\blue{Axioms})
   \item $E \vdash s \approx s$ \quad for every $\Sigma$-term $s$. \hspace*{\fill} (\blue{Reflexivity})
   \item If $E \vdash s \approx t$, then $E \vdash t \approx s$.  \hspace*{\fill} (\blue{Symmetry})
   \item If $E \vdash r \approx s$ and $E \vdash s \approx t$, then $E \vdash r \approx t$.  
@@ -389,13 +389,13 @@ The definition of $E \vdash s \approx t$ given above is due to
 
 \subsection{Term Rewriting}
 It turns out that, although it is possible to implement the notion $E \vdash s \approx t$ directly, it is much
-more efficient to refine this notion a little bit.  To this end we need to introduce the notion of a
+more efficient to refine this notion a little bit.  To this end, we need to introduce the notion of a
 \blue{position} $u$ in a term $t$, the notion of the \blue{subterm} of a given term $t$ at a given position,
 and the notion of \blue{replacing} a subterm at a given position by another term.  We define these notions
 next. 
 
 \begin{Definition}[Positions of a Term $t$, $\Pos(t)$] \hspace*{\fill} \\
-  Given a term $t$ the set of all \blue{positions} of $t$ is written as $\Pos(t)$ and is defined by
+  Given a term $t$, the set of all \blue{positions} of $t$ is written as $\Pos(t)$ and is defined by
   induction on $t$:
   \begin{enumerate}
   \item $\Pos(x) := \bigl\{ [\;] \bigr\}$ \quad for every variable $x$.
@@ -447,7 +447,7 @@ We also have
 $\bigl((x \circ y) \circ z\bigr)\bigl[[1] \mapsto y \circ x\bigr] = (y \circ x) \circ z$. \eox
 
 \begin{Definition}[$\leftrightarrow_E$]
-  Given a set of $\Sigma$-equations $E$ and two $\Sigma$-terms $s$ and $t$ we define that
+  Given a set of $\Sigma$-equations $E$ and two $\Sigma$-terms $s$ and $t$, we define that
   \\[0.2cm]
   \hspace*{1.3cm}
   $s \leftrightarrow_E t$
@@ -459,13 +459,13 @@ $\bigl((x \circ y) \circ z\bigr)\bigl[[1] \mapsto y \circ x\bigr] = (y \circ x) 
   \item $t = s[u \mapsto r\sigma]$. \eox
   \end{enumerate}
 \end{Definition}
-To put this is words: We have $s \leftrightarrow_E t$ iff there is an equation $l \approx r$ such that
+To put this in words: We have $s \leftrightarrow_E t$ iff there is an equation $l \approx r$ such that
 either the equation $l \approx r$ or the equation $r \approx l$ is an element of the set of equations $E$ and,
 furthermore, $s$ contains the subterm $l\sigma$ and $t$ results from $s$ by replacing the subterm $l\sigma$
 with the subterm $r\sigma$. 
 
 \example
-If we have $E = \bigl\{ i(x) \circ x \approx e \bigr\}$ then
+If we have $E = \bigl\{ i(x) \circ x \approx e \bigr\}$, then
 \\[0.2cm]
 \hspace*{1.3cm}
 $\bigl(i(a) \circ a\bigr) \circ b \;\leftrightarrow_E\; e \circ b$
@@ -482,13 +482,13 @@ $\leftrightarrow_E$.
   \begin{enumerate}
   \item We have $s \leftrightarrow_E^* s$ for every $\Sigma$-term $s$.
   \item If $s \leftrightarrow_E t$, then $s \leftrightarrow_E^* t$.
-  \item If $u$ is a $\Sigma$-term such that both $s \leftrightarrow_E u$ and $u \leftrightarrow_E^* t$ holds,
+  \item If $u$ is a $\Sigma$-term such that both $s \leftrightarrow_E u$ and $u \leftrightarrow_E^* t$ hold,
         then we have $s \leftrightarrow_E^* t$. \eod
   \end{enumerate}
 \end{Definition}
 
 \noindent
-Given this definition it is now possible to show the following theorem.
+Given this definition, it is now possible to show the following theorem.
 
 \begin{Theorem}
   If $E$ is a set of equations and $s \approx t$ is an equation, then we have
@@ -496,7 +496,7 @@ Given this definition it is now possible to show the following theorem.
   \hspace*{1.3cm}
   $E \vdash s \approx t$ \quad if and only if \quad $s \leftrightarrow_E^* t$.
 \end{Theorem}
-For each of the two directions that has to be proven, the proof can be done by a straightforward, but tedious
+For each of the two directions that have to be proven, the proof can be done by a straightforward but tedious
 induction. 
 
 \subsection{Proofs via Term Rewriting}
@@ -508,8 +508,8 @@ right to left.
 The seminal insight of Donald E.~Knuth and Peter B.~Bendix
 \cite{knuth:1970} was to recognize that if the equations could be ordered such that the left-hand side is
 consistently more complex than the right-hand side, then it would be feasible to apply these equations in a
-singular direction by incorporating certain supplementary equations into $E$ throughout this procedure. This
-approach necessitates the subsequent definition. 
+single direction by incorporating certain supplementary equations into $E$ throughout this procedure. This
+approach necessitates the following definition. 
 
 \begin{Definition}[Rewrite Order] \hspace*{\fill} \\
   A binary relation $\prec \;\subseteq\; \mathcal{T}_\Sigma \times \mathcal{T}_\Sigma$ is a
@@ -522,7 +522,7 @@ approach necessitates the subsequent definition.
               i.e. $\prec$ is \blue{transitive}. 
         \end{enumerate}
     
-  \item $\prec$ is \blue{stable under substitutions}, i.e we have
+  \item $\prec$ is \blue{stable under substitutions}, i.e.~we have
         \\[0.2cm]
         \hspace*{1.3cm}
         $r \prec l \;\Rightarrow\; r\sigma \prec l\sigma$ \quad for every substitution $\sigma$.
@@ -548,12 +548,12 @@ approach necessitates the subsequent definition.
 \end{Definition}
 Later we will introduce the Knuth-Bendix order as an example of a rewrite order.
 
-In the following let us assume that a binary relation $\prec$ on terms is given and let us, furthermore, assume
-that this relation is a rewrite order with respect to a some set of equations $R$.  We will call these equations
+In the following, let us assume that a binary relation $\prec$ on terms is given and let us, furthermore, assume
+that this relation is a rewrite order with respect to some set of equations $R$.  We will call these equations
 \textcolor{blue}{rewrite rules}.  We proceed to define the relation $\rightarrow_R$ on the set of $\Sigma$-terms $\mathcal{T}_\Sigma$. 
 
 \begin{Definition}[Rewrite Relation $\rightarrow_R$] \hspace*{\fill} \\
-  Given a set of rewrite rules $R$ and two $\Sigma$-terms $s$ and $t$ we define that
+  Given a set of rewrite rules $R$ and two $\Sigma$-terms $s$ and $t$, we define that
   \\[0.2cm]
   \hspace*{1.3cm}
   $s \rightarrow_R t$ \quad (read: \blue{$s$ rewrites to $t$})
@@ -569,13 +569,13 @@ To put it differently, we have $s \rightarrow_R t$ if there is a rewrite rule $l
 side $l$ of this rewrite rule matches a subterm $s/u$ of $s$ via a substitution $\sigma$.  If replacing this
 subterm by $r\sigma$ results in $t$, then $s$ rewrites to $t$.
 
-Similar to the definition of $\leftrightarrow_E^*$  we next define $\rightarrow_R^*$ as the reflexive and transitive closure of $\rightarrow_R$.
+Similar to the definition of $\leftrightarrow_E^*$,  we next define $\rightarrow_R^*$ as the reflexive and transitive closure of $\rightarrow_R$.
 \begin{Definition}[$\rightarrow_R^*$]
   For $\Sigma$-terms $s$ and $t$ the notion $s \rightarrow_R^* t$ is defined inductively as follows:
   \begin{enumerate}
   \item We have $s \rightarrow_R^* s$ for every $\Sigma$-term $s$.
   \item If $s \rightarrow_R t$, then $s \rightarrow_R^* t$.
-  \item If $u$ is a $\Sigma$-term such that both $s \rightarrow_R u$ and $u \rightarrow_R^* t$ holds,
+  \item If $u$ is a $\Sigma$-term such that both $s \rightarrow_R u$ and $u \rightarrow_R^* t$ hold,
         then we have $s \rightarrow_R^* t$. \eod
   \end{enumerate}
 \end{Definition}
@@ -594,7 +594,7 @@ The basic idea of a \blue{rewrite proof} of an equation $s \approx t$ is now the
       \\[0.2cm]
       \hspace*{1.3cm}
       $t \rightarrow_R t_1 \rightarrow_R t_2 \rightarrow_R \cdots \rightarrow_R t_n = \widehat{\,t\,}$.
-\item If the relation $s \rightarrow t$ is \blue{confluent} (this notion is defined in the next section),
+\item If the relation $\rightarrow_R$ is \blue{confluent} (this notion is defined in the next section),
       then we have 
       \\[0.2cm]
       \hspace*{1.3cm}
@@ -611,17 +611,17 @@ structured as follows:
       several confluent term rewriting systems. 
 \item Thereafter, we introduce the \textcolor{blue}{Knuth-Bendix completion algorithm}, a methodology capable
       of augmenting a set of equations to ensure the rewrite relation $\rightarrow_R$ is made confluent. 
-\item Finally, an implementation of the Knuth-Bendix completion algorithm is given.
+\item Then, an implementation of the Knuth-Bendix completion algorithm is given.
 \item Lastly, we apply this algorithm to the axioms of group theory and a number of theories that are related
       to group theory.
 \end{enumerate}
 
 
 \section{Confluence}
-In this section we assume that a binary relation $\rightarrow$ is given on a set $M$, that is we have
+In this section we assume that a binary relation $\rightarrow$ is given on a set $M$, that is, we have
 $\rightarrow \,\;\subseteq\, M \!\times\! M$.  Instead of writing $(a, b) \in\; \rightarrow$ we use infix notation and write
 $a \rightarrow b$.  Furthermore, we assume that $\rightarrow$ is \blue{well-founded},
-i.e.~there is no infinite sequence $(x_n)_{n\in\mathbb{N}}$ such that
+i.e.~there is no infinite sequence $(s_n)_{n\in\mathbb{N}}$ such that
 \\[0.2cm]
 \hspace*{1.3cm}
 $s_n \rightarrow s_{n+1}$ \quad holds for all $n\in\mathbb{N}$.
@@ -670,13 +670,13 @@ to the relation $\rightarrow^*$.
 \end{Theorem}
 
 \proof
-If $a \leftrightarrow^* b$ then there is a finite sequence $(s_k)_{k\in \{0,\cdots,n\}}$ such that
+If $a \leftrightarrow^* b$, then there is a finite sequence $(s_k)_{k\in \{0,\cdots,n\}}$ such that
 \\[0.2cm]
 \hspace*{1.3cm}
 $a = s_0 \leftrightarrow s_1 \leftrightarrow \cdots \leftrightarrow s_{n-1} \leftrightarrow s_n = b$.
 \\[0.2cm]
 We prove by induction on $n$ that there is an element $c \in M$ such that both $a \rightarrow^* c$ and
-$b \rightarrow^* c$ holds.
+$b \rightarrow^* c$ hold.
 \begin{description}
 \item[Base Case:] $n = 0$.
   
@@ -684,7 +684,7 @@ $b \rightarrow^* c$ holds.
 \item[Induction Step:] $n \mapsto n+1$
       
       We have $a = s_0 \leftrightarrow s_1 \leftrightarrow \cdots \leftrightarrow s_{n} \leftrightarrow s_{n+1} = b$.
-      By induction hypotheses we know that there exists a $d \in M$ such that
+      By the induction hypothesis, we know that there exists a $d \in M$ such that
       \\[0.2cm]
       \hspace*{1.3cm}
       $a \rightarrow^* d$ \quad and \quad $s_{n} \rightarrow^* d$ 
@@ -699,12 +699,12 @@ $b \rightarrow^* c$ holds.
       \item Case: $s_n \rightarrow b$.
 
         Since we also have $s_{n} \rightarrow^* d$, the confluence of the relation $\rightarrow$ shows that
-        there is an element $c \in M$ such 
+        there is an element $c \in M$ such that
         \\[0.2cm]
         \hspace*{1.3cm}
         $b \rightarrow^* c$ \quad and \quad $d \rightarrow^* c$ 
         \\[0.2cm]
-        holds.  From $a \rightarrow^* d$ and $d \rightarrow^* c$ we have that $a \rightarrow^* c$.  Since we already
+        hold.  From $a \rightarrow^* d$ and $d \rightarrow^* c$ we have that $a \rightarrow^* c$.  Since we already
         know that $b \rightarrow^* c$, the proof is complete in this case. 
       \item Case: $b \rightarrow s_n$.
 
@@ -806,11 +806,11 @@ we are able to conclude $F(a)$ for an arbitrary $a$ from the fact that $F(b)$ ho
 strictly less than $a$, then we can conclude that $F(c)$ holds for all $c \in M$.
 
 The proof that $F(c)$ holds for all $c \in M$ is indirect.  Assume that there is an $a \in M$ such that $F(a)$
-does not hold.  By the last Lemma we may furthermore assume that this $a$ is minimal w.r.t.~the ordering
+does not hold.  By the last lemma, we may furthermore assume that this $a$ is minimal w.r.t.~the ordering
 $\prec$.  But this implies that 
 \\[0.2cm]
 \hspace*{1.3cm}
-$\bigl\{ b \in M \mid (b \prec a \wedge \neg F(b) \bigr\} = \emptyset$,
+$\bigl\{ b \in M \mid b \prec a \wedge \neg F(b) \bigr\} = \emptyset$.
 \\[0.2cm]
 Therefore, $F(b)$ holds for all $b$ less than $a$.  By the assumption \textsf{(TI)} we can conclude that $F(a)$
 holds, contradicting the assumption that $F(a)$ does not hold.
@@ -830,7 +830,7 @@ $F(a) \;:=\; \forall b, c \in M: \Bigl(a \rightarrow^* b \;\wedge\; a \rightarro
 $
 \\[0.2cm]
 We  prove that $F(a)$ holds for all $a \in M$ by transfinite induction.  The relation $b \prec a$
-that is needed in the proof of transfinite induction is defined as $a \rightarrow^+ b$, that is we have
+that is needed in the proof of transfinite induction is defined as $a \rightarrow^+ b$, that is, we have
 \\[0.2cm]
 \hspace*{1.3cm}
 $b \prec a$ \quad iff $a \rightarrow^+ b$.
@@ -843,32 +843,32 @@ $a \rightarrow^+ b$
 iff there is a finite sequence $c_0$, $c_1$, $\cdots$, $c_n$, $c_{n+1}$ such that we have
 \\[0.2cm]
 \hspace*{1.3cm}
-$a = c_0$, \quad $c_i \rightarrow c_{i+1}$ for all $i=1, \cdots,n$, \quad and \quad $c_{n+1} = b$.
+$a = c_0$, \quad $c_i \rightarrow c_{i+1}$ for all $i=0, \cdots,n$, \quad and \quad $c_{n+1} = b$.
 \\[0.2cm]
-Therefore, in order to prove $F(a)$ we may assume that $F(b)$ already holds for all $b$ such that
+Therefore, in order to prove $F(a)$, we may assume that $F(b)$ already holds for all $b$ such that
 $a \rightarrow^+ b$.  So let us assume that we have
 \\[0.2cm]
 \hspace*{1.3cm}
 $a \rightarrow^* b$ \quad and \quad $a \rightarrow^* c$.
 \\[0.2cm]
-We have to find an element $d \in M$ such that both $b \rightarrow^* d$ and $c \rightarrow^* d$ holds.
+We have to find an element $d \in M$ such that both $b \rightarrow^* d$ and $c \rightarrow^* d$ hold.
 Now since $a \rightarrow^* b$, either $a = b$ or there is an element $b_1$ such that
 \\[0.2cm]
 \hspace*{1.3cm}
 $a \rightarrow b_1 \rightarrow^* b$
 \\[0.2cm]
-holds.  If $a = b$ we can define $d := c$ and because of $a \rightarrow^* c$ we would then have both
+holds.  If $a = b$, we can define $d := c$ and because of $a \rightarrow^* c$ we would then have both
 \\[0.2cm]
 \hspace*{1.3cm}
 $b \rightarrow^* d$ \quad and \quad $c \rightarrow^* d$
 \\[0.2cm]
-and therefore, in the case $a = b$, we are done.  Similarly, since $a \rightarrow^* c$ we either have
+and therefore, in the case $a = b$, we are done.  Similarly, since $a \rightarrow^* c$, we either have
 $a = c$ or there is an element $c_1$ such that
 \\[0.2cm]
 \hspace*{1.3cm}
 $a \rightarrow c_1 \rightarrow^* c$
 \\[0.2cm]
-holds.  If $a = c$ we can define $d := b$ and because of $a \rightarrow^* b$ we would then have both
+holds.  If $a = c$, we can define $d := b$ and because of $a \rightarrow^* b$ we would then have both
 \\[0.2cm]
 \hspace*{1.3cm}
 $b \rightarrow^* d$ \quad and \quad $c \rightarrow^* d$
@@ -878,7 +878,7 @@ and are done again.  Now the case that is left is the following:
 \hspace*{1.3cm}
 $a \rightarrow b_1 \rightarrow^* b$ \quad and \quad $a \rightarrow c_1 \rightarrow^* c$.
 \\[0.2cm]
-Since $\rightarrow$ is locally confluent and we have both $a \rightarrow b_1$ and  $a \rightarrow c_1$ 
+Since $\rightarrow$ is locally confluent and we have both $a \rightarrow b_1$ and  $a \rightarrow c_1$,
 there exists an element $d_1$ such that we have
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -889,7 +889,7 @@ Now as $b_1$ is a successor of $a$ and we have both
 \hspace*{1.3cm}
 $b_1 \rightarrow^* b$ \quad and \quad $b_1 \rightarrow^* d_1$,
 \\[0.2cm]
-our induction hypotheses tells us that there is an element $d_2$ such that we have both
+our induction hypothesis tells us that there is an element $d_2$ such that we have both
 \\[0.2cm]
 \hspace*{1.3cm}
 $b \rightarrow^* d_2$ \quad and \quad $d_1 \rightarrow^* d_2$.
@@ -899,18 +899,18 @@ Now we have $c_1 \rightarrow^* d_1$ and $d_1 \rightarrow^* d_2$, which implies
 \hspace*{1.3cm}
 $c_1 \rightarrow^* d_2$
 \\[0.2cm]
-As we also have $c_1 \rightarrow^* c$ we have both
+As we also have $c_1 \rightarrow^* c$, we have both
 \\[0.2cm]
 \hspace*{1.3cm}
 $c_1 \rightarrow^* d_2$ \quad and \quad $c_1 \rightarrow^* c$.
 \\[0.2cm]
-Since $c_1$ is a successor of $a$, the induction hypotheses tells us that there is an element $d$ such that we
+Since $c_1$ is a successor of $a$, the induction hypothesis tells us that there is an element $d$ such that we
 have both
 \\[0.2cm]
 \hspace*{1.3cm}
 $d_2 \rightarrow^* d$ \quad and \quad $c \rightarrow^* d$.
 \\[0.2cm]
-As we have $b \rightarrow^* d_2$ and $d_2 \rightarrow^* d$ we can conclude $b \rightarrow^* d$.  Hence we have
+As we have $b \rightarrow^* d_2$ and $d_2 \rightarrow^* d$, we can conclude $b \rightarrow^* d$.  Hence we have
 \\[0.2cm]
 \hspace*{1.3cm}
 $b \rightarrow^* d$ \quad  and \quad $c \rightarrow^* d$
@@ -960,12 +960,12 @@ $\Sigma$-terms.
 \item $<$ is a \blue{strict total order} $<$ on the set of function symbols, i.e. the following
       conditions need to be satisfied:
       \begin{enumerate}[(a)]
-      \item The relation $<$ is \blue{irreflexive}, that is we have $\neg (f < f)$ for all function symbols $f$.
-      \item The relation $<$ is \blue{transitive}, that is we have 
+      \item The relation $<$ is \blue{irreflexive}, that is, we have $\neg (f < f)$ for all function symbols $f$.
+      \item The relation $<$ is \blue{transitive}, that is, we have 
             \\[0.2cm]
             \hspace*{1.3cm}
             $f < g \wedge g < h \Rightarrow f < h$ \quad for all function symbols $f$, $g$, and $h$.
-      \item The relation $<$ is \blue{total}, that is we have 
+      \item The relation $<$ is \blue{total}, that is, we have 
             \\[0.2cm]
             \hspace*{1.3cm}
             $f < g \,\vee\, f = g \,\vee\, g < f$ \quad for all function symbols $f$ and $g$.
@@ -975,7 +975,7 @@ $\Sigma$-terms.
       $$ w(f) = 0 \rightarrow \forall g:  \bigl(g \not=f \rightarrow g < f\bigr). $$
       To put this in words: If the function symbol $f$ has a weight of $0$, then 
       all other function symbols $g$ have to be smaller than $f$ w.r.t.~the strict order $<$.
-      Note that this implies that there can be at most one function symbol with $f$ such that $w(f) = 0$. 
+      Note that this implies that there can be at most one function symbol $f$ such that $w(f) = 0$. 
       This function symbol $f$ is then the maximum w.r.t.~the order $<$. \eox
 \end{enumerate}
 \end{Definition} 
@@ -994,7 +994,7 @@ we can define
 Then $\langle w, < \rangle$ is a Knuth-Bendix order. \eox
 
 \begin{Definition}[Weight of a Term]
-  If $\Sigma$ is a signature and $\langle w, < \rangle$ is a Knuth-Bendix w.r.t.~$\Sigma$ we define the  weight
+  If $\Sigma$ is a signature and $\langle w, < \rangle$ is a Knuth-Bendix order w.r.t.~$\Sigma$, we define the  weight
   of a term $t \in \mathcal{T}_\Sigma$ by induction on $t$.
   \begin{enumerate}[(a)]
   \item $w(x) := 1$ for all variables $x$,
@@ -1021,7 +1021,7 @@ Then $\langle w, < \rangle$ is a Knuth-Bendix order. \eox
 \begin{Definition}[$\prec_{kb}$]
   Now we are ready to define the \blue{Knuth-Bendix ordering on terms}.
   Assume $\Sigma$ is a signature and $\langle w, < \rangle$ is a Knuth-Bendix order.
-  Given two terms $s$ and $t$ we define $s \prec_{kb} t$ iff one of the following two conditions hold:
+  Given two terms $s$ and $t$, we define $s \prec_{kb} t$ iff one of the following two conditions holds:
 \begin{enumerate}
 \item $w(s) < w(t)$ and $\texttt{count}(s, x) \leq \texttt{count}(t, x)$
        for all variables $x$ occurring in  $s$.
@@ -1039,7 +1039,7 @@ Then $\langle w, < \rangle$ is a Knuth-Bendix order. \eox
                  x \prec_{kb} y \,\vee\, \bigl(x = y \wedge R_1 \prec_{\textrm{lex}} R_2\bigr)
             $$
      \end{enumerate}
-     In order to remove clutter we will write $s \prec t$ instead of $s \prec_{kb} t$. \eox
+     In order to remove clutter, we will write $s \prec t$ instead of $s \prec_{kb} t$. \eox
 \end{enumerate}
 \end{Definition}
 
@@ -1089,7 +1089,7 @@ Furthermore, we have the following:
 \end{Theorem}
 
 Proving that the Knuth-Bendix order is a strict partial order on the set $\mathcal{T}_\Sigma$ that is stable
-and a congruence can be done via induction on the structure of the terms.  This part of the proof is tedious,
+and a congruence can be done via induction on the structure of the terms.  This part of the proof is tedious
 but straightforward.  The hard part of the proof is to
 show that the Knuth-Bendix order is well-founded.  A proof is given in the book by Franz Baader and Tobias
 Nipkow \cite{baader:1998}.
@@ -1148,7 +1148,7 @@ This proposition may be proven by induction on $t$.
 \begin{Definition}[Unifier]
   A substitution $\sigma$ \blue{solves} a syntactical equation $s \doteq t$ iff we have $s\sigma = t\sigma$.
   If $E$ is a system of syntactical equations and $\sigma$ is a substitution that solves
-  every syntactical equations in $E$, then $\sigma$ is a  \blue{unifier} \index{unifier} of $E$.
+  every syntactical equation in $E$, then $\sigma$ is a  \blue{unifier} \index{unifier} of $E$.
   \eoxs
 \end{Definition}
 
@@ -1192,7 +1192,7 @@ $\sigma$ we have that \\[0.2cm]
 If $f \not = g$, then the terms  $f(s_1,\cdots,s_m)\sigma$ and $g(t_1,\cdots, t_n)\sigma$ start with different
 function symbols and hence they can't be identical.
 
-The other case where a syntactical equation is unsolvable, is a syntactical equation of the following form:
+The other case where a syntactical equation is unsolvable is a syntactical equation of the following form:
 \\[0.2cm]
 \hspace*{1.3cm}
 $x \doteq f(t_1,\cdots,t_n)$  \quad where $x \in \texttt{var}\big(f(t_1,\cdots,t_n)\big)$.
@@ -1206,7 +1206,7 @@ The algorithm works on pairs of the form
 $\langle F, \tau \rangle$ where $F$ is a system of syntactical equations and $\tau$ is a substitution.
 The algorithm starts with the pair 
 $\langle E, \{\} \rangle$.  Here $E$ is the system of syntactical equations that is to be solved and $\{\}$
-represents the empty substitution.  The system works by simplifying the pairs $\langle F, \tau \rangle$ using
+represents the empty substitution.  The algorithm works by simplifying the pairs $\langle F, \tau \rangle$ using
 certain reduction rules that are presented below.  These reduction rules are applied until we either discover
 that the system of syntactical equations is unsolvable or else we reduce the pairs until we finally arrive at a
 pair of the form $\langle \{\}, \mu \rangle$.  In this case  $\mu$ is a unifier of the system of
@@ -1237,19 +1237,19 @@ syntactical equations $E$.  The reduction rules are as follows:
          \Big\langle E \cup \big\{ y \doteq t \big\}, \sigma \Big\rangle \qquad\mbox{if $y \in \mathcal{V}$ and
            $t \not\in \mathcal{V}$.}
       \]   
-      After we apply this rule, we can apply either the first or the second reduction rule thereafter.
+      After we apply this rule, we can apply either the first or the second reduction rule.
 \item Trivial syntactical equations can be deleted:
       \[ \Big\langle E \cup \big\{ x \doteq x \big\}, \sigma \Big\rangle \quad\leadsto\quad
          \Big\langle E, \sigma \Big\rangle \qquad\mbox{if $x \in \mathcal{V}$.}
       \]   
-\item If $f$ is an  $n$-ary function symbol we have 
+\item If $f$ is an  $n$-ary function symbol, we have 
       \[ \Big\langle E \cup \big\{ f(s_1,\cdots,s_n) \doteq f(t_1,\cdots,t_n) \big\}, \sigma \Big\rangle 
          \;\leadsto\; 
          \Big\langle E \cup \big\{ s_1 \doteq t_1, \cdots, s_n \doteq t_n\}, \sigma \Big\rangle.
       \]   
 
       This rule is the reason that we have to work with a system of syntactical equations, because even if we
-      start with a single syntactical equation the rule given above can increase the number of syntactical
+      start with a single syntactical equation, the rule given above can increase the number of syntactical
       equations. 
 
       A special case of this rule is the following:  
@@ -1305,7 +1305,7 @@ $$
  \leadsto & \big\langle \big\{ p(h(x_1,c)) \doteq p(h(d,c)) \big\}, \{ x_4 \mapsto d,\; x_2 \mapsto h(d,c) \} \big\rangle \\[0.2cm]
  \leadsto & \big\langle \big\{ h(x_1,c) \doteq h(d,c) \big\}, \{ x_4 \mapsto d,\; x_2 \mapsto h(d,c) \} \big\rangle \\[0.2cm]
  \leadsto & \big\langle \big\{ x_1 \doteq d,\; c \doteq c \big\}, \{ x_4 \mapsto d,\; x_2 \mapsto h(d,c) \} \big\rangle \\[0.2cm]
- \leadsto & \big\langle \big\{ x_1 \doteq d,\big\}, \{ x_4 \mapsto d,\; x_2 \mapsto h(d,c) \} \big\rangle \\[0.2cm]
+ \leadsto & \big\langle \big\{ x_1 \doteq d \big\}, \{ x_4 \mapsto d,\; x_2 \mapsto h(d,c) \} \big\rangle \\[0.2cm]
  \leadsto & \big\langle \big\{\big\}, \{ x_4 \mapsto d,\; x_2 \mapsto h(d,c),\; x_1 \mapsto d \} \big\rangle \\[0.2cm]
 \end{array}
 $$
@@ -1320,11 +1320,11 @@ Assume we have been given a set $R$ of rewrite rules such that
 \hspace*{1.3cm}
 $r \prec l$ \quad holds for all $l \approx r$ in $R$
 \\[0.2cm]
-such that the relation $\prec$ is a rewrite order.
-Given two terms $s$ and $t$, the Church-Rosser Theorem tells us, that we can decide the question whether
+where the relation $\prec$ is a rewrite order.
+Given two terms $s$ and $t$, the Church-Rosser Theorem tells us that we can decide the question whether
 $s \leftrightarrow_R^* t$ holds by rewriting $s$ and $t$ into normal forms, provided the relation
-$\rightarrow_R$ is confluent.  By Newman's Lemma we know that local confluence is sufficient.  Donald E.~Knuth
-and Peter B.~Bendix \cite{knuth:1970} have discovered a way to decide whether the term rewriting relation
+$\rightarrow_R$ is confluent.  By Newman's Lemma, we know that local confluence is sufficient.  Donald E.~Knuth
+and Peter B.~Bendix \cite{knuth:1970} discovered a way to decide whether the term rewriting relation
 $\rightarrow_R$ is locally confluent.  To understand their idea, we introduce the notion of a \blue{critical pair}.
 
 \begin{Definition}[Critical Pair] \hspace*{\fill} \\
@@ -1375,7 +1375,7 @@ Therefore we have
 \hspace*{1.3cm}
 $\bigl((x \circ y) \circ z\bigr)\mu = \bigl(i(w) \circ w\bigr) \circ z$
 \\[0.2cm]
-and the right hand side of this equations can be rewritten by the equation $i(w) \circ w \approx e$ into the term $e \circ z$,
+and the right hand side of this equation can be rewritten by the equation $i(w) \circ w \approx e$ into the term $e \circ z$,
 i.e.~we have
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1413,8 +1413,8 @@ $R \models s \approx t$. \eox
 
 \begin{Theorem}[Knuth-Bendix]
   If $R$ is a set of rewrite equations such that all critical pairs between equations from $R$ are confluent,
-  then the rewrite relation $\rightarrow^*_R$ is confluent and hence the question, whether $R \models s \approx t$
-  can be decided by rewriting both $s$ and $t$ into normal forms $\widehat{s}$ and $\widehat{t}$:
+  then the rewrite relation $\rightarrow^*_R$ is confluent and hence the question whether $R \models s \approx t$
+  holds can be decided by rewriting both $s$ and $t$ into normal forms $\widehat{s}$ and $\widehat{t}$:
   \\[0.2cm]
   \hspace*{1.3cm}
   $s \rightarrow^*_R \widehat{s}$ \quad and \quad  $t \rightarrow^*_R \widehat{t}$ 
@@ -1429,12 +1429,12 @@ $R \models s \approx t$. \eox
 To make the above theorem work, if we start with a set $E$ of equations, we first have to order them into a set
 of rewrite rules $R$.  In general, this will not be sufficient because there will be critical pairs that are
 not confluent. However, if we can orient these newly derived critical pairs into new rewrite rules, we might be
-able to extend the set $R$ to a new set of rewrite $\widehat{R}$ such that all critical pairs from equations
+able to extend the set $R$ to a new set of rewrite rules $\widehat{R}$ such that all critical pairs from equations
 from $\widehat{R}$ are confluent.
 \vspace*{0.2cm}
 
 \noindent
-\textbf{Knuth-Bendix Algorithm}:  Given a set of equations $E$ the Knuth-Bendix algorithm proceeds as follows:
+\textbf{Knuth-Bendix Algorithm}:  Given a set of equations $E$, the Knuth-Bendix algorithm proceeds as follows:
 \begin{enumerate}
 \item We define a suitable Knuth-Bendix order $\langle w, < \rangle$ for the function symbols occurring in $E$
       such that every equation  $(s \approx t) \in E$ can be ordered as either $s \prec t$ or $t \prec s$.
@@ -1447,7 +1447,7 @@ from $\widehat{R}$ are confluent.
             and the algorithm is successful.
       \item If we have found a critical pair $\langle s, t \rangle$ that is not confluent, we use the rewrite
             rules to simplify $s$ and $t$ into terms $\widehat{s}$ and $\widehat{t}$ that are in normal form
-            with respect to $\rightarrow_r$.
+            with respect to $\rightarrow_R$.
       \item Then we try to orient the equation $\widehat{s} \approx \widehat{t}$ into a rewrite rule
             $l \approx r$ such that $r \prec l$.
       \item If this is impossible, the algorithm fails.
@@ -1463,14 +1463,14 @@ from $\widehat{R}$ are confluent.
 \noindent
 The algorithm shown above can have three different outcomes:
 \begin{enumerate}
-\item It can fail because it has generated an equation that can not be oriented into a rewrite rule.
+\item It can fail because it has generated an equation that cannot be oriented into a rewrite rule.
 \item It can stop with a set of rewrite rules $R$ such that $\rightarrow_R$ is confluent.
 \item It can run forever because an infinite set of critical pairs is generated.
 \end{enumerate} 
 My GitHub repository contains the Jupyter notebook
 \\[0.2cm]
 \hspace*{1.3cm}
-\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/4%20Automatic%20Theorem%20Proving/1-Knuth-Bendix-Algorithm-KBO.ipynb}{1-Knuth-Bendix-Algorithm-KBO.ipynb}
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-04/1-Knuth-Bendix-Algorithm-KBO.ipynb}{1-Knuth-Bendix-Algorithm-KBO.ipynb}
 \\[0.2cm]
 which contains an implementation of the Knuth-Bendix algorithm.  It also contains a number of equational
 theories $E$ where the Knuth-Bendix algorithm is successful.
@@ -1531,7 +1531,7 @@ $i(i(x)) \circ 1 \rightarrow x$.
 \\[0.2cm]
 In the next step, we build a critical pair between a rule $l \rightarrow r$ and the same rule $l \rightarrow r$. 
 However, note that we have to rename the variables in the second instance of the rule to prevent accidental name
-clashes.  We take the rewrite rule $i(x) \circ (x \circ y) \rightarrow y$ and superposing the (renamed) rewrite rule $i(a) \circ (a \circ b) \rightarrow b$
+clashes.  We take the rewrite rule $i(x) \circ (x \circ y) \rightarrow y$ and superpose the (renamed) rewrite rule $i(a) \circ (a \circ b) \rightarrow b$
 at position $[2]$ using the most general unifier
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1543,7 +1543,7 @@ This gives
 $i\bigl(i(a)\bigr) \circ \bigl(i(a) \circ (a \circ b)\bigr) \rightarrow a \circ b $ \quad and \quad
 $i\bigl(i(a)\bigr) \circ \bigl(i(a) \circ (a \circ b)\bigr) \rightarrow i\bigl(i(a)\bigr) \circ b$.
 \\[0.2cm]
-Since $a \circ b \prec i\bigl(i(a)\bigr) \circ b$ we have found the new rewrite rule
+Since $a \circ b \prec i\bigl(i(a)\bigr) \circ b$, we have found the new rewrite rule
 \\[0.2cm]
 \hspace*{1.3cm}
 $i\bigl(i(a)\bigr) \circ b \rightarrow a \circ b$.
@@ -1653,7 +1653,7 @@ $a \circ \Bigl(i(a) \circ \Bigl(y \circ i\bigl(i(a)\circ y\bigr)\Bigr)\Bigr) \ri
 \quad and \quad
 $a \circ \Bigl(i(a) \circ \Bigl(y \circ i\bigl(i(a)\circ y\bigr)\Bigr)\Bigr) \rightarrow a \circ 1$.
 \\[0.2cm]
-As we already know that $a \circ 1 \rightarrow a$ we have found the new rule
+As we already know that $a \circ 1 \rightarrow a$, we have found the new rule
 \\[0.2cm]
 \hspace*{1.3cm}
 $y \circ i\bigl(i(a)\circ y\bigr) \rightarrow a$.
@@ -1663,7 +1663,7 @@ By taking the rewrite rule $y \circ i\bigl(i(a)\circ y\bigr) \rightarrow a$ and 
 position $[2, 1, 1]$ using the most general unifier
 \\[0.2cm]
 \hspace*{1.3cm}
-$\mathtt{mgu}\bigl(i(a), i(i(x)),\bigr) = \bigl[a \mapsto i(x)\bigr]$,
+$\mathtt{mgu}\bigl(i(a), i(i(x))\bigr) = \bigl[a \mapsto i(x)\bigr]$,
 \\[0.2cm]
 we conclude
 \\[0.2cm]
@@ -1688,7 +1688,7 @@ we conclude
 $i(a) \circ \Bigl(a \circ i\bigl(x \circ a\bigr)\Bigr) \rightarrow i(x \circ a)$ \quad and \quad
 $i(a) \circ \Bigl(a \circ i\bigl(x \circ a\bigr)\Bigr) \rightarrow i(a) \circ i(x)$.
 \\[0.2cm]
-Since $i(a) \circ i(y) \prec i(x \circ a)$, we have found the new rule
+Since $i(a) \circ i(x) \prec i(x \circ a)$, we have found the new rule
 \\[0.2cm]
 \hspace*{1.3cm}
 $i(x \circ a) \rightarrow i(a) \circ i(x)$.
@@ -1706,7 +1706,7 @@ Therefore, we have found the following set of rewrite rules.
 \item $1 \circ x \rightarrow x$,
 \item $i(x) \circ x \rightarrow 1$, 
 \item $(x \circ y) \circ z \rightarrow x \circ (y \circ z)$,
-\item $i(a) \circ (a \circ z) \rightarrow z$.
+\item $i(a) \circ (a \circ z) \rightarrow z$,
 \item $a \circ 1 \rightarrow a$,
 \item $i(1) \rightarrow 1$,
 \item $i\bigl(i(x)\bigr) \rightarrow x$,

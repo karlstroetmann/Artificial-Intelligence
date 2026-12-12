@@ -7,10 +7,10 @@ While \blue{Deep Blue} \index{deep blue} was based on special hardware, accordin
 of January 2025, the best version of the chess program
 \href{https://en.wikipedia.org/wiki/Stockfish_(chess)}{Stockfish} runs 
 on ordinary desktop computers and has an \href{https://en.wikipedia.org/wiki/Elo_rating_system}{Elo rating} of 3642.  
-To compare, according to the
-\href{https://ratings.fide.com/top.phtml?list=men}{Fide} list of January 2025, the best human player (and former
+For comparison, according to the
+\href{https://ratings.fide.com/top.phtml?list=men}{FIDE} list of January 2025, the best human player (and former
 World Chess Champion) \href{https://en.wikipedia.org/wiki/Magnus_Carlsen}{Magnus Carlsen} has an Elo rating of
-2831.  If two players differ by more than 400 in their ELO ranking, the lower ranked player does not stand a
+2831.  If two players differ by more than 400 in their Elo rating, the lower ranked player does not stand a
 chance to win or even draw against the higher ranked player. Hence, Magnus Carlsen wouldn't stand a chance to
 win or draw a game against Stockfish.  In 2017, at the  
 \href{https://en.wikipedia.org/wiki/Future_of_Go_Summit}{Future of Go Summit},  the computer program
@@ -30,15 +30,15 @@ fifteen professional poker players in six-player no-limit
 This chapter is structured as follows:
 \begin{enumerate}[(a)]
 \item We define the notion of deterministic two player zero sum games in the next section.
-\item To illustrate this definition we describe the game \blue{tic-tac-toe} in this framework.
+\item To illustrate this definition, we describe the game \blue{tic-tac-toe} in this framework.
 \item The \blue{minimax algorithm} is a simple algorithm to play games and is described next.
 \item \blue{Alpha-beta pruning} is an improvement of the minimax algorithm.
-\item Finally, we consider the case of those games that, due to memory limitations, can not be solved
-      with the pure version of alpha-beta pruning.  For these games we discuss \blue{depth-limited adversarial search}. 
+\item Finally, we consider the case of those games that, due to memory limitations, cannot be solved
+      with the pure version of alpha-beta pruning.  For these games, we discuss \blue{depth-limited adversarial search}. 
 \end{enumerate}
 
 \section{Basic Definitions}
-In order to investigate how a computer can play a game we define a \blue{game} $\mathcal{G}$ as a quintuple \index{game}
+In order to investigate how a computer can play a game, we define a \blue{game} $\mathcal{G}$ as a quintuple \index{game}
 \\[0.2cm]
 \hspace*{1.3cm}
 $\mathcal{G} = \langle \textts{States}, s_0, \textts{Players}, \textts{nextStates}, \textts{utility} \rangle$
@@ -59,7 +59,7 @@ where the components are interpreted as follows:
       \hspace*{1.3cm}
       $\textts{nextStates}: \textts{States} \times \textts{Players} \rightarrow 2^{\textts{States}}$.
 \item $\textts{utility}$ is a function that takes a state $s$ as its argument.  If the game is finished, it returns 
-      the \blue{value} that the game has for the first player.  Otherways, it returns the undefined value
+      the \blue{value} that the game has for the first player.  Otherwise, it returns the undefined value
       $\Omega$.  In general, the \blue{value} of a game is a real number,  but in all of our examples, this
       value will be an element from the set 
       $\{-1, 0, +1\}$.  If $\textts{utility}(s) = -1$,  
@@ -72,7 +72,7 @@ where the components are interpreted as follows:
 
 \noindent
 If $\mathcal{G} = \langle \textts{States}, s_0, \textts{Players}, \textts{nextStates}, \textts{utility}\rangle$
-is a game, we define an auxiliary function $\textts{finished}$ that takes a state $s$ and decides whether the games is finished.
+is a game, we define an auxiliary function $\textts{finished}$ that takes a state $s$ and decides whether the game is finished.
 Therefore, the signature of $\textts{finished}$ is
 \\[-0.2cm]
 \hspace*{1.3cm}
@@ -91,7 +91,7 @@ states such that the game is finished,  i.e.~we define \index{terminal state}
 $\textts{TerminalStates} := \{ s \in \textts{States} \mid \textts{finished}(s) \}$.
 \vspace*{0.2cm}
 
-We will only consider so called \blue{two person zero sum games}.  
+We will only consider so-called \blue{two person zero sum games}.  
 This means that the list $\textts{Players}$ has exactly two elements.  If we call these players $\textts{A}$ and $\textts{B}$, i.e.~if we have
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -101,7 +101,7 @@ then the game is called a \blue{zero sum game} \index{zero sum game} if $\textts
 and only if $\textts{B}$ has lost the game and vice versa.
 Games like \href{https://en.wikipedia.org/wiki/Go_(game)}{Go}, 
 \href{https://en.wikipedia.org/wiki/Chess}{chess}, and
-\href{https://en.wikipedia.org/wiki/Checkers}{Checkers} are two person zero sum games.
+\href{https://en.wikipedia.org/wiki/Checkers}{checkers} are two person zero sum games.
 We proceed to discuss a simple example.
 
 \section{Tic-Tac-Toe}
@@ -190,11 +190,11 @@ the game is drawn.  In this section we present two different implementations of 
         (' ', ' ', ' ')
       ).     
       \end{Verbatim}
-\item As we need to manipulate States, we need a function that converts them into lists of lists.
+\item As we need to manipulate states, we need a function that converts them into lists of lists.
       This function is called \textts{to\_list}.
 \item We also need to convert the lists of lists back into tuples of tuples.  This is achieved by the function
       \textts{to\_tuple}.
-\item Given a state $S$ the function $\mathtt{empty}(S)$ returns the list of pairs 
+\item Given a state $S$, the function $\mathtt{empty}(S)$ returns the list of pairs 
       $(\mathtt{row}, \mathtt{col})$ such that $S[\mathtt{row}][\mathtt{col}]$ is a blank character.  These pairs are
       the coordinates of the fields on the board $S$ that are not yet occupied by either an \textts{"X"} or an
       \textts{"O"}.   
@@ -209,8 +209,8 @@ the game is drawn.  In this section we present two different implementations of 
       \hspace*{1.3cm}
       $\textts{State}[\textts{row}][\textts{col}] = \textts{\symbol{34}\;\;\symbol{34}}$.
       \\[0.2cm]
-      The computation of the empty position has been sourced out to the function $\textts{empty}$.
-      The function $\textts{nextStates}$ then iterates over these empty positions. For every 
+      The computation of the empty positions has been outsourced to the function $\textts{empty}$.
+      The function $\textts{next\_states}$ then iterates over these empty positions. For every 
       empty position $(\textts{row}, \textts{col})$ it creates a new state $\textts{NextState}$ that results
       from the current $\textts{State}$ by putting the mark of $\textts{player}$ in this position.  
       The resulting states are collected in the list $\textts{Result}$ and returned.
@@ -251,7 +251,7 @@ the game is drawn.  In this section we present two different implementations of 
       is the set of all marks in the line specified by $\textts{Pairs}$.  For example, if 
       \\[0.2cm]
       \hspace*{1.3cm}
-      \textts{Pairs = \{ (1, 1), (2, 2), (3, 3) \}},
+      \textts{Pairs = \{ (0, 0), (1, 1), (2, 2) \}},
       \\[0.2cm]
       then $\textts{Marks}$ is the set of marks on the falling diagonal.
       The game is decided if all entries in the set \texttt{Marks} have the value
@@ -271,7 +271,7 @@ Therefore, we show a leaner implementation next.
 \subsection{A Bitboard-Based Implementation of Tic-Tac-Toe}
 If we have to reduce the memory requirements of the states, then we can store the states as integers.  The
 first nine bits of these integers store the position of the \textts{X}s, while the next nine bits store the
-positions of the \textts{O}s.  This kind of representation where a state is coded as a series of bit in an
+positions of the \textts{O}s.  This kind of representation where a state is coded as a series of bits in an
 integer is known as a \href{https://en.wikipedia.org/wiki/Bitboard}{bitboard}\index{bitboard}.  This is much
 more efficient than storing states as 
 tuples of tuples of characters.  \myFig{Tic-Tac-Toe-Bitboard.ipynb} shows an implementation of tic-tac-toe that
@@ -326,7 +326,7 @@ this implementation.
 
 
 \begin{enumerate}
-\item When we use bitboards to implement tic-tac-toe it is more convenient to store the players as numbers. The
+\item When we use bitboards to implement tic-tac-toe, it is more convenient to store the players as numbers. The
       first player \textts{X} is encoded as the number $0$, while the second player \textts{O} is encoded as
       the number $1$. 
 \item In the state \textts{gStart}, no mark has been placed on the board.  Hence all bits are unset and therefore this
@@ -341,7 +341,7 @@ this implementation.
       in the cell.
 
       Note that there are 9 cells on the board.  Each of these cells can hold either an \textts{'X'} or an
-      \textts{'O'}.  If the $i^\textrm{th}$ cell is marked with a \textts{'X'}, then the $i^\textrm{th}$ bit of
+      \textts{'O'}.  If the $i^\textrm{th}$ cell is marked with an \textts{'X'}, then the $i^\textrm{th}$ bit of
       \textts{state} is set.  If instead the $i^\textrm{th}$ cell is marked with an \textts{'O'}, then the
       $(9+i)^\textrm{th}$ bit of \textts{state} is set.  If the $i^\textrm{th}$ cell is not yet marked, then both the
       $i^\textrm{th}$ bit and the $(9+i)^\textrm{th}$ bit are $0$.   
@@ -373,7 +373,7 @@ states, the value is defined for all states.  Formally, we define a function
 $\textts{maxValue}: \textts{States} \rightarrow \{-1, 0, +1\}$
 \\[0.2cm]
 that takes a state $s \in \textts{States}$ and returns the value that the state $s$ has for the first player, who
-tries to maximize the value of the state, provided that both the player $p$ and his opponent play
+tries to maximize the value of the state, provided that both players play
 \blue{optimally}.  The easiest way to define this function is via recursion.  As the 
 \textts{maxValue} function is an extension of the \textts{utility} function, the base case is as follows:
 \\[0.2cm]
@@ -399,7 +399,7 @@ $\mathtt{gPlayers}[1]$ to make a move.  However, this player is the minimizing p
 state with the minimal value.
 Hence, in order to evaluate the state $n$, we have to call the function $\textts{minValue}$
 recursively as $\textts{minValue}(n)$.
-The function \textts{minValue} has the same signature as \textts{maxValue} and is defined by the following recursive equations
+The function \textts{minValue} has the same signature as \textts{maxValue} and is defined by the following recursive equations:
 \begin{enumerate}
 \item $\textts{finished}(s) \rightarrow \textts{minValue}(s) = \textts{utility}(s)$. 
 \item $\neg \textts{finished}(s) \rightarrow 
@@ -408,7 +408,7 @@ The function \textts{minValue} has the same signature as \textts{maxValue} and i
                      \bigr\}\bigr)
       $.  
 \end{enumerate}
-In the future we will sometimes speak of the \textts{value} function.  This name is used as a synonym for the
+In the following, we will sometimes speak of the \textts{value} function.  This name is used as a synonym for the
 function \textts{maxValue}. 
 
 
@@ -425,7 +425,7 @@ that $s$ can be reached in one step from $\textts{State}$.  Furthermore, $v$ is 
       for her.
 \item The function returns randomly one of those states $\textts{ns} \in \textts{NS}$ such that 
       the value of $\textts{ns}$ is optimal, i.e.~is equal to $\textts{bestValue}$.
-      We use randomization here since we want to have more interesting games.  If we would always choose
+      We use randomization here since we want to have more interesting games.  If we always chose
       the first state that achieves the best value, then our program would always make the same move in
       a given state.  Hence, playing the program would get boring much sooner.
 \end{enumerate}
@@ -467,7 +467,7 @@ that $s$ can be reached in one step from $\textts{State}$.  Furthermore, $v$ is 
 \subsection{Memoization}
 Let us consider how many states have to be explored in the case of tic-tac-toe by the minimax algorithm
 described previously.  We have 9 possible moves for player \textts{X} in the start state, then the player
-\textts{O} can respond with 8 moves, then there are 7 moves for player \textts{O} and so on until in the end
+\textts{O} can respond with 8 moves, then there are 7 moves for player \textts{X} and so on until in the end
 player \textts{X} has only $1$ move left.  If we disregard 
 the fact that some games are decided after fewer than 9 moves, the functions $\textts{maxValue}$ and
 $\textts{minValue}$ need to consider  a total of
@@ -484,8 +484,8 @@ $\ds {9 \choose 5} = \frac{9!}{5! \cdot 4!} = \frac{9 \cdot 8 \cdot 7 \cdot 6}{1
 possibilities, because we only have to count the number of ways there are to put 5 \textts{O}s on
 9 different positions and that number is the same as the number of subsets of five
 elements from a set of 9 elements. 
-Therefore, if we disregard the fact that some games are decided after fewer than nine moves,  there are a
-factor of $5! \cdot 4! = 2880$ less terminal states than there are possible sequences of moves!
+Therefore, if we disregard the fact that some games are decided after fewer than nine moves,  there are
+$5! \cdot 4! = 2880$ times fewer terminal states than there are possible sequences of moves!
 
 As we have to evaluate not just terminal states but all states, the saving is actually a bit smaller than
 $2880$.  The next exercise explores this in more detail.
@@ -536,7 +536,7 @@ than the number of possible game sequences.
       of $f$ from the dictionary $\textts{gCache}$. 
       If this is successful, the cached value is returned.  Otherwise, the function $f$ is called
       to compute the result.  This result is then stored in the dictionary $\textts{gCache}$ before it is
-      returned, as the result of the function \texttt{f\_memoized}.
+      returned as the result of the function \texttt{f\_memoized}.
       
       In turn, the function $\textts{memoize}$ returns the function \texttt{f\_memoized}, which is the memoized
       version of $f$. 
@@ -545,7 +545,7 @@ than the number of possible game sequences.
       the functions $\textts{maxValue}$ and $\textts{minValue}$.  These functions can share the same dictionary
       \textts{gCache} because  $\textts{maxValue}$ is only called for states where \textts{X} has to make the
       next move, while  $\textts{minValue}$ is only called for states where \textts{O} has to make the
-      next move.  If this wouldn't be the case, the name of the function would have to be stored in
+      next move.  If this were not the case, the name of the function would have to be stored in
       $\textts{gCache}$ also.
 
 \end{enumerate}
@@ -588,7 +588,7 @@ than the number of possible game sequences.
 \item As long as the game is not finished, the procedure keeps running.
 \item We assume that the computer goes first.
 \item The function $\textts{best\_move}$ is used to compute the move of the computer.
-      This resulting state is then displayed.
+      The resulting state is then displayed.
 \item After that, it is checked whether the game is finished.
 \item If the game is not  yet finished, the user is asked to make his move via the function
       $\textts{get\_move}$. The state resulting from this move is then returned and displayed.
@@ -596,7 +596,7 @@ than the number of possible game sequences.
 \end{enumerate}
 
 In order to better understand the reason for using memoization in the implementation of the functions
-\textts{maxValue} and \textts{minValue} we introduce the following notion.
+\textts{maxValue} and \textts{minValue}, we introduce the following notion.
 \begin{Definition}[\blue{Game Tree}]
   Assume that
   \\[0.2cm]
@@ -607,7 +607,7 @@ In order to better understand the reason for using memoization in the implementa
   $[s_0, s_1, \cdots, s_n]$  such that
   \\[0.2cm]
   \hspace*{1.3cm}
-  $s_o = \textts{Start}$ \quad and \quad $\forall i\in\{0,\cdots,n-1\}: s_{i+1} \in \textts{nextStates}(s_i, p_i)$,
+  $s_0 = \textts{Start}$ \quad and \quad $\forall i\in\{0,\cdots,n-1\}: s_{i+1} \in \textts{nextStates}(s_i, p_i)$,
   \\[0.2cm]
   where the players $p_i$ are defined as follows:
   \\[0.2cm]
@@ -640,7 +640,7 @@ or diagonals of three \textts{X}s.  Otherwise, the game is a draw.
 \item Derive a formula that gives the number of all states of simplified tic-tac-toe.  
 
       \textbf{Notice} that this question does not ask for the number of all terminal states but rather asks for
-      all states. 
+      the number of all states. 
 \item Evaluate the formula derived in part (c) of this exercise.
       
       \textbf{Hint}: You don't have to do the calculation in your head.
@@ -649,13 +649,13 @@ or diagonals of three \textts{X}s.  Otherwise, the game is a draw.
 
 \section{Alpha-Beta Pruning}
 In this section we discuss \href{https://en.wikipedia.org/wiki/Alpha-beta_pruning}{$\alpha$-$\beta$-pruning}.
-This is a search technique that can prune large numbers of the search space and thereby increase the efficiency
+This is a search technique that can prune large parts of the search space and thereby increase the efficiency
 of a game playing program.  Figure \ref{fig:alpha-beta-pruning.pdf} gives a first idea of what
 $\alpha$-$\beta$-pruning is about.  The figure shows the game tree of a game that is finished after four moves,
-i.e.~both players are able to make two moves, that is both players can take it in turns to make two moves.
+i.e.~the players take turns and each of them makes two moves.
 After the second player has made her second move, the game is decided.  Contrary to our previous definition,
-the values of the game are not just elements form the set $\{-1, 0, +1\}$ but instead are natural numbers.
-The first player, called \texttt{Max} has the goal of achieving a big number, while the second player
+the values of the game are not just elements from the set $\{-1, 0, +1\}$ but instead are natural numbers.
+The first player, called \texttt{Max}, has the goal of achieving a big number, while the second player
 \texttt{Min} has the goal to achieve a small number.
 
 
@@ -669,14 +669,14 @@ The first player, called \texttt{Max} has the goal of achieving a big number, wh
 \end{figure}
 
 If we look at the game tree in Figure \ref{fig:alpha-beta-pruning.pdf} on page
-\pageref{fig:alpha-beta-pruning.pdf} we notice that some numbers are greyed out.  The reason is that these
-numbers can not influence the result of the game.  If we would replace these numbers with any arbitrary
+\pageref{fig:alpha-beta-pruning.pdf}, we notice that some numbers are greyed out.  The reason is that these
+numbers cannot influence the result of the game.  If we replaced these numbers with arbitrary
 numbers, the overall result of the game would not change if both players play optimally.
 \begin{enumerate}
 \item Let us first take a look at the greyed out node that is marked with a 5 in the bottom-most line.  This is the
       result value of a move from the player \texttt{Min}.   The parent of this node is marked with a 4.  In
       this node it is the turn of the player \texttt{Min}, who will choose the smallest possible value.  If the 5
-      would be replaced by a 0, then \texttt{Min} would choose this zero.  This would change the node of the
+      were replaced by a 0, then \texttt{Min} would choose this zero.  This would change the value of the
       parent node, which currently is 4, to be 0.  However, this would not change the result of the game because
       in the parent of the node that is currently marked with a 4 it is the turn of \texttt{Max} and
       \texttt{Max} will choose the move leading to his left child because that already guarantees him the value 5.
@@ -697,7 +697,7 @@ numbers, the overall result of the game would not change if both players play op
             labelled with a 5, we know that the parent node has a value that is at most five.
       \item However, the grandparent of this node is the root of the complete tree.  In this node, it is the
             turn of the player \texttt{Max}.  \texttt{Max} can achieve the value 6 by choosing his second child.
-            Therefore the value of this node at least 6.  
+            Therefore, the value of this node is at least 6.  
       \item As we have already seen that the value of the rightmost child of the root node can be at most 5,
             \texttt{Max} will never choose this child, but will choose his second child instead.
       \end{enumerate}
@@ -705,8 +705,8 @@ numbers, the overall result of the game would not change if both players play op
 \end{enumerate}
 To implement $\alpha$-$\beta$-pruning, the basic idea is to provide two additional arguments to the functions
 $\textts{maxValue}$ and $\textts{minValue}$.  Traditionally, these arguments are called $\blue{\alpha}$ and $\blue{\beta}$.  In order to be able to
-distinguish between the old functions $\textts{maxValue}$ and  $\textts{minValue}$ and its
-improved version, we call the improved versions  
+distinguish between the old functions $\textts{maxValue}$ and  $\textts{minValue}$ and their
+improved versions, we call the improved versions  
 $\textts{alphaBetaMax}$ and $\textts{alphaBetaMin}$.  The idea is that these functions are
 related by the following requirements: 
 \begin{enumerate}
@@ -738,7 +738,7 @@ the function \textts{minValue} is approximated by the function \textts{alphaBeta
 \item $\textts{minValue}(s) < \alpha \;\rightarrow\; \textts{alphaBetaMin}(s, \alpha, \beta) \leq \alpha$.
 \item $\beta < \textts{minValue}(s) \;\rightarrow\; \beta \leq \textts{alphaBetaMin}(s, \alpha, \beta)$.
 \end{enumerate}
-Although $\textts{alphaBetaMax}(s)$and $\textts{alphaBetaMin}(s)$  are only \blue{approximations} of
+Although $\textts{alphaBetaMax}(s)$ and $\textts{alphaBetaMin}(s)$  are only \blue{approximations} of
 $\textts{maxValue}(s)$ and $\textts{minValue}(s)$, it turns out that these approximations are all that
 is needed.  Once the function $\textts{alphaBetaMax}$ is implemented, the function
 $\textts{maxValue}$ can then be computed as 
@@ -762,7 +762,7 @@ $\textts{alphaBetaMin}$ that satisfies the specification given above.
 Since $\textts{alphaBetaMax}$ and $\textts{alphaBetaMin}$ are implemented as mutually recursive functions, 
 the fact that the implementations of $\textts{alphaBetaMax}$ and \textts{alphaBetaMin}
 satisfy the specifications given above can be established by computational induction.
-We proceed perform this proof.  The first proof of the correctness of $\alpha$-$\beta$-pruning has been given
+We proceed to perform this proof.  The first proof of the correctness of $\alpha$-$\beta$-pruning was given
 by Donald E.~Knuth and Ronald W.~Moore \cite{knuth:1975}.
 
 
@@ -805,13 +805,13 @@ We proceed to discuss the implementation of the function $\textts{alphaBetaMax}$
       the state $\mathtt{ns}$.
 \item As the specification of $\textts{alphaBetaMax}$ asks us to compute the value of $\textts{State}$ only in
       those cases where it is less than or equal to $\mathtt{beta}$, once we find a successor state $s$ that has a
-      $\textts{value}$ that is at least as big as $\mathtt{beta}$ we can \blue{stop any further evaluation} of the successor
+      $\textts{value}$ that is at least as big as $\mathtt{beta}$, we can \blue{stop any further evaluation} of the successor
       states and return $\textts{value}$.
 
       This shortcut results in significant savings of computation time!
 \item Once we have found a successor state that has a value $\textts{value}$ greater than $\textts{alpha}$,
-      we can increase $\textts{alpha}$ to $\textts{value}$.  The reason is, that once we know we can
-      achieve $\textts{value}$ we are no longer interested in any smaller values.
+      we can increase $\textts{alpha}$ to $\textts{value}$.  The reason is that once we know that we can
+      achieve $\textts{value}$, we are no longer interested in any smaller values.
       This is the reason for assigning the maximum of $\textts{value}$ and $\textts{alpha}$ to $\textts{alpha}$.
 
       After this assignment, $\texttt{alpha}$ will be at least as big as $\texttt{value}$ and according to the specification
@@ -829,30 +829,30 @@ the function \texttt{alphaBetaMax} satisfies its specification, as the proof of 
 \texttt{alphaBetaMin} is completely analogous to the proof of the correctness of \texttt{alphaBetaMax}.  Furthermore,
 to simplify the proof we define $\mathtt{A} := \mathtt{gPlayers}[0]$ and $\mathtt{B} := \mathtt{gPlayers}[1]$.
 \begin{enumerate}
-\item[B.C:] $S \in \mathtt{TerminalStates}$, that is $\texttt{finished}(S) = \mathtt{True}$.
+\item[B.C:] $S \in \mathtt{TerminalStates}$, that is, $\texttt{finished}(S) = \mathtt{True}$.
 
   In this case we have $\texttt{alphaBetaMax}(S, \alpha, \beta) = \texttt{utility}(S)$ and since in this case we also have
   $\texttt{maxValue}(S) = \texttt{utility}(S)$ this implies
   \\[0.2cm]
   \hspace*{1.3cm}
-  $\texttt{alphaBetaMax}(s, \alpha, \beta) = \texttt{maxValue}(S)$.   \hspace*{\fill} $(*)$
+  $\texttt{alphaBetaMax}(S, \alpha, \beta) = \texttt{maxValue}(S)$.   \hspace*{\fill} $(*)$
   \\[0.2cm]
   We have to check the three cases of our specification one by one.
   \begin{enumerate}
   \item $\alpha \leq \mathtt{maxValue}(S) \leq \beta$.
 
-        We have to show that $\texttt{alphaBetaMax}(s, \alpha, \beta) = \texttt{maxValue}(S)$ holds.
+        We have to show that $\texttt{alphaBetaMax}(S, \alpha, \beta) = \texttt{maxValue}(S)$ holds.
         This follows immediately from $(*)$.
   \item $\texttt{maxValue}(S) < \alpha$. Because of $(*)$ this implies
         \\[0.2cm]
         \hspace*{1.3cm}
-        $\texttt{alphaBetaMax}(s, \alpha, \beta) < \alpha$
+        $\texttt{alphaBetaMax}(S, \alpha, \beta) < \alpha$
         \\[0.2cm]
         and therefore we also have $\texttt{alphaBetaMax}(S) \leq \alpha$.  
   \item $\beta < \mathtt{maxValue}(S)$.  Because of $(*)$ this implies
         \\[0.2cm]
         \hspace*{1.3cm}
-        $\beta < \mathtt{alphaBetaMax}(s, \alpha, \beta)$
+        $\beta < \mathtt{alphaBetaMax}(S, \alpha, \beta)$
         \\[0.2cm]
         and therefore we also have $\beta \leq \mathtt{alphaBetaMax}(S, \alpha, \beta)$.
   \end{enumerate}
@@ -865,7 +865,7 @@ to simplify the proof we define $\mathtt{A} := \mathtt{gPlayers}[0]$ and $\matht
         We have to show that in this case $\mathtt{alphaBetaMax}(S) = \mathtt{maxValue}(S)$.
         There are two subcases.
         \begin{enumerate}
-        \item If $\texttt{maxValue}(S) = \beta$ there has to be a node $\texttt{ns} \in \texttt{nextStates}(S,
+        \item If $\texttt{maxValue}(S) = \beta$, there has to be a node $\texttt{ns} \in \texttt{nextStates}(S,
           A)$ such that
               \\[0.2cm]
               \hspace*{1.3cm}
@@ -883,12 +883,12 @@ to simplify the proof we define $\mathtt{A} := \mathtt{gPlayers}[0]$ and $\matht
               \hspace*{1.3cm}
               $\texttt{minValue}(\mathtt{ns}) < \beta$.              
               \\[0.2cm]
-              From the specification and the induction hypothesis it the follows that
+              From the specification and the induction hypothesis it then follows that
               \\[0.2cm]
               \hspace*{1.3cm}
               $\texttt{alphaBetaMin}(\mathtt{ns}, \alpha, \beta) < \beta$.              
               \\[0.2cm]
-              Furthermore, since $\alpha \leq \mathtt{maxValue}(S)$ there must exists a state
+              Furthermore, since $\alpha \leq \mathtt{maxValue}(S)$, there must exist a state
               $\texttt{ns} \in \mathtt{nextStates}(S, \mathtt{A})$ such that
               \\[0.2cm]
               \hspace*{1.3cm}
@@ -915,35 +915,35 @@ to simplify the proof we define $\mathtt{A} := \mathtt{gPlayers}[0]$ and $\matht
 \item $\texttt{maxValue}(S) < \alpha$
 
   In this case we only have to show that $\mathtt{alphaBetaMax}(S, \alpha, \beta) \leq \alpha$.
-  Since $\texttt{maxValue}(S) < \alpha$ it must be the case that
+  Since $\texttt{maxValue}(S) < \alpha$, it must be the case that
   \\[0.2cm]
   \hspace*{1.3cm}
   $\mathtt{minValue}(\mathtt{ns}) < \alpha$ \quad for all $\mathtt{ns} \in \mathtt{nextStates}(S)$.
   \\[0.2cm]
-  By induction hypothesis this implies
+  By the induction hypothesis, this implies
   \\[0.2cm]
   \hspace*{1.3cm}
   $\mathtt{alphaBetaMin}(\mathtt{ns}, \alpha, \beta) \leq \alpha$ \quad for all $\mathtt{ns} \in \mathtt{nextStates}(S)$.
   \\[0.2cm]
-  Since the \texttt{for}-loop computes the maximum of these values it follows that
+  Since the \texttt{for}-loop computes the maximum of these values, it follows that
   \\[0.2cm]
   \hspace*{1.3cm}
   $\mathtt{alphaBetaMax}(S, \alpha, \beta) \leq \alpha$. 
 \item $\beta < \texttt{maxValue}(S)$
 
-  In this case we have to show that $\beta \leq \mathtt{alphaBetaMax}(s, \alpha, \beta)$.
-  The assumption $\beta < \texttt{maxValue}(S)$ implies that there is node
+  In this case we have to show that $\beta \leq \mathtt{alphaBetaMax}(S, \alpha, \beta)$.
+  The assumption $\beta < \texttt{maxValue}(S)$ implies that there is a node
   $\texttt{ns} \in \texttt{nextStates}(S, \texttt{A})$ such that 
   \\[0.2cm]
   \hspace*{1.3cm}
   $\beta < \texttt{minValue}(\texttt{ns})$.
   \\[0.2cm]
-  By induction hypothesis we can conclude that
+  By the induction hypothesis, we can conclude that
   \\[0.2cm]
   \hspace*{1.3cm}
   $\beta \leq \mathtt{alphaBetaMin}(\mathtt{ns}, \alpha, \beta)$.
   \\[0.2cm]
-  But then this value (or another one greater or equal than $\beta$) is returned by the \texttt{if}-statement
+  But then this value (or another one greater than or equal to $\beta$) is returned by the \texttt{if}-statement
   in line 6 and hence we have
   \\[0.2cm]
   \hspace*{1.3cm}
@@ -987,7 +987,7 @@ Implement this game by adapting the notebook
 Adding memoization to the functions \textts{maxValue} and \textts{minValue} is non-trivial.
 If memoization is added in a naive way, then the cache might have many entries for the same state that differ
 only in their values for the parameters $\alpha$ and $\beta$.  Although this is not a problem for trivial games
-like Tic-Tac-Toe, it becomes a problem once we try to implement more complex games like
+like tic-tac-toe, it becomes a problem once we try to implement more complex games like
 \href{https://en.wikipedia.org/wiki/Connect_Four}{Connect Four}. The reason is that for those games we are no
 longer able to compute the complete game tree.  Instead, we need to approximate the value of a state with the
 help of a heuristic.  Then, $\alpha$ and $\beta$ will no longer be confined to the values from the set
@@ -997,12 +997,12 @@ be many function calls of the form
 \hspace*{1.3cm}
 $\textts{maxValue}(s, \alpha, \beta)$ 
 \\[0.2cm]
-where the state $s$ is the same but $\alpha$ and $\beta$ are different.  If we would try to store every
-combination of $s$, $\alpha$, and $\beta$ we would waste a lot of memory and, furthermore, we would have only a
+where the state $s$ is the same but $\alpha$ and $\beta$ are different.  If we tried to store every
+combination of $s$, $\alpha$, and $\beta$, we would waste a lot of memory and, furthermore, we would have only a
 small number of cache hits.  Therefore, we will now present a more effective way to cache the functions
-\textts{maxValue} and \textts{minValue}.  The method we describe here is an adaption of the method published by
+\textts{maxValue} and \textts{minValue}.  The method we describe here is an adaptation of the method published by
 Marsland and Campbell \cite{marsland:82}.
-To this end we will define a function \textts{evaluate} that is
+To this end, we will define a function \textts{evaluate} that is
 called as follows:
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1024,7 +1024,7 @@ cache.  If this is the case, the value is returned.  Otherwise, the function $f$
 
 The function \textts{evaluate} makes use of a global variable \textts{gCache}.  This variable is used as a
 cache to store the results of the function \textts{evaluate}.  This cache is implemented as a dictionary.  The
-keys of this dictionary are the just the states, not triples of the form $\langle s, \alpha, \beta \rangle$.  The values
+keys of this dictionary are just the states, not triples of the form $\langle s, \alpha, \beta \rangle$.  The values
 stored in the cache are pairs of the form $(\textts{flag}, v)$, where $v$ is a value computed by the
 function $\textts{evaluate}(s, f, \alpha, \beta)$, while $\textts{flag}$ specifies whether $v$ is exact, a
 lower bound, or an upper bound.  We have
@@ -1057,26 +1057,26 @@ proceeds according to the following case distinction:
       $\texttt{gCache}[s] = (\quoted{=}, v) \rightarrow \texttt{evaluate}(s, f, \alpha, \beta) = v$.
 \item If the stored value $v$ is an upper bound, then there are two cases.
       \begin{enumerate}[(a)]
-      \item If this upper bound $v$ is less or equal than $\alpha$, then we know that
-            the true value of the state $s$ is less or equal than $\alpha$ and hence we can also return the value $v$:
+      \item If this upper bound $v$ is less than or equal to $\alpha$, then we know that
+            the true value of the state $s$ is less than or equal to $\alpha$ and hence we can also return the value $v$:
             \\[0.2cm]
             \hspace*{1.3cm}
             $\texttt{gCache}[s] = (\quoted{\leq}, v) \wedge v \leq \alpha \rightarrow 
      \texttt{evaluate}(s, f, \alpha, \beta) = v$.
-      \item Otherwise we can sharpen the upper bound $\beta$ by setting $\beta$ to be the minimum of $\beta$
+      \item Otherwise, we can sharpen the upper bound $\beta$ by setting $\beta$ to be the minimum of $\beta$
             and $v$:
             \\[0.2cm]
             \hspace*{1.3cm}
             $\texttt{beta} = \texttt{min}(\texttt{beta}, v)$.
             \\[0.2cm]
-            If this leads to a reduction of $\beta$, then size of the interval $[\alpha, \beta]$ is reduced
-            and hence Alpha-Beta pruning will be able to remove more nodes from the game tree, making the
+            If this leads to a reduction of $\beta$, then the size of the interval $[\alpha, \beta]$ is reduced
+            and hence alpha-beta pruning will be able to remove more nodes from the game tree, making the
             search more efficient.
       \end{enumerate}
       \item If the stored value $v$ is a lower bound, there are again two cases.
       \begin{enumerate}
-      \item If this lower bound is greater or equal than $\beta$, then we 
-            know that the true value is bigger or equal than $\beta$ and hence we can return the value $v$: 
+      \item If this lower bound is greater than or equal to $\beta$, then we 
+            know that the true value is greater than or equal to $\beta$ and hence we can return the value $v$: 
             \\[0.2cm]
             \hspace*{1.3cm}
             $\texttt{gCache}[s] = (\quoted{\geq}, v) \wedge \beta \leq v \rightarrow 
@@ -1087,8 +1087,8 @@ proceeds according to the following case distinction:
             \hspace*{1.3cm}
             \texttt{alpha} = \texttt{max}(\texttt{alpha}, v)
             \\[0.2cm]
-            If this leads to an increase of $\alpha$, then size of the interval $[\alpha, \beta]$ is reduced
-            and hence Alpha-Beta pruning will be able to remove more nodes from the game tree, making the
+            If this leads to an increase of $\alpha$, then the size of the interval $[\alpha, \beta]$ is reduced
+            and hence alpha-beta pruning will be able to remove more nodes from the game tree, making the
             search more efficient.
       \end{enumerate}
 \end{enumerate}
@@ -1219,7 +1219,7 @@ Once the limit reaches $0$, instead of invoking the function $\textts{alphaBetaM
 again, we try to estimate the value of the given $\textts{State}$ using an \blue{evaluation heuristic}.  This
 leads to the code shown in \myFig{Game.ipynb}. 
 
-When we compare this Figure with \myFig{Alpha-Beta-Pruning.ipynb:alphaBeta}, the only difference is in line 4
+When we compare this figure with \myFig{Alpha-Beta-Pruning.ipynb:alphaBeta}, the only difference is in line 4
 where we test whether the $\textts{limit}$ is $0$.  In this case, instead of trying to recursively evaluate the
 states reachable from $\textts{State}$, we evaluate the $\textts{State}$ with a $\textts{heuristic}$ function
 that tries to guess the approximate value of a given state.
@@ -1291,26 +1291,26 @@ Figure \ref{fig:Game.ipynb} and those versions of these functions that were show
 In Figure \ref{fig:Game.ipynb} the $\textts{NextStates}$ are stored in a priority queue such that the move that
 is considered to be the best has the highest priority.  This way, the best moves are tried first and as a
 result alpha-beta-pruning is able to prune larger parts of the search space.
-In order to guess which move is best we use the cached values of the corresponding states.  This is the real
+In order to guess which move is best, we use the cached values of the corresponding states.  This is the real
 reason for using progressive deepening:  When we evaluate the states with a depth limit of $l$, we can use the
-values of the states that has been stored previously when those states were evaluated with a depth limit of
+values of the states that have been stored previously when those states were evaluated with a depth limit of
 $l-2$.  At this point the reader might be surprised: Wouldn't the value computed for a depth limit of $l-1$ be
 more accurate than the value for a depth limit of $l-2$?  The answer is no.  This can be both verified
 experimentally and explained theoretically.  To understand why the value for the depth of $l-2$ is better than
 the value for $l-1$, let us think about the game of chess.  Assume first that we have a depth limit of $1$,
 i.e. we look only one half move into the future.  This would result in very aggressive play, i.e.~the computer
-would always try to capture a piece if possible.  For example, if the only capture possible would be the queen
-capturing a  pawn, the computer would take this pawn, even if it would loose the queen in the following move
-because a look ahead depth of 1 is just not sufficient.  With a depth limit of $2$ the computer would play more
-defensive. However, when the depth is incremented to 3, the computer would play more aggressive again.
+would always try to capture a piece if possible.  For example, if the only possible capture were the queen
+capturing a  pawn, the computer would take this pawn, even if it would lose the queen in the following move
+because a look-ahead depth of 1 is just not sufficient.  With a depth limit of $2$, the computer would play more
+defensively. However, when the depth is incremented to 3, the computer would play more aggressively again.
 Although it would then not sacrifice a queen to capture a pawn, it still would prepare to capture a pawn with
 the queen in its second move.  For this reason, it is usually best to have a depth limit that is even, because
-if the depth limit is odd, the computer would play too aggressive as it would not be able to see the way in
-which his last move is answered by its opponent.  Therefore, the values stored for a depth limit of $l-2$ are
+if the depth limit is odd, the computer would play too aggressively as it would not be able to see the way in
+which its last move is answered by its opponent.  Therefore, the values stored for a depth limit of $l-2$ are
 actually better than those for a depth limit of $l-1$. 
 
 
-For a game like tic-tac-toe it is difficult to come up with a decent heuristic.  A very crude approach would be
+For a game like tic-tac-toe, it is difficult to come up with a decent heuristic.  A very crude approach would be
 to define:
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1338,8 +1338,8 @@ algorithm for estimating the value of a state would work as follows:
       \\[0.2cm]
       \hspace*{1.3cm}
       $\textts{sum} \;\textts{+=}\; (\textts{Bishop}_{\mathrm{white}} - \textts{Bishop}_{\mathrm{black}}) \cdot 3\textts{;}$
-\item In a similar way we would count knights, queens, and pawns.  Approximately, the weights of
-      knights are $3$, a queen is worth $9$ and a pawn is worth $1$.
+\item In a similar way, we would count knights, queens, and pawns.  Approximately, a knight is
+      worth $3$, a queen is worth $9$, and a pawn is worth $1$.
 \end{enumerate}
 The resulting $\textts{sum}$ can then be used as an approximation of the value of a state.
 More details about the weights of the pieces can be found in the Wikipedia article 
@@ -1389,13 +1389,12 @@ I have tested the program described so far with the game
 The implementation can be found at:
 \\
 \hspace*{1.3cm}
-\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/3
-  Games/Connect-Four.ipynb}{Artificial-Intelligence/blob/master/Python/Chapter-03/Connect-Four.ipynb} 
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-03/Connect-Four.ipynb}{Artificial-Intelligence/blob/master/Python/Chapter-03/Connect-Four.ipynb} 
 \\[0.2cm]
 The heuristic that I have implemented uses \blue{triple}s.  A \blue{triple} is defined as a set of three marks
 of either \textts{X}s or \textts{O}s in a row that is followed by a blank space.  The blank space could also be
 between the marks.  Now if there is a state $s$ that has $a$ triples of \textts{X}s and $b$ triples of
-\textts{O}s and the game is not finished, then define 
+\textts{O}s and the game is not finished, then we define 
 \\[0.2cm]
 \hspace*{1.3cm}
 $\ds \textts{value}(s, \textts{X}, \textts{limit}, \alpha, \beta) = \frac{a - b}{10}$ \quad if $\textts{limit} = 0$.

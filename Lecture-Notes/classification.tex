@@ -10,7 +10,7 @@ the email is likely to be spam.  For example, a possible feature would be the nu
 ``\texttt{pharmacy}'' in the text of the email.
 
 Another famous example of classification is \blue{character recognition}.  In character recognition, the
-input is an image depicting a character.  This image is usually coded as a vector of gray values.  The task is
+input is an image depicting a character.  This image is usually coded as a vector of grey values.  The task is
 then to recognize the letter shown.  While spam detection is a \blue{binary} classification problem, character
 recognition is a \blue{multi-class} classification problem, since there are 26 different characters.
 
@@ -91,7 +91,7 @@ Having defined the features, we next need a \blue{model} of the function \texttt
 function \texttt{classify} via the features.  This model is given by a function
 \\[0.2cm]
 \hspace*{1.3cm}
-$\mathtt{model}: \mathbb{R}^d \rightarrow C$
+$\mathtt{model}: \mathbb{R}^D \rightarrow C$
 \\[0.2cm]
 such that
 \\[0.2cm]
@@ -109,7 +109,7 @@ Most of the time, the function \texttt{guess} will only \blue{approximate} the f
 \hspace*{1.3cm}
 $\mathtt{guess}(o) = \mathtt{classify}(o)$
 \\[0.2cm]
-for most objects of $o \in S$ but not for all of them.  The \blue{accuracy} \index{accuracy} of our model is
+for most objects $o \in S$, but not for all of them.  The \blue{accuracy} \index{accuracy} of our model is
 defined as the fraction of those objects that are classified correctly, i.e.~
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -132,7 +132,7 @@ When it comes to the choice of model, it is important to understand that, at lea
 \underline{all} models are wrong.  Nevertheless, \underline{some} models are useful.  There are two reasons for this:
 \begin{enumerate}
 \item We do not fully understand the function \texttt{classify} that we want to approximate by the function $\mathtt{model}$.
-\item In the most general setting, the function \texttt{classify} is so complex, that even if we could compute
+\item In the most general setting, the function \texttt{classify} is so complex that even if we could compute
       it exactly, the resulting model would be much too complicated.
 \end{enumerate}
 The situation is similar in physics: Let us assume that we intend to model the fall of an object.  A model that is a
@@ -140,14 +140,14 @@ hundred percent accurate would have to include the following forces:
 \begin{enumerate}[(a)]
 \item gravitational acceleration,
 \item air friction, 
-\item tidal forces, i.e.~the effects that the rotation of the earth has on moving objects,
+\item Coriolis forces, i.e.~the effects that the rotation of the earth has on moving objects,
 \item celestial forces, i.e.~the gravitational acceleration caused by celestial objects like the moon or the
-      sun.
-\item In the case of an iron object we have to be aware of the magnetic forces
+      sun,
+\item in the case of an iron object, we have to be aware of the magnetic forces
       caused by the \href{https://www.britannica.com/science/geomagnetic-field}{geomagnetic field}.
-\item To be fully accurate, we might have to include corrections from relativistic physics and even quantum
+\item to be fully accurate, we might have to include corrections from relativistic physics and even quantum
       physics.   
-\item As physics is not a closed subject, there might be other forces at work which we still do not know of. 
+\item as physics is not a closed subject, there might be other forces at work which we still do not know of. 
 \end{enumerate}
 Hence, a correct model would be so complicated that it would be unmanageable and therefore useless. 
 
@@ -174,26 +174,23 @@ We conclude this introductory section by fixing some notation.  Let us assume th
 are numbered 
 from $1$ to $n$, while the features are numbered from $1$ to $d$.  Then we define
 \begin{enumerate}
-\item $\textbf{x}_i := \langle\mathtt{feature}(o_i, 1), \cdots, \mathtt{feature}(o_i, d)\rangle^\top$ \quad for all $i \in \{1, \cdots, n\}$.
-
-      i.e.~$\mathbf{x}_i$ is a $D$-dimensional column vector that collects the features of the $i$-th training object.
-\item $x_{i,j} := \mathtt{feature}(o_i, j)$ \quad for all $i \in \{1, \cdots, n\}$ and $j \in \{1, \cdots, d\}$.
-
+\item $\textbf{x}_i := \langle\mathtt{feature}(o_i, 1), \cdots, \mathtt{feature}(o_i, d)\rangle^\top$ \quad for all $i \in \{1, \cdots, n\}$,
+      i.e.~$\mathbf{x}_i$ is a $d$-dimensional column vector that collects the features of the $i$-th training object.
+\item $x_{i,j} := \mathtt{feature}(o_i, j)$ \quad for all $i \in \{1, \cdots, n\}$ and $j \in \{1, \cdots, d\}$,
       i.e.~$x_{i,j}$ is the $j$-th feature of the $i$-th object.  The numbers $x_{i,j}$ are combined into the
       \blue{feature matrix} $X$, \index{feature matrix} i.e.~we have
       \\[0.2cm]
       \hspace*{1.3cm}
-      $X=(x_{i,j})_{i\in\{1,\cdots,n\} \atop j \in \{1,\cdots,d\}.}$
+      $X=(x_{i,j})_{i\in\{1,\cdots,n\} \atop j \in \{1,\cdots,d\}}$.
       \\[0.2cm]
       The matrix $X$ is similar to the \blue{feature matrix} that was introduced in the previous chapter.
-\item $y_i := \mathtt{classify}(o_i)$ \quad for all $i \in \{1, \cdots, n\}$
-
+\item $y_i := \mathtt{classify}(o_i)$ \quad for all $i \in \{1, \cdots, n\}$,
       i.e.~$y_i$ is the class of the $i$-th object.  These numbers are collected into the $n$-dimensional column vector $\mathbf{y}$.
 \end{enumerate}
 
 \subsection{Applications of Classification}
 Besides spam detection, there are many other classification problems that can be solved using machine learning.  To give
-just one more example, imagine a doctor that receives a patient and examines her symptoms.  In this case,
+just one more example, imagine a doctor who receives a patient and examines her symptoms.  In this case,
 the symptoms can be seen as the features of the patient.  For example, these features could be
 \begin{enumerate}[(a)]
 \item body temperature,
@@ -278,7 +275,7 @@ Unfortunately, in many cases the equation
 \hspace*{1.3cm}
 $\nabla f(\mathbf{\widehat{x}}) = \mathbf{0}$
 \\[0.2cm]
-cannot be solved in \href{https://en.wikipedia.org/wiki/Closed-form_expression}{closed terms}.  This is already
+cannot be solved in \href{https://en.wikipedia.org/wiki/Closed-form_expression}{closed form}.  This is already
 true in the one-dimensional case, i.e.~if $n=1$.  For example, consider 
 the function $f:\mathbb{R} \rightarrow \mathbb{R}$ that is defined as
 \\[0.2cm]
@@ -286,7 +283,7 @@ the function $f:\mathbb{R} \rightarrow \mathbb{R}$ that is defined as
 $\ds f(x) := \sin(x) - \frac{1}{2} \cdot x^2$.
 \\[0.2cm]
 This function is shown in Figure \ref{fig:sin-minus-square.pdf} on page \pageref{fig:sin-minus-square.pdf}.
-From the graph of the function it is obvious that this function has a maximum somewhere between $0.6$ and
+From the graph of the function, it is obvious that this function has a maximum somewhere between $0.6$ and
 $0.8$.  In order to compute this maximum, we can compute the derivative of $f$.   This derivative is given as 
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -294,7 +291,7 @@ $f'(x) = \cos(x) - x$
 \\[0.2cm]
 As it happens, the equation $\cos(x) - x = 0$ does not seem to have a solution in 
 \href{https://en.wikipedia.org/wiki/Closed-form_expression}{closed form}.  Hence, we can only approximate
-the solution numerically via a sequence of numbers $(x_n\bigr)_{n\in\mathbb{N}}$ such that the limit
+the solution numerically via a sequence of numbers $\bigl(x_n\bigr)_{n\in\mathbb{N}}$ such that the limit
 $\ds \lim\limits_{n\rightarrow\infty} x_n$
 exists and is a solution of the equation $\cos(x) - x = 0$, i.e.~we want to have
 \\[0.2cm]
@@ -313,9 +310,9 @@ vectors $\bigl(\mathbf{x}_n\bigr)_{n\in\mathbb{N}}$ such that we have
 \hspace*{1.3cm}
 $f(\mathbf{x}_{n+1}) \geq f(\mathbf{x}_{n})$ \quad for all $n\in\mathbb{N}$.
 \\[0.2cm]
-Hopefully, this sequence will converge against $\widehat{\mathbf{x}} = \arg\max\limits_{\mathbf{x}\in \mathbb{R}^n}f$.
+Hopefully, this sequence will converge to $\widehat{\mathbf{x}} = \arg\max\limits_{\mathbf{x}\in \mathbb{R}^n}f$.
 If we do not really know where to start our search, we define $\mathbf{x}_0 := \mathbf{0}$.  In order to
-compute $\mathbf{x}_{n+1}$ given $\mathbf{x}_{n}$, the idea is to move from $\mathbf{x}_n$ in that direction
+compute $\mathbf{x}_{n+1}$ given $\mathbf{x}_{n}$, the idea is to move from $\mathbf{x}_n$ in the direction
 where we have the biggest change in the values of $f$.   This direction happens to be the gradient of $f$ at $\mathbf{x}_n$.
 Therefore, the definition of $\mathbf{x}_{n+1}$ is given as follows:
 \\[0.2cm]
@@ -323,14 +320,14 @@ Therefore, the definition of $\mathbf{x}_{n+1}$ is given as follows:
 $\mathbf{x}_{n+1} := \mathbf{x}_n + \alpha \cdot \nabla f(\mathbf{x}_n)$ \quad for all $n \in \mathbb{N}_0$.
 \\[0.2cm]
 Here, $\alpha$ is called the \blue{step size} and is also known as the \blue{learning rate}.  It determines by how
-much we move in the direction of the gradient.  In practise, it is best to adapt the step size dynamically
+much we move in the direction of the gradient.  In practice, it is best to adapt the step size dynamically
 during the iterations.  The Python function shown in Figure \ref{fig:gradient-ascent.py} on page
 \pageref{fig:gradient-ascent.py} demonstrates how this is done. 
 The function \texttt{findMaximum} takes four arguments:
 \begin{enumerate}
 \item $\texttt{f}$ is the function that is to be maximized.  It is assumed that \texttt{f} takes a vector
       $\texttt{x}\in \mathbb{R}^n$ as its input and that it returns a real number.  Note that $n$ might be
-      $1$.  In that case the input to $f$ is a real number.
+      $1$.  In that case, the input to $f$ is a real number.
 \item $\texttt{gradF}$ is the gradient of \texttt{f}.  It takes a vector
       $\texttt{x}\in \mathbb{R}^n$ as its input and returns the vector $\nabla \mathtt{f}(\mathtt{x})$.
 \item $\texttt{start}$ is a vector from $\mathbb{R}^n$ that is used as the value of $\mathbf{x}_0$.  
@@ -348,8 +345,8 @@ Next, let us discuss the implementation of gradient ascent.
 \item The body of the \texttt{while} loop starting in line 6 executes one iteration of gradient ascent.
 \item In each iteration, we store the values of $\mathbf{x}_n$ and $f(\mathbf{x}_n)$ in the variables
       \texttt{xOld} and \texttt{fOld}.  This is needed since we need to ensure that the values of
-      $f(\mathbf{x}_n)$ are increasing.  If this value of $f(\mathbf{x}_{n+1})$ is not bigger that
-      $f(\mathbf{x}_n)$ we revert to the old values.
+      $f(\mathbf{x}_n)$ are increasing.  If the value $f(\mathbf{x}_{n+1})$ is not bigger than
+      $f(\mathbf{x}_n)$, we revert to the old values.
 \item Next, we compute $\mathbf{x}_{n+1}$ in line 8 using the formula
       \\[0.2cm]
       \hspace*{1.3cm}
@@ -361,7 +358,7 @@ Next, let us discuss the implementation of gradient ascent.
       statement in line 13.
 \item Otherwise, if  $f(\mathbf{x}_{n+1})$ is indeed bigger than $f(\mathbf{x}_{n})$, the vector
   $\mathbf{x}_{n+1}$ is a better approximation of the maximum than the vector $\mathbf{x}_n$.  
-      In this case, in order to increase the speed of the convergence of our algorithm we will then increase the learning rate
+      In this case, in order to increase the speed of the convergence of our algorithm, we will then increase the learning rate
       $\alpha$ by $20\%$.    
 \item The idea of our implementation is to stop the iteration when the relative difference of
       $f(\mathbf{x}_{n+1})$ and $f(\mathbf{x}_{n})$ is less than $\varepsilon$ or, to be more precise, if
@@ -369,14 +366,14 @@ Next, let us discuss the implementation of gradient ascent.
       \hspace*{1.3cm}
       $f(\mathbf{x}_{n+1}) < f(\mathbf{x}_{n}) \cdot (1 + \varepsilon)$.
       \\[0.2cm]
-      As the sequence $\bigl(f(\mathbf{x}_n\bigr)_{n\in\mathbb{N}}$ will be monotonically
+      As the sequence $\bigl(f(\mathbf{x}_n)\bigr)_{n\in\mathbb{N}}$ will be monotonically
       increasing, i.e.~we have
       \\[0.2cm]
       \hspace*{1.3cm}
       $f(\mathbf{x}_{n+1}) \geq f(\mathbf{x}_{n})$ \quad for all $n\in\mathbb{N}$,
       \\[0.2cm]
-      the condition given above is sufficient.  Now, if the increment of  $f(\mathbf{x}_{n+1})$ is less than $f(\mathbf{x}_{n}) \cdot (1 + \varepsilon)$ 
-      we assume that we have reached the maximum with the required precision.  In this case we return both the
+      the condition given above is sufficient.  Now, if the increment of  $f(\mathbf{x}_{n+1})$ is less than $f(\mathbf{x}_{n}) \cdot (1 + \varepsilon)$, 
+      we assume that we have reached the maximum with the required precision.  In this case, we return both the
       value of \texttt{x} and the corresponding function value $f(\mathtt{x})$.
 \end{enumerate}
 
@@ -420,13 +417,13 @@ Furthermore, there are algorithms that are more powerful than gradient ascent.  
 \href{https://en.wikipedia.org/wiki/Conjugate_gradient_method}{conjugate gradient method}.  A
 refinement of this method is the
 \href{https://en.wikipedia.org/wiki/Broyden-Fletcher-Goldfarb-Shanno_algorithm}{BFGS-algorithm} that
-has been invented by Broyden, Fletcher, Goldfarb, and Shanno.  Unfortunately, we do not have the
+was invented by Broyden, Fletcher, Goldfarb, and Shanno.  Unfortunately, we do not have the
 time to discuss these algorithms.
-However, our implementation of gradient ascent is sufficient for our applications and as this is not a course on numerical
-analysis but rather on artificial intelligence we will not delve deeper into this topic but, instead, we refer
+However, our implementation of gradient ascent is sufficient for our applications, and as this is not a course on numerical
+analysis but rather on artificial intelligence, we will not delve deeper into this topic but, instead, we refer
 readers interested in more efficient algorithms to the literature \cite{snyman:2005}.  If you ever need to find
 the maximum of a function numerically, you should try to use a predefined library routine that implements a
-state of the art algorithm.  For example, in \href{https://www.python.org}{Python} the method
+state-of-the-art algorithm.  For example, in \href{https://www.python.org}{Python} the method
 \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html#scipy.optimize.minimize}{minimize}
 from the package \texttt{scipy.optimize} offers various algorithms for minimization.
 
@@ -441,16 +438,16 @@ holds, then we want to choose the weight vector $\mathbf{w}$ in a way such that 
 \\[0.2cm]
 \hspace*{1.3cm}
 $\ds \mathtt{accuracy}(\mathbf{w}) := 
-\frac{\;\mathtt{card}\bigl(\bigl\{ \mathbf{o} \in S \bigm| \mathtt{model}(\mathtt{feature}\bigl(\mathbf{o}),\mathbf{w}\bigr) = \mathtt{classify}(\mathbf{o})\bigr\}\bigr)\;}{\mathtt{card}(S)}$
+\frac{\;\mathtt{card}\bigl(\bigl\{ \mathbf{o} \in S \bigm| \mathtt{model}\bigl(\mathtt{feature}(\mathbf{o}),\mathbf{w}\bigr) = \mathtt{classify}(\mathbf{o})\bigr\}\bigr)\;}{\mathtt{card}(S)}$
 \\[0.2cm]
 is maximized.  However, there is a snag:  The accuracy is not a smooth function of the weight vector
 $\mathbf{w}$.  It can't be a smooth function because the number of errors of our model is a natural number and not a real number
 that could change smoothly when the weight vector $\mathbf{w}$ is changed.  Hence, the accuracy is not differentiable as a function
 of the weight vector.  The way to proceed is to work with \blue{probabilities} instead.  Instead of assigning a
-class to an object $\mathbf{o}$ we rather assign a \blue{probability} $p$ to the object $\mathbf{o}$ that measures how
-probable it is that object $\mathbf{o}$ has a given class $c$.  Then we try to maximize this probability.  In
+class to an object $\mathbf{o}$, we rather assign a \blue{probability} $p$ to the object $\mathbf{o}$ that measures how
+probable it is that the object $\mathbf{o}$ has a given class $c$.  Then we try to maximize this probability.  In
 \href{https://en.wikipedia.org/wiki/Logistic_regression}{logistic regression} we use a linear model that is 
-combined with the \blue{sigmoid function}.  Before we can discuss the details of logistic regression we need to
+combined with the \blue{sigmoid function}.  Before we can discuss the details of logistic regression, we need to
 define this function and state some of its properties.  
 
 \subsection{The Sigmoid Function}
@@ -506,11 +503,11 @@ i.e.~we have
 \hspace*{1.3cm}
 $\ds S(-t) - \frac{1}{2} = -\Bigl(S(t) - \frac{1}{2}\Bigr)$.
 \\[0.2cm]
-Adding $\ds\frac{1}{2}$ on both sides of this equation shows that this is equivalent to the equation
+Adding $\ds\frac{1}{2}$ to both sides of this equation shows that this is equivalent to the equation
 \\[0.2cm]
 \hspace*{1.3cm}
 \colorbox{red}{\framebox{\colorbox{orange}{
-$S(-t) = 1 - S(t)$,}}}
+$S(-t) = 1 - S(t)$.}}}
 \\[0.2cm]
 The proof of this fact runs as follows:
 \\[0.2cm]
@@ -532,7 +529,7 @@ function.
 \hspace*{1.3cm}
 $\ds S(t) = \frac{1}{1 + \exp(-t)}$
 \\[0.2cm]
-Multiplying this equation with the denominator yields
+Multiplying this equation by the denominator yields
 \\[0.2cm]
 \hspace*{1.3cm}
 $\ds S(t) \cdot \bigl(1 + \exp(-t)\bigr) = 1$.
@@ -548,7 +545,7 @@ $
 \end{array}
 $
 \\[0.2cm]
-We highlight this formula, as we need it later
+We highlight this formula, as we will need it later:
 \begin{equation}
 \label{eq:1}
  \colorbox{red}{\framebox{\colorbox{orange}{\mbox{$\ds\exp(-t) = \frac{1 - S(t)}{S(t)}$.}}}}
@@ -558,7 +555,7 @@ If we take the reciprocal of both sides of this equation, we have
 \hspace*{1.3cm}
 $\ds \exp(t) = \frac{S(t)}{1 - S(t)}$.
 \\[0.2cm]
-Applying the natural logarithm on both sides of this equation yields
+Applying the natural logarithm to both sides of this equation yields
 \\[0.2cm]
 \hspace*{1.3cm}
 $\ds t = \ln\left(\frac{S(t)}{1-S(t)}\right)$.
@@ -571,12 +568,12 @@ $\ds S^{-1} (y) = \ln\left(\frac{y}{1-y}\right)$.}}}
 \\[0.2cm]
 This function is known as the \href{https://en.wikipedia.org/wiki/Logit}{logit function}.
 \index{logit function}
-Next, let us compute the derivative of $S(t)$, i.e.~$\ds S'(t) =\frac{\mathrm{d}S}{\mathtt{d}t}$.  We have
+Next, let us compute the derivative of $S(t)$, i.e.~$\ds S'(t) =\frac{\mathrm{d}S}{\mathrm{d}t}$.  We have
 \\[0.2cm]
 \hspace*{1.3cm}
 $
 \begin{array}{lcll}
- S'(t) & = & \ds -\frac{-\exp(-t)}{\bigr(1+\exp(-t)\bigr)^2}   \\[0.5cm]
+ S'(t) & = & \ds -\frac{-\exp(-t)}{\bigl(1+\exp(-t)\bigr)^2}   \\[0.5cm]
        & = & \ds \exp(-t) \cdot S(t)^2                         \\[0.2cm]
        & = & \ds \frac{1-S(t)}{S(t)} \cdot S(t)^2  & \mbox{(by Equation \ref{eq:1})} \\[0.4cm]
        & = & \ds \bigl(1 - S(t)\bigr) \cdot S(t)            
@@ -618,7 +615,7 @@ As this is our most important result, we highlight it:
 
 
 \subsection{The Model of Logistic Regression}
-In logistic regression we deal with \blue{binary classification}, \index{binary classification}
+In logistic regression, we deal with \blue{binary classification}, \index{binary classification}
 i.e.~we assume that we just need to decide
 whether a given object is a member of a given class or not.  We use the following model to compute the \blue{probability} that an
 object $o$ with features $\mathbf{x}$ will be of the given class: 
@@ -629,12 +626,12 @@ $P(y=+1\;|\;\mathbf{x},\mathbf{w}) = S(\mathbf{x} \cdot \mathbf{w})$.
 Note that $P(y=+1\;|\;\mathbf{x},\mathbf{w})$ is the \blue{conditional probability} that $o$ has the given
 class, given its features $\mathbf{x}$ and the weights $\mathbf{w}$.  The expression $\mathbf{x}
 \cdot \mathbf{w}$ denotes the \blue{dot product} of the vectors $\mathbf{x}$ and $\mathbf{w}$,  
-i.e. we have
+i.e.~we have
 \\[0.2cm]
 \hspace*{1.3cm}
 $\mathbf{x} \cdot \mathbf{w} = \sum\limits_{i=1}^d x_i \cdot w_i$,
 \\[0.2cm]
-where $D$ is the number of features.
+where $d$ is the number of features.
 To simplify the notation, it is assumed that $\mathbf{x}$ contains a \blue{constant feature} \index{constant feature}
 that always takes the value of $1$.
 If you see this model for the first time, you might think that it is not very general and that it can only be
@@ -655,18 +652,18 @@ single equation
 \hspace*{1.3cm}
 \colorbox{red}{\framebox{\colorbox{orange}{$P(y\;|\;\mathbf{x},\mathbf{w}) = S\bigl(y \cdot(\mathbf{x} \cdot \mathbf{w})\bigr)$.}}}
 \\[0.2cm]
-Given $N$ objects $o_1, \cdots, o_n $ with feature vectors $\mathbf{x}_1, \cdots, \mathbf{x}_n$ and classes
+Given $n$ objects $o_1, \cdots, o_n $ with feature vectors $\mathbf{x}_1, \cdots, \mathbf{x}_n$ and classes
 $y_1,\cdots,y_n$, we
-want to determine the weight vector $\mathbf{w}$ such that the \blue{likelihood} $\ell(\mathbf{X}, \mathbf{y})$
+want to determine the weight vector $\mathbf{w}$ such that the \blue{likelihood} $\ell(\mathbf{X}, \mathbf{y}, \mathbf{w})$
 \index{likelihood} of all of our
 observations is maximized, where $\mathbf{X}$ is the \blue{feature matrix} that is defined as
 \\[0.2cm]
 \hspace*{1.3cm}
 $\mathbf{X} := \left(
   \begin{array}{c}
-    \bigl(\mathbf{x}^{(1)}\bigr)^\top  \\
+    \mathbf{x}_1^\top  \\
     \vdots                         \\
-    \bigl(\mathbf{x}^{(n)}\bigr)^\top
+    \mathbf{x}_n^\top
   \end{array}
   \right).   
 $
@@ -682,7 +679,7 @@ of a given training set:
 $\ds \ell(\mathbf{X},\mathbf{y},\mathbf{w}) = \prod\limits_{i=1}^n P(y_i \;|\;\mathbf{x}_i,\mathbf{w})$.
 \\[0.2cm]
 Since it is easier to work with sums than with products, instead of maximizing the function
-$\ell(\mathbf{X},\mathbf{y},\mathbf{w})$ we instead maximize the logarithm of
+$\ell(\mathbf{X},\mathbf{y},\mathbf{w})$, we maximize the logarithm of
 $\ell(\mathbf{X},\mathbf{y},\mathbf{w})$.  This logarithm is called the \blue{log-likelihood} \index{log-likelihood} and is defined as 
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -711,7 +708,7 @@ the partial derivatives
 $\ds \frac{\partial\quad}{\partial\, w_j}\ell\ell(\mathbf{X},\mathbf{y},\mathbf{w})$ \quad for all $j\in\{1,\cdots,d\}$.
 \\[0.2cm]
 In order to compute the partial derivative of $\ell\ell(\mathbf{X},\mathbf{y},\mathbf{w})$ with respect to the
-coefficients $\mathbf{w}$ we need to compute the partial derivative of the dot product $\mathbf{x}_i \cdot
+coefficients $\mathbf{w}$, we need to compute the partial derivative of the dot product $\mathbf{x}_i \cdot
 \mathbf{w}$ with respect to the weights $w_j$.
 We define
 \\[0.2cm]
@@ -756,20 +753,20 @@ $\ds\sum\limits_{i=1}^n y_i \cdot x_{i,j} \cdot  S(-y_i \cdot \mathbf{x}_i \cdot
 \quad for all $j \in \{1, \cdots, d\}$.
 \\[0.2cm]
 These are $d$ equations for the $d$ variables $w_1, \cdots, w_d$.  Due to the occurrence of the sigmoid function, these
-equations are nonlinear.  Unfortunately, these equations do not have a solution in closed terms.  Nevertheless,
+equations are nonlinear.  Unfortunately, these equations do not have a solution in closed form.  Nevertheless,
 our computation of the 
 gradient of the log-likelihood was not in vain:  We will use the method of \blue{gradient ascent} to find
 the value of $\mathbf{w}$ that maximizes the log-likelihood.  This method has been outlined in the previous section.
 
 \subsection{Implementing Logistic Regression}
-In this section we will give a simple implementation of logistic regression.  We will use our implementation of
+In this section, we will give a simple implementation of logistic regression.  We will use our implementation of
 logistic regression to predict whether a student will pass or fail a given exam.  Figure \ref{fig:exam.csv}
 shows a \href{https://en.wikipedia.org/wiki/Comma-separated_values}{\textsc{Csv}} file I have borrowed from the
 Wikipedia page on \href{https://en.wikipedia.org/wiki/Logistic_regression}{logistic regression} that contains
-the data we are going to explore.  Concretely, this file stores the hours a student has learned for a particular exam
-and the fact whether the student has passed the exam or has failed.  A passed exam is encoded as the number
+the data we are going to explore.  Concretely, this file stores the hours a student has studied for a particular exam
+and whether the student has passed or failed the exam.  A passed exam is encoded as the number
 $1$, while a failed exam is encoded as $0$.  The first column of the file stores these numbers.  The second
-column stores the number of hours that the student has learned in order to pass the exam.
+column stores the number of hours that the student has studied in order to pass the exam.
 
 
 \begin{figure}[!ht]
@@ -893,7 +890,7 @@ subtle points that might easily be overlooked otherwise, we proceed to discuss t
       \\[0.2cm] 
       because $\exp(1000)$ is so big that adding $1$ to it does not make much of a difference.
       In fact, if we use \textsl{Python's} 64-bit double arithmetic, then even adding $1$ to $\exp(100)$
-      does not make any difference at all as w.r.t.~machine arithmetic we have
+      does not make any difference at all since, w.r.t.~machine arithmetic, we have
       \\[0.2cm]
       \hspace*{1.3cm}
       $1.0 \oplus 2.6881171418161356 \cdot 10^{43} = 2.6881171418161356 \cdot 10^{43}$.
@@ -914,7 +911,7 @@ subtle points that might easily be overlooked otherwise, we proceed to discuss t
       \end{array}
       $
       \\[0.2cm]
-      This is the reason that \texttt{logSigmoid} returns \texttt{x} if the value of \texttt{x} is less than
+      This is the reason that \texttt{logSigmoid} returns \texttt{t} if the value of \texttt{t} is less than
       $-100$.
 \item The function $\mathtt{ll}(\mathbf{X}, \mathbf{y}, \mathbf{w})$ defined in line 14 computes the
       log-likelihood of the parameter $\mathbf{w}$ given the available data $\mathbf{X}$ and $\mathbf{y}$.
@@ -925,7 +922,7 @@ subtle points that might easily be overlooked otherwise, we proceed to discuss t
            \sum\limits_{i=1}^n L\bigl(y_i \cdot(\mathbf{x}_i \cdot \mathbf{w})\bigr)
       $.
       \\[0.2cm]
-      Here $L$ denotes the natural logarithm of the sigmoid of the argument.
+      Here, $L$ denotes the natural logarithm of the sigmoid of the argument.
       It is assumed that $\mathbf{X}$ is the feature matrix.  Every observation corresponds to a row in this
       matrix, i.e.~the vector $\mathbf{x}_i$ is the feature vector containing the features of the
       $i$-th observation.  $\mathbf{y}$ is a vector describing the outcomes, i.e.~the elements
@@ -940,26 +937,26 @@ subtle points that might easily be overlooked otherwise, we proceed to discuss t
       \\[0.2cm]
       The different components of this gradient are combined into a vector.
       The arguments are the same as the arguments to the log-likelihood.
-\item Finally, the function \texttt{logisticRegressionFile} that is shown in Figure
+\item Finally, the function \texttt{logisticRegression} that is shown in Figure
       \ref{fig:logistic_regression.py:2} takes one argument.  This argument
       is the name of the \textsc{Csv} file containing the data that are to be analysed.  
-      The task of this function is to read the \textsc{Csv} file, convert the data in the feature matrix
+      The task of this function is to read the \textsc{Csv} file, convert the data into the feature matrix
       $\mathbf{X}$ and the vector $\mathbf{y}$, and then to use the method of gradient ascent to find the weight vector
-      $\mathbf{w}$ that maximize the likelihood.  In detail this function works as follows.
+      $\mathbf{w}$ that maximizes the likelihood.  In detail, this function works as follows:
       \begin{enumerate}
       \item The \texttt{with} statement that extends from line 34 to line 43 reads the data in the file that
             is specified by the parameter \texttt{name}.
       \item After the data has been read, the list \texttt{Pass} contains a list of floating point numbers that
             are either $0$ or $1$ specifying whether the student has passed the exam, while the list
             \texttt{Hours} contains the numbers of hours that the students have spent studying.
-      \item These data are converted into the NumPy arrays \texttt{x} and \texttt{y} in line 44 and 45.
+      \item These data are converted into the NumPy arrays \texttt{x} and \texttt{y} in lines 44 and 45.
       \item \texttt{n} is the number of data points we have, i.e.~it is the number of students.
       \item We reshape the vector \texttt{x} into a matrix \texttt{X} in line 47.
             As there is only a single feature, namely the hours a student has studied, all rows of this matrix
             have a length of $1$. 
       \item Next, we prepend a column of ones to this matrix.  This is done in line 48.
             This frees us from dealing explicitly with a bias term in our model.      
-      \item In logistic regression we assume that the entries of the vector $\mathbf{y}$ are either $+1$ or
+      \item In logistic regression, we assume that the entries of the vector $\mathbf{y}$ are either $+1$ or
             $-1$.  As the data provided in our input file contains $1$ and $0$, we need to apply a function that maps $1$ to $+1$ and $0$ to $-1$.
             The function
             \\[0.2cm]
@@ -973,7 +970,7 @@ subtle points that might easily be overlooked otherwise, we proceed to discuss t
             We want to maximize the log-likelihood of a given weight vector $\mathtt{w}$.  Hence we define the
             function $\texttt{f}(\texttt{w})$ as $\mathtt{ll}(\mathtt{X}, \mathtt{y}, \mathtt{w})$ in line 52,
             while the gradient of this function is defined in line 53.
-            Line 54 call the function \texttt{gradient\_ascent} that computes the value of \texttt{w} that
+            Line 54 calls the function \texttt{gradient\_ascent} that computes the value of \texttt{w} that
             maximizes the log-likelihood.            
       \end{enumerate}
 \end{enumerate}
@@ -1023,8 +1020,8 @@ subtle points that might easily be overlooked otherwise, we proceed to discuss t
 \end{figure}
 \FloatBarrier
 
-If we run the function \texttt{logisticRegressionFile} using the data shown in Figure
-\ref{fig:exam.csv} the resulting values of the weight vector \texttt{w} are
+If we run the function \texttt{logisticRegression} using the data shown in Figure
+\ref{fig:exam.csv}, the resulting values of the weight vector \texttt{w} are
 \\[0.2cm]
 \hspace*{1.3cm}
 \texttt{[-4.0746468959343405, 1.5033787070592017]}
@@ -1035,7 +1032,7 @@ exam is given approximately as follows:
 \hspace*{1.3cm}
 $\ds P(h) \approx \frac{1}{1 + \exp(4.1 - 1.5 \cdot h)}$
 \\[0.2cm]
-Figure \ref{fig:exam-probability.pdf} shows a plot of this probability $P(x)$.  
+Figure \ref{fig:exam-probability.pdf} shows a plot of this probability $P(h)$.  
 
 \begin{figure}[!th]
 \epsfig{file=Figures/exam-probability.pdf, scale=0.7}
@@ -1045,7 +1042,7 @@ Figure \ref{fig:exam-probability.pdf} shows a plot of this probability $P(x)$.
 \FloatBarrier
 
 \subsection{Logistic Regression with SciKit-Learn}
-In this section we discuss how linear regression is done in the SciKit-Learn environment.
+In this section, we discuss how logistic regression is done in the SciKit-Learn environment.
 We will improve on the previous example and study the data that is shown in Figure \ref{fig:exam-iq.csv} on
 page \pageref{fig:exam-iq.csv}.
 This \textsc{Csv} file contains data about a fictional exam.  The first column indicates whether the student
@@ -1095,7 +1092,7 @@ who have failed their exam are shown as red dots.
 \label{fig:exam-iq.csv}
 \end{figure}
 
-When we inspect the diagram shown in Figure \ref{fig:exam-iq.pdf} we see that there are two outliers: There is
+When we inspect the diagram shown in Figure \ref{fig:exam-iq.pdf}, we see that there are two outliers: There is
 one student who failed although he has an IQ of 125 and he did study for $3.5$ hours.  Maybe he was still drunk
 when he had to write the exam.  There is also a student with an IQ of 104 who did pass while only studying for
 $2$ hours.  He just might have gotten lucky. We expect logistic regression to classify all other students
@@ -1103,7 +1100,7 @@ correctly.
 
 \begin{figure}[!th]
 \epsfig{file=Figures/exam-iq.pdf, scale=0.6}
-\caption{Probability of passing an exam versus hours of studying.}
+\caption{Results of an exam plotted by hours of study and IQ.}
 \label{fig:exam-iq.pdf}
 \end{figure}
 
@@ -1146,7 +1143,7 @@ Figure \ref{fig:Logistic-Regression-with-SciKit-Learn.ipynb} on page
 \pageref{fig:Logistic-Regression-with-SciKit-Learn.ipynb} shows a \textsl{Python} script that creates a
 logistic regression classifier with the help of the SciKit-Learn package.
 \begin{enumerate}
-\item In the first three lines we import the necessary modules.
+\item In the first three lines, we import the necessary modules.
       The support for logistic regression is located in the module
       \texttt{sklearn.linear\_model}.
 \item In line 5, the data from the file ``\texttt{exam-iq.csv}'' is read as a Pandas
@@ -1160,8 +1157,8 @@ logistic regression classifier with the help of the SciKit-Learn package.
       of parameters:
       \begin{enumerate}
       \item \texttt{C} specifies the amount of \blue{regularization}.  We will discuss the concept of
-            regularization later when we discuss \blue{polynomial logistic regression in the next section}.
-            In this example we do not need any regularization.  Setting $C$ to a high value like $10\,000$
+            regularization later when we discuss \blue{polynomial logistic regression} in the next section.
+            In this example, we do not need any regularization.  Setting $C$ to a high value like $10\,000$
             prevents regularization.
       \item \texttt{tol} is the tolerance that specifies when the iterative algorithm to maximize the
             log-likelihood should stop.
@@ -1169,14 +1166,14 @@ logistic regression classifier with the help of the SciKit-Learn package.
             log-likelihood. By choosing ``\texttt{newton-cg}'' we specify that the
             \href{https://en.wikipedia.org/wiki/Conjugate_gradient_method}{conjugate gradient}
             method should be used.  This method is more sophisticated than gradient descent, but as this is not
-            a course on numerical optimization we do not have the time to discuss it.
+            a course on numerical optimization, we do not have the time to discuss it.
       \end{enumerate}
 \item All the real work is happening in line 9, because there we use the method \texttt{fit} to create the
       logistic regression model.
 \item The next two lines are needed to extract the coefficients $\vartheta_0$, $\vartheta_1$, and $\vartheta_2$
       that specify the logistic model.      
-      According to the model we have learned, the probability $P(h)$ that a student, who has learned for $h$
-      hours and has an IQ of $q$, will pass the exam, is given as 
+      According to the model we have learned, the probability $P(Y=1|h,q)$ that a student who has studied for $h$
+      hours and has an IQ of $q$ will pass the exam is given as 
       $$ P(Y=1|h,q) = S(\vartheta_0 + \vartheta_1 \cdot h + \vartheta_2 \cdot q) $$
       In general, the model predicts that she will pass the exam if
       $$ S(\vartheta_0 + \vartheta_1 \cdot h + \vartheta_2 \cdot q) \geq \frac{1}{2} $$
@@ -1184,7 +1181,7 @@ logistic regression classifier with the help of the SciKit-Learn package.
       $$ \vartheta_0 + \vartheta_1 \cdot h + \vartheta_2 \cdot q \geq 0. $$
       This can be rewritten as follows:
       $$  q \geq -\frac{\vartheta_0 + \vartheta_1 \cdot h}{\vartheta_2}. $$
-      The \blue{decision boundary} are those values of $(h, q)$ such that $P(h, q) = \frac{1}{2}$.  This set of
+      The \blue{decision boundary} consists of those values of $(h, q)$ such that $P(h, q) = \frac{1}{2}$.  This set of
       values satisfies the linear equation
       $$  q = -\frac{\vartheta_0 + \vartheta_1 \cdot h}{\vartheta_2}. $$
       We have plotted this decision boundary as a green line in Figure \ref{fig:exam-iq-boundary.pdf} on page
@@ -1194,32 +1191,32 @@ logistic regression classifier with the help of the SciKit-Learn package.
 
 \begin{figure}[!th]
 \epsfig{file=Figures/exam-iq-boundary.pdf, scale=0.6}
-\caption{Probability of passing an exam versus hours of studying.}
+\caption{Results of an exam together with the decision boundary.}
 \label{fig:exam-iq-boundary.pdf}
 \end{figure}
 \FloatBarrier
-\item Line 12 computes the number of data for which the predictions of the model are wrong.
+\item Line 12 computes the number of data points for which the predictions of the model are wrong.
       The method $\texttt{predict}(X)$ takes a design matrix $X$.  Each row of $X$ is assumed to be a feature
       vector. It creates a prediction vector.  The $i$-th entry of this vector is $1$ if the model predicts a
-      pass for the $i$-th student.  Otherwise this entry is $0$.
+      pass for the $i$-th student.  Otherwise, this entry is $0$.
 \item Line 13 prints the accuracy.  As Figure \ref{fig:exam-iq-boundary.pdf} shows, 3 examples have been
-      miss-predicted.  Two of these examples were bound to be miss-predicted, but the fact that the student
-      with an IQ of 120 who has studied for $2.25$ hours has also been miss-predicted is disappointing.
+      mispredicted.  Two of these examples were bound to be mispredicted, but the fact that the student
+      with an IQ of 120 who has studied for $2.25$ hours has also been mispredicted is disappointing.
       The reason is that logistic regression does not maximize the accuracy but rather
-      maximizes the log-likelihood.  Later, we will discuss so called 
+      maximizes the log-likelihood.  Later, we will discuss so-called 
       \blue{support vector machines}.  Often, a support vector machine is able to achieve a higher accuracy
       than logistic regression.  However, support vector machines are also more complicated than logistic regression.
  \end{enumerate}
-The jupyter notebook containing the computation discussed previously can be found at my \href{https://github.com/karlstroetmann/Artificial-Intelligence}{github repository}:
+The Jupyter notebook containing the computation discussed previously can be found in my \href{https://github.com/karlstroetmann/Artificial-Intelligence}{GitHub repository}:
 \\[0.2cm]
 \hspace*{0.3cm}
 \href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-06/04-Logistic-Regression-with-SciKit-Learn.ipynb}
 {Artificial-Intelligence/Python/Chapter-06/04-Logistic-Regression-with-SciKit-Learn.ipynb}
 
 \exercise 
-The file \href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/iris.csv}{iris.csv}
+The file \href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-06/iris.csv}{iris.csv}
 contains the sizes of both the \href{https://en.wikipedia.org/wiki/Sepal}{sepals} and the
-\href{https://en.wikipedia.org/wiki/Pepal}{petals} of three different specimen of the iris flower.  The
+\href{https://en.wikipedia.org/wiki/Petal}{petals} of three different species of the iris flower.  The
 data is described in more detail \href{https://en.wikipedia.org/wiki/Iris_flower_data_set}{here}. 
 Use logistic regression to predict whether a given plant is of the species
 \href{https://en.wikipedia.org/wiki/Iris_setosa}{iris setosa} (Deutsch: Borsten-Schwertlilie),
@@ -1235,7 +1232,7 @@ have to build three different classifiers:
 \end{itemize}
 Your task is to implement these classifiers and to evaluate their accuracy.  
 You should divide the data randomly into a \blue{training dataset}, which is used for computing the
-coefficients of logistic regression and a \blue{test dataset}, which you should only use to predict the
+coefficients of logistic regression, and a \blue{test dataset}, which you should only use to predict the
 accuracy of your model.  To this end, the function
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1246,7 +1243,7 @@ feature vector and that outputs the class of the iris flower as a string.  If yo
 achieve an accuracy that exceeds $95\%$.
 
 You should also plot the data and the decision boundary.  Since we now have four features, you need to restrict
-yourself to use only two of the features.  The most important features are \emph{petal length} and \emph{petal width}.
+yourself to using only two of the features.  The most important features are \emph{petal length} and \emph{petal width}.
 
 \eox
 
@@ -1254,7 +1251,7 @@ yourself to use only two of the features.  The most important features are \emph
 Sometimes logistic regression does not work because the data is not \blue{linearly separable}.  For example,
 Figure \ref{fig:fake-data.pdf} on page \pageref{fig:fake-data.pdf} shows a classification problem where we have
 two features $x$ and $y$ and, obviously, it is not possible to separate the blue dots from the red dots by a
-vertical line.
+straight line.
 
 \begin{figure}[!th]
 \epsfig{file=Figures/fake-data.pdf, scale=0.8}
@@ -1265,7 +1262,7 @@ vertical line.
 If we try to separate the data in Figure \ref{fig:fake-data.pdf} by logistic regression, we get the result
 shown in Figure \ref{fig:fake-data-line.pdf} on page \pageref{fig:fake-data-line.pdf}.  The data points above
 the green line are classified as red, while the data points below the green line are classified as blue.  The
-accuracy achieved is about $61\%$, so more than $38\%$ of the data have been miss-classified.
+accuracy achieved is about $61\%$, so more than $38\%$ of the data have been misclassified.
 
 \begin{figure}[!th]
 \epsfig{file=Figures/fake-data-line.pdf, scale=0.8}
@@ -1273,7 +1270,7 @@ accuracy achieved is about $61\%$, so more than $38\%$ of the data have been mis
 \label{fig:fake-data-line.pdf}
 \end{figure}
 
-We can arrive at a better model if we extend our data with \blue{second order polynomial features}, i.e. we will not only
+We can arrive at a better model if we extend our data with \blue{second order polynomial features}, i.e.~we will not only
 consider the features $x$ and $y$ but also use $x^2$, $y^2$, and $x \cdot y$ as features.  Then the resulting
 \blue{decision boundary} will be a \href{https://en.wikipedia.org/wiki/Conic_section}{conic section}, i.e.~it
 might be an \href{https://en.wikipedia.org/wiki/Ellipse}{ellipse}, a
@@ -1281,8 +1278,8 @@ might be an \href{https://en.wikipedia.org/wiki/Ellipse}{ellipse}, a
 \href{https://en.wikipedia.org/wiki/Hyperbola}{hyperbola}. 
 Figure \ref{fig:Polynomial-Logistic-Regression.ipynb-quadratic} on page
 \pageref{fig:Polynomial-Logistic-Regression.ipynb-quadratic} shows a \textsl{Python} script that reads the fake
-data shown in Figure \ref{fig:fake-data.pdf}, adds second order polynomial features to this data and then
-performs linear regression.
+data shown in Figure \ref{fig:fake-data.pdf}, adds second order polynomial features to this data, and then
+performs logistic regression.
 
 
 \begin{figure}[!ht]
@@ -1334,8 +1331,8 @@ performs linear regression.
 \item As we want to split our data into a \blue{training set} and a \blue{test set}, we import the function
       \texttt{train\_test\_split} from \texttt{sklearn.model\_selection}.
 \item Line 6 reads the data from the file ``\texttt{fake-data.csv}''.
-\item Line 7 and 8 extract the independent variables ``\texttt{x}'' and ``\texttt{y}'' and the dependent
-      variable ``\texttt{class}'' and stores them in the \blue{design matrix} \texttt{X} and the vector
+\item Lines 7 and 8 extract the independent variables ``\texttt{x}'' and ``\texttt{y}'' and the dependent
+      variable ``\texttt{class}'' and store them in the \blue{design matrix} \texttt{X} and the vector
       \texttt{Y}, respectively.
 \item Line 10 splits the data into a \blue{training set} and a \blue{test set}.  We allocate $20\%$ of our data
       to the test set, while the remaining $80\%$ are used as training data.
@@ -1345,7 +1342,7 @@ performs linear regression.
       \begin{enumerate}
       \item \texttt{X\_train} and \texttt{Y\_train} are the training data.
       \item \texttt{X\_test} and \texttt{Y\_test} are the test data.
-      \item \texttt{reg} is a \blue{regularization} parameter.  By default this parameter is set to a high
+      \item \texttt{reg} is a \blue{regularization} parameter.  By default, this parameter is set to a high
             value.  Setting this parameter to a high value ensures that there is no regularization.
             The default is to use next to no regularization.
       \end{enumerate}
@@ -1361,13 +1358,13 @@ performs linear regression.
       implementation of this function simple, we assume that $X$ has just two features, i.e.~the matrix
       $\texttt{X}$ has shape $(n, 2)$ where $n$ is the number of rows of $X$.
       \begin{enumerate}
-      \item We extract the two features of \texttt{X} in line 22 and 23.
-      \item In line 24 the new feature matrix is created by stacking the original features \texttt{fx} and
-            \texttt{fy} together with the new features $\mathtt{fx}^2$, $\mathtt{fy}^2$, $\mathtt{fx} \cdot \mathtt{fy}$, 
+      \item We extract the two features of \texttt{X} in lines 22 and 23.
+      \item In line 24, the new feature matrix is created by stacking the original features \texttt{fx} and
+            \texttt{fy} together with the new features $\mathtt{fx}^2$, $\mathtt{fy}^2$, and $\mathtt{fx} \cdot \mathtt{fy}$.
       \end{enumerate}
 \item Line 26 extends both the training set and the test set with second order features.
 \item Line 27 performs logistic regression using the new features.
-      The use of second order feature improves the accuracy on the training set to $84\%$, while the accuracy
+      The use of second order features improves the accuracy on the training set to $84\%$, while the accuracy
       on the test set improves to $76\%$.
       Figure \ref{fig:fake-data-ellipse.pdf} on page \pageref{fig:fake-data-ellipse.pdf} shows the resulting
       decision boundary.
@@ -1414,8 +1411,8 @@ of higher degree.  This script is a continuation of the script shown in Figure \
 \item Line 28 imports the function \texttt{PolynomialFeatures} from \texttt{sklearn.preprocessing}.
       This function can be used to add all polynomial features up to a given order.
       We do not need a bias term here as it is automatically added by the function \texttt{LogisticRegression}.
-\item Line 30 creates an object that can be used to extend a design matrix with polynomial features up to degree 4
-\item Line 31 and 32 extend the training set and the test set with all polynomial features up to degree 4.
+\item Line 30 creates an object that can be used to extend a design matrix with polynomial features up to degree 4.
+\item Lines 31 and 32 extend the training set and the test set with all polynomial features up to degree 4.
 \item When we perform logistic regression with these new features, we achieve an accuracy of $88.4\%$ on the
       training set.  However, the accuracy on the test set does not improve.
       Figure \ref{fig:fake-data-quartic.pdf} on page \pageref{fig:fake-data-quartic.pdf} shows the data with
@@ -1428,9 +1425,9 @@ of higher degree.  This script is a continuation of the script shown in Figure \
 \label{fig:fake-data-quartic.pdf}
 \end{figure}
 
-Nothing stops us from cranking the order of the polynomial features to be added higher.
+Nothing stops us from cranking up the order of the polynomial features even further.
 Figure \ref{fig:fake-data-14.pdf} on page \pageref{fig:fake-data-14.pdf} shows what happens when we include all
-polynomial features up to a degree of 14.  In this case, we $100\%$ accuracy on the training set.  However, the
+polynomial features up to a degree of 14.  In this case, we achieve $100\%$ accuracy on the training set.  However, the
 accuracy on the test set is only $80\%$.  Clearly, we are overfitting the data.
 
 \begin{figure}[!th]
@@ -1439,12 +1436,12 @@ accuracy on the test set is only $80\%$.  Clearly, we are overfitting the data.
 \label{fig:fake-data-14.pdf}
 \end{figure}
 
-In order to combat overfitting we need to \blue{regularize}, i.e.~we need to penalize high values of the
+In order to combat overfitting, we need to \blue{regularize}, i.e.~we need to penalize high values of the
 parameters.  If we lower the regularization parameter down to $100$, then the accuracy on the training set
 drops down to $89.6\%$, but the accuracy on the test set increases to $88\%$.  The resulting decision boundary
 is shown in Figure \ref{fig:fake-data-14-reg.pdf} on page \pageref{fig:fake-data-14-reg.pdf}.  Clearly, this
 decision boundary looks less complicated than the boundary shown in Figure \ref{fig:fake-data-14.pdf}.
-Contrary to the previous figures, this figure shows all the data.  The previous figures had only shown the
+In contrast to the previous figures, this figure shows all the data.  The previous figures had only shown the
 training data.
 
 \begin{figure}[!th]
@@ -1457,14 +1454,14 @@ training data.
 \begin{enumerate}[(a)]
 \item Assume that a design matrix $X$ has two features $x_1$ and $x_2$.  Given a natural number $n$, you want to
       extend this design matrix by adding all features of the form $x_1^{k_1} \cdot x_2^{k_2}$ such that
-      $k_1 + k_2 \leq n$, i.e. you want to add all features up to a degree of $n$.
+      $k_1 + k_2 \leq n$, i.e.~you want to add all features up to a degree of $n$.
       How many features will the extended design matrix have?
 \item Next, assume that the design matrix $X$ has three features $x_1$, $x_2$, and $x_3$.
       This time, you want to extend the design matrix by adding all features of the form
       $x_1^{k_1} \cdot x_2^{k_2} \cdot x_3^{k_3}$ where $k_1 + k_2 + k_3 \leq n$.
       How many features will the extended design matrix have in this case?
 \item In the general case, the design matrix has $d$ features $x_1$, $\cdots$, $x_d$.  Assume you want to add all
-     polynomial terms up to order $n$ as new features, i.e. you want to add all features of the form
+     polynomial terms up to order $n$ as new features, i.e.~you want to add all features of the form
      \\[0.2cm]
      \hspace*{1.3cm}
      $x_1^{k_1} \cdot x_2^{k_2} \cdot {\dots} \cdot x_d^{k_d}$ \quad such that $k_1 + k_2 + \cdots + k_d \leq n$.
@@ -1477,11 +1474,11 @@ training data.
 
 
 \section{Naive Bayes Classifiers}
-In this section we discuss \href{https://en.wikipedia.org/wiki/Naive_Bayes_classifier}{naive Bayes classifiers}.
+In this section, we discuss \href{https://en.wikipedia.org/wiki/Naive_Bayes_classifier}{naive Bayes classifiers}.
 Naive Bayes classifiers are an alternative method for classification which is appropriate in cases where the
-features are not numerical but rather are categorical.  It starts with \href{https://en.wikipedia.org/wiki/Bayes%27_theorem}{Bayes' theorem}:
+features are not numerical but rather are categorical.  The starting point is \href{https://en.wikipedia.org/wiki/Bayes%27_theorem}{Bayes' theorem}:
 Assume we have some evidence $E$ about an object $o$ and want to know whether $o$ belongs to some class $C$.
-Bayes' theorem tell us that the \blue{conditional probability} $P(C|E)$, i.e. the probability that $o$ has class $C$
+Bayes' theorem tells us that the \blue{conditional probability} $P(C|E)$, i.e.~the probability that $o$ has class $C$
 given that we have observed the evidence $E$, is related to the conditional probability $P(E|C)$, which is the probability that we
 observe the evidence $E$ given that $o$ has class $C$, in the following way:
 \\[0.2cm]
@@ -1506,10 +1503,10 @@ but we do not know the conditional probability that a given mail $m$ is \texttt{
 \hspace*{1.3cm}
 $P(\mathtt{spam}\,|\,\mathtt{"viagra"}\in m)$.
 \\[0.2cm]
-However, the later probability $P(\mathtt{spam}\,|\,\mathtt{"viagra"}\in m)$ is really what we are interested in.
-Bayes' theorem show us how to compute $P(\mathtt{spam}\,|\,\mathtt{"viagra"}\in m)$ from $P(\mathtt{"viagra"} \in m\,|\,\mathtt{spam})$
+However, the latter probability $P(\mathtt{spam}\,|\,\mathtt{"viagra"}\in m)$ is really what we are interested in.
+Bayes' theorem shows us how to compute $P(\mathtt{spam}\,|\,\mathtt{"viagra"}\in m)$ from $P(\mathtt{"viagra"} \in m\,|\,\mathtt{spam})$.
 In the context of machine learning, the evidence $E$ is often not just a single feature but is 
-given as a list of features $f_1$, $\cdots$, $f_m$ that we are able to observe or compute.  In this case we
+given as a list of features $f_1$, $\cdots$, $f_m$ that we are able to observe or compute.  In this case, we
 have to rewrite Bayes' theorem as follows:
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1537,7 +1534,7 @@ equation is also true for conditional probabilities:
 \hspace*{1.3cm}
 $P(A \wedge B\;|\;C) = P(A\;|\;B \wedge C) \cdot P(B\;|\;C)$.
 \\[0.2cm]
-This equation can be generalized to the so called \href{https://en.wikipedia.org/wiki/Chain_rule_(probability)}{chain rule of probability}:
+This equation can be generalized to the so-called \href{https://en.wikipedia.org/wiki/Chain_rule_(probability)}{chain rule of probability}:
 \\[0.2cm]
 \hspace*{1.2cm}
 $
@@ -1557,14 +1554,14 @@ given an event $C$ if and only if we have
 \hspace*{1.3cm}
 $P(A \;|\; C) = P(A \;|\; B \wedge C)$.
 \\[0.2cm]
-To put this equation differently, once we know that $C$ holds, when it comes to the estimating the probability of $A$,
-then it does not matter whether $B$ holds or not.  Now the important assumption that a \blue{naive Bayes classifier} 
-makes is that in order to estimate the class $C$ of an object $o$ that has features $f_1$, $\cdots$, $f_m$ it
-is assumed that the features $f_1, \cdots, f_m$ are conditionally independent once the class is known.  In
-most applications of naive Bayes classifiers this assumption is not true because there might be some weak
+To put this equation differently, once we know that $C$ holds, when it comes to estimating the probability of $A$,
+it does not matter whether $B$ holds or not.  Now the important assumption that a \blue{naive Bayes classifier} 
+makes is that, in order to estimate the class $C$ of an object $o$ that has features $f_1$, $\cdots$, $f_m$,
+the features $f_1, \cdots, f_m$ are assumed to be conditionally independent once the class is known.  In
+most applications of naive Bayes classifiers, this assumption is not true because there might be some weak
 correlation between the features.  That explains why naive Bayes classifiers are called \blue{naive}.  Still,
-in practise the conditional independence of the features given 
-the class is often approximately true and therefore these classifiers are useful.  If we make the
+in practice the conditional independence of the features given 
+the class is often approximately true, and therefore these classifiers are useful.  If we make the
 assumption of conditional independence, then the probability $P(C\;|\; f_1 \wedge \cdots \wedge f_m)$ of an
 object $o$ with features $f_1$, $\cdots$, $f_m$ to be of class $C$ is given as
 \\[0.2cm]
@@ -1578,7 +1575,7 @@ $
 \end{array}
 $
 \\[0.2cm]
-In the last line of the previous chain of equations we have used the fact that the features $f_1$, $\cdots$,
+In the last line of the previous chain of equations, we have used the fact that the features $f_1$, $\cdots$,
 $f_m$ are conditionally independent given $C$.  Now a naive Bayes classifier works as follows: 
 Assume we have a set of $n$ classes $\mathcal{C} = \{ C_1, \cdots, C_n \}$ from which we have to choose the
 class of an object $o$ given the features  $f_1$, $\cdots$, $f_m$.  We assume that $o$ has class $C_k$ if
@@ -1621,11 +1618,11 @@ of class $C$:
 $ \ds P(C) \approx \frac{\texttt{card}\bigl(\{t \in T \;|\; \texttt{class}(t) = C \}\bigr)}{\texttt{card}(T)}$.
 \\[0.2cm]
 This expression is called the \blue{prior probability} of $C$ or sometimes just the \blue{prior} of $C$.
-In this equation, given an object $t\in T$ the function $\texttt{class}(t)$ determines the class of the object
+In this equation, given an object $t\in T$, the function $\texttt{class}(t)$ determines the class of the object
 $t$, while $\texttt{card}(M)$ returns the number of elements of the set $M$.
 
 Next, given a feature $f$ and a class $C$, we have to determine the \blue{conditional probability} that an
-object of class $C$ exhibits the feature $f_i$, i.e. we have to determine $P(f_i \;|\; C)$.
+object of class $C$ exhibits the feature $f$, i.e.~we have to determine $P(f \;|\; C)$.
 This probability can be estimated as the proportion of those objects of class $C$ in the training set $T$ that
 possess the feature $f$:
 \\[0.2cm]
@@ -1635,7 +1632,7 @@ $\ds P(f\;|\;C) \approx
        \texttt{card}\bigl(\{t \in T \;|\; \texttt{class}(t) = C \}\bigr)} 
 $
 \\[0.2cm]
-Here, for an object $t$ and a feature $f$ the expression $\texttt{has}(t, f)$ is true if and only if $t$ has
+Here, for an object $t$ and a feature $f$, the expression $\texttt{has}(t, f)$ is true if and only if $t$ has
 the feature $f$.
 
 \subsection{Example: Spam Detection}
@@ -1754,12 +1751,12 @@ Figure \ref{fig:Spam-Detection.ipynb-2} on page \pageref{fig:Spam-Detection.ipyn
 \end{enumerate}
 
 The final part of the classifier implements the classification logic and evaluates the model.
-In order to compute whether a mail is spam or ham we have to compute
+In order to compute whether a mail is spam or ham, we have to compute
 \\[0.2cm]
 \hspace*{1.3cm}
 $\ds \arg\max\limits_{C \in \{\mathtt{Spam},\, \mathtt{Ham}\}}  \left(\prod\limits_{i=1}^m P(f_i \;|\; C)\right) \cdot P(C) $
 \\[0.2cm]
-Therefore, we have to check, whether
+Therefore, we have to check whether
 \\[0.2cm]
 \hspace*{1.3cm}
 $\ds \left(\prod\limits_{i=1}^m P(f_i \;|\; \mathtt{Spam})\right) \cdot P(\mathtt{Spam}) > \left(\prod\limits_{i=1}^m P(f_i \;|\; \mathtt{Ham})\right) \cdot P(\mathtt{Ham}) $
@@ -1863,14 +1860,14 @@ and we are not computing the denominator $P(f_1 \wedge \cdots \wedge f_m)$.  How
         accuracy:  float = (TN + TP) / (TN + TP + FN + FP)
         return precision, recall, accuracy
 \end{minted}
-\caption{A Naive Bayes Classifier for Spam Detection: Part \texttt{III}}
+\caption{A Naive Bayes Classifier for Spam Detection: Part \texttt{IV}}
 \label{fig:Spam-Detection.ipynb-4}
 \end{figure}
 
 
 
 The function \texttt{precission\_recall} takes two directories as arguments: \texttt{spam\_dir} is supposed to contain spam emails, while \texttt{ham\_dir} contains ham emails.  It computes the \blue{precision} and the \blue{recall} of our spam classifier with respect to these test data.
-Since it would be quite bad when we misclassify a valid email as spam but we can tolerate an occasional spam email that gets through our filter, we add a third parameter $\vartheta$.  We will only classify an email as spam if
+Since it would be quite bad if we misclassified a valid email as spam, but we can tolerate an occasional spam email that gets through our filter, we add a third parameter $\vartheta$.  We will only classify an email as spam if
 \\[0.2cm]
 \hspace*{1.3cm}
 $\ds \sum\limits_{i=1}^m \ln\bigl(P(f_i \;|\; \mathtt{Spam})\bigr) + \ln\bigl(P(\mathtt{Spam})\bigr) \; > \;
@@ -1880,7 +1877,7 @@ $
 The third parameter $\vartheta$ is the logarithmic threshold. Later, we will use a logarithmic threshold of $0.8$.
 To make things concrete, assume that
 \begin{itemize}
-\item The relative logarithmic probability $p_1$ of a mail being ham is $p_1 = -250$, while
+\item the relative logarithmic probability $p_1$ of a mail being ham is $p_1 = -250$, while
 \item the relative logarithmic probability $p_2$ of this mail being spam is $p_2 = -200$.
 \end{itemize}
 As we have
@@ -1888,8 +1885,8 @@ As we have
 \hspace*{1.3cm}
 $p_1 = -250 < -200 = p_2$
 \\[0.2cm]
-we would classify this mail as spam if we would just compare the relative logarithmic probabilities.
-However, if we use the logarithmic threshold of $0.8$ we have
+we would classify this mail as spam if we just compared the relative logarithmic probabilities.
+However, if we use the logarithmic threshold of $0.8$, we have
 \\[0.2cm]
 \hspace*{1.3cm}
 $\vartheta \cdot p_1 = 0.8 \cdot (-250) = -200 = p_2 $
@@ -1909,7 +1906,7 @@ that is a numerical attribute.  The tricky part is to come up with a way to comp
 $P(f = x \mid C)$
 \\[0.2cm]
 which is the conditional probability that the feature $f$ has the value $x$ if the object to classify has class
-$C$.  The idea is to assume that for every class $C$ the values of the feature $f$ have a Gaussian
+$C$.  The idea is to assume that for every class $C$, the values of the feature $f$ have a Gaussian
 distribution.  Then we have
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1920,18 +1917,18 @@ $\sigma_{f,C}^2$ is the \blue{variance} of the feature $f$ for objects of class 
 
 \exercise
 We have already investigated the file
-\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/iris.csv}{iris.csv}
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-06/iris.csv}{iris.csv}
 in a previous exercise.   This time, your task is to implement a \blue{naive Bayes classifier} that is able to
 classify iris flowers.  You can achieve an accuracy that exceeds $95\%$.
 \eox
 
 \section{Support Vector Machines}
-\blue{Support Vector Machines} (abbreviated as \textsc{SVM}s) had been invented in 1963 by Vladimir
-Naumovich Vapnik and Alexey Yakovlevich Chervonenkis.   However, they only got widespread acceptance in 1995
+\blue{Support Vector Machines} (abbreviated as \textsc{SVM}s) were invented in 1963 by Vladimir
+Naumovich Vapnik and Alexey Yakovlevich Chervonenkis.   However, they only gained widespread acceptance in 1995
 when Cortes and Vapnik published a paper explaining the \blue{kernel trick} \cite{cortes:1995}.  This section will introduce
 support vector machines.  In order to motivate \textsc{SVMs}, we first explain why logistic regression
 sometimes behaves suboptimally.  After that, we explain the mathematical theory of support vector machines.
-Finally, we show how we can use the support vector machines provided by SciKit Learn.
+Finally, we show how we can use the support vector machines provided by SciKit-Learn.
 
 \subsection{Non-Optimality of Logistic Regression}
 
@@ -1943,11 +1940,11 @@ Finally, we show how we can use the support vector machines provided by SciKit L
 
 Figure \ref{fig:largest-margin.pdf} on page \pageref{fig:largest-margin.pdf} shows three points that belong to
 two different classes.  The blue dot at position $(3.5, 3.5)$ belongs to class $1$, while the two red crosses
-at position $(1,2)$ and $(2,1)$ belong to the class $-1$.  When we build a classifier to separate these two
+at positions $(1,2)$ and $(2,1)$ belong to the class $-1$.  When we build a classifier to separate these two
 classes, we would ideally like the decision boundary to be the green line that passes through the points $(0,5)$ and
 $(5,0)$, since this line has the biggest distance from both classes.  Figure
 \ref{fig:largest-margin-logistic.pdf} on page \pageref{fig:largest-margin-logistic.pdf} shows how logistic regression
-deals with with this problem.
+deals with this problem.
 
 \begin{figure}[!th]
 \epsfig{file=Figures/largest-margin-logistic.pdf, scale=0.6}
@@ -1957,10 +1954,9 @@ deals with with this problem.
 
 A close inspection of Figure \ref{fig:largest-margin-logistic.pdf} shows that the decision boundary calculated
 by logistic regression is nearer to the blue dot than it is to the red crosses.  If we add a large number of
-blue points right next to the first blue points, the decision boundary found by logistic regression moves away
-from the blue points, as shown in Figure \ref{fig:largest-margin-more.pdf} on
-page \pageref{fig:largest-margin-more.pdf},
-then the decision boundary moves away from the first blue point that marks the margin of the two classes.
+blue points right next to the first blue point, then the decision boundary found by logistic regression moves away
+from the first blue point that marks the margin of the two classes, as shown in
+Figure \ref{fig:largest-margin-more.pdf} on page \pageref{fig:largest-margin-more.pdf}.
 These new blue points do not add real information, since they are further away from the red crosses than the
 first blue point.  Hence it is counter-intuitive that the addition of these points changes the decision boundary.
 
@@ -2059,7 +2055,7 @@ Figure \ref{fig:lagrange_concrete} on page \pageref{fig:lagrange_concrete} illus
 \end{enumerate}
 
 Consider the point $A$ in the third quadrant. At this point, the value of our function is approximately $f=0.66$.
-Notice that the circle \blue{crosses} the dashed level curve.
+Notice that the circle \blue{crosses} the magenta level curve.
 \begin{itemize}
     \item The red arrow ($\nabla f$) points in the direction where $f$ increases most rapidly.
     \item The blue arrow ($\nabla g$) points in the direction perpendicular to the circle (the constraint).
@@ -2127,7 +2123,7 @@ $2\cdot x^2 = 2 \quad \Rightarrow \quad x = \pm 1$.
 This gives us the minima at $(1,-1)$ and $(-1,1)$, where $f(x,y)=-1$.
 
 \exercise
-Assume that $\mathbf{w}\in \mathbb{R}^n$ is a vector of Euclidean length $1$, that is the equation
+Assume that $\mathbf{w}\in \mathbb{R}^n$ is a vector of Euclidean length $1$, that is, the equation
 $\mathbf{w} \cdot \mathbf{w} = 1$ holds.  Furthermore, assume $b \in \mathbb{R}$.  Let us define the hyperplane $P$ as the set
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -2137,15 +2133,15 @@ What is the distance between the hyperplane $P$ and the origin, i.e.~the point $
 \vspace*{0.1cm}
 
 \noindent
-\textbf{Hint}: Solve this problem using the method of Lagrangian multipliers.  For any vector
-$\mathbf{x} \in \mathbb{R}$, the Euclidean length of $\mathbf{x}$ is defined as $\sqrt{\mathbf{x} \cdot\mathbf{x}}$.
+\textbf{Hint}: Solve this problem using the method of Lagrange multipliers.  For any vector
+$\mathbf{x} \in \mathbb{R}^n$, the Euclidean length of $\mathbf{x}$ is defined as $\sqrt{\mathbf{x} \cdot\mathbf{x}}$.
 If we want to find the distance of the plane to the origin, we have to find a vector $\mathbf{x} \in P$
 such that the length of $\mathbf{x}$ is minimal.  The constraint is that the vector $\mathbf{x}$
-has to be a member of the hyperplane and therefore we must have $\mathbf{w}\cdot\mathbf{x} + b = 0$.
+has to be a member of the hyperplane, and therefore we must have $\mathbf{w}\cdot\mathbf{x} + b = 0$.
 
 Furthermore, we can simplify the calculation if we minimize the function $\mathbf{x} \cdot\mathbf{x}$
 instead of the function $\sqrt{\mathbf{x} \cdot\mathbf{x}}$.  This is possible because the function
-$x \mapsto \sqrt{x}$ is a monotonous function.
+$x \mapsto \sqrt{x}$ is a monotonically increasing function.
 \eox
 
 \exercise
@@ -2194,16 +2190,16 @@ class of a negative example to be $-1$.  Let $y_i$ denote the class of example $
 Let us multiply equation \ref{eq:svm-1} by $y_i = 1$.  Unsurprisingly, we get
 \begin{equation}
   \label{eq:svm-3}
-  y_i \cdot \bigl(\mathbf{w} \cdot \mathbf{x}^{(i)} + b) \geq 1.
+  y_i \cdot \bigl(\mathbf{w} \cdot \mathbf{x}^{(i)} + b\bigr) \geq 1.
 \end{equation}
 Similarly, let us multiply equation \ref{eq:svm-2} by $y_i = -1$.  This time, things get more interesting
 as the direction of the inequality is flipped:
 \begin{equation}
   \label{eq:svm-4}
-    y_i \cdot \bigl(\mathbf{w} \cdot \mathbf{x}^{(i)} + b) \geq 1.
+    y_i \cdot \bigl(\mathbf{w} \cdot \mathbf{x}^{(i)} + b\bigr) \geq 1.
 \end{equation}
-Notice that the equations \ref{eq:svm-3} and \ref{eq:svm-4} are the same!  Hence
-inequation \ref{eq:svm-3} holds for both positive and negative examples.  We rewrite the last inequation as
+Notice that the inequalities \ref{eq:svm-3} and \ref{eq:svm-4} are the same!  Hence
+inequality \ref{eq:svm-3} holds for both positive and negative examples.  We rewrite the last inequality as
 \begin{equation}
   \label{eq:svm-5}
     y_i \cdot \bigl(\mathbf{w} \cdot \mathbf{x}^{(i)} + b\bigr) - 1 \geq 0.
@@ -2222,14 +2218,14 @@ i.e.~a support vector belonging to the positive class.  Then we have
   \label{eq:svm-6}
   \mathbf{w} \cdot \mathbf{x}_+ + b = 1,  
 \end{equation}
-while $\mathbf{x}_-$ is a \blue{negative support vector}, i.e. a support vector belonging to the negative
+while $\mathbf{x}_-$ is a \blue{negative support vector}, i.e.~a support vector belonging to the negative
 class and therefore satisfies
 \begin{equation}
   \label{eq:svm-7}
   \mathbf{w} \cdot \mathbf{x}_- + b = -1.  
 \end{equation}
 Since the vector $\mathbf{w}$ is perpendicular to the hyperplane that defines the decision boundary, the $\mathtt{width}$
-between the positive and the negative example is given by the projection $\mathbf{x}_+ - \mathbf{x}_-$ on the normalized vector $\mathbf{w}$:
+between the positive and the negative example is given by the projection of $\mathbf{x}_+ - \mathbf{x}_-$ onto the normalized vector $\mathbf{w}$:
 \begin{equation}
   \label{eq:svm-8}
  \mathtt{width} = \bigl(\mathbf{x}_+ - \mathbf{x}_-\bigr) \cdot \frac{\mathbf{w}}{||\mathbf{w}||} =
@@ -2246,8 +2242,8 @@ Substituting this equation into equation \ref{eq:svm-8} yields the equation
 \hspace*{1.3cm}
 $\ds \mathtt{width} = \frac{2}{||\mathbf{w}||}$.
 \\[0.2cm]
-Hence in order to maximize the width of the separation of the two classes from the decision boundary we have to
-minimize the size of the vector $\textbf{w}$ subject to the constraints given in equation \ref{eq:svm-5}.  Now minimizing $\mathbf{w}$
+Hence, in order to maximize the width of the separation of the two classes from the decision boundary, we have to
+minimize the size of the vector $\textbf{w}$ subject to the constraints given in equation \ref{eq:svm-5}.  Now minimizing $||\mathbf{w}||$
 is the same as minimizing
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -2256,7 +2252,7 @@ $\ds \frac{1}{2} \cdot ||\mathbf{w}||^2 = \frac{1}{2} \cdot \sum\limits_{k=1}^d 
 where $d$ is the number of features.
 Determining a minimum of a function that is subject to a set of constraints requires us to use 
 \href{https://en.wikipedia.org/wiki/Lagrange_multiplier}{Lagrange multipliers}.  Assuming our training set 
-has the form $\{ \mathbf{x}^{(1)}, \cdots \mathbf{x}^{(n)} \}$,
+has the form $\{ \mathbf{x}^{(1)}, \cdots, \mathbf{x}^{(n)} \}$,
 we define the \blue{Lagrangian} $\mathcal{L}(\mathbf{w}, b, \alpha_1, \cdots, \alpha_n)$ as follows:
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -2265,7 +2261,7 @@ $\ds \mathcal{L}(\mathbf{w}, b, \alpha_1, \cdots, \alpha_n) :=
 \sum\limits_{i=1}^n \alpha_i \cdot \bigl(y_i \cdot(\mathbf{w} \cdot \mathbf{x}_i + b) - 1\bigr).
 $ 
 \\[0.2cm]
-The sum in this Lagrangian sums over all training examples although not all training examples have to satisfy
+The sum in this Lagrangian sums over all training examples, although not all training examples have to satisfy
 the constraint
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -2314,7 +2310,7 @@ which implies that
   \label{eq:svm-10}
   \sum\limits_{i=1}^n \alpha_i \cdot y_i = 0  
 \end{equation}
-Let us rewrite the Lagrangian by substituting $\mathbf{w}$ with the right hand side of equation \ref{eq:svm-9}:
+Let us rewrite the Lagrangian by substituting $\mathbf{w}$ with the right-hand side of equation \ref{eq:svm-9}:
 \\[0.2cm]
 \hspace*{-0.5cm}
 $
@@ -2337,9 +2333,9 @@ $
 $
 \\[0.2cm]
 Now, the \blue{crucial observation} is the following:  The Lagrangian $\mathcal{L}$ only depends on the dot
-products $\mathbf{x}^{(i)} \cdot \mathbf{x}^{(j)}$.  Why is this a big deal?  Often, a set of data point is not
+products $\mathbf{x}^{(i)} \cdot \mathbf{x}^{(j)}$.  Why is this a big deal?  Often, a set of data points is not
 linearly separable in the given space.  However, it might be possible to transform the feature vectors
-$\mathbf{x} \in \mathbb{R}^d$ into some higher dimensional space $\mathbb{R}^h$ where $h > d$ and in this
+$\mathbf{x} \in \mathbb{R}^d$ into some higher dimensional space $\mathbb{R}^h$, where $h > d$, and in this
 higher dimensional space the two
 classes are separable.  Concretely, it is sometimes possible to define a transformation function
 \\[0.2cm]
@@ -2348,14 +2344,14 @@ $\Phi: \mathbb{R}^d \rightarrow \mathbb{R}^h$
 \\[0.2cm]
 such that the set of transformed data points
 $\bigl\{\langle\Phi(\mathbf{x}^{(1)}),y_1 \rangle, \cdots, \langle\Phi(\mathbf{x}^{(n)}), y_n\rangle\bigr\}$ is linearly separable.
-The question then is to find such a transformation $\Phi$.  Here is the punch line:  As the Lagrangian does
-only depend on the dot products $\Phi(x^{(i)}) \cdot \Phi(x^{(j)})$, it is sufficient to define the transformed
+The question then is to find such a transformation $\Phi$.  Here is the punch line:  As the Lagrangian
+only depends on the dot products $\Phi(x^{(i)}) \cdot \Phi(x^{(j)})$, it is sufficient to define the transformed
 dot products
 \\[0.2cm]
 \hspace*{1.3cm}
 $\Phi\bigl(\mathbf{x}\bigr) \cdot \Phi\bigl(\mathbf{y}\bigr) $.
 \\[0.2cm]
-This is done with the help of so called \blue{kernel functions}:  We define the dot product
+This is done with the help of so-called \blue{kernel functions}:  We define the dot product
 $\Phi\bigl(\mathbf{x}\bigr) \cdot \Phi\bigl(\mathbf{y}\bigr)$ as
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -2382,7 +2378,7 @@ Using a kernel function to simulate a parameter transformation is known as the
 \blue{kernel trick}.\index{kernel trick}    
 Experience has shown that the kernel functions given above often enable us to transform a data set into a space where the
 data set is linearly separable.  Figure \ref{fig:strange-data.pdf} on page \pageref{fig:strange-data.pdf} shows
-a set of point that is separable using a support vector machine with a Gaussian kernel.
+a set of points that is separable using a support vector machine with a Gaussian kernel.
 
 
 If you want to know more about support vector machines, the free book
@@ -2408,14 +2404,14 @@ If we do not normalize the data, features with large numerical values (like Area
 To fix this, we apply \blue{standardization} (also known as Z-score normalization) to scale the data such that each feature has a mean of $0$ and a standard deviation of $1$.
 
 \subsection{From Hard Margin to Soft Margin}
-The SVM theory derived in Section \ref{chapter:classification} assumed that the data is \blue{linearly separable} (potentially after a kernel transformation). This is known as the \blue{Hard Margin SVM}. The constraints derived were:
+The SVM theory derived in the previous section assumed that the data is \blue{linearly separable} (potentially after a kernel transformation). This is known as the \blue{Hard Margin SVM}. The constraints derived were:
 \\[0.2cm]
 \hspace*{1.3cm}
 $y_i \cdot(\mathbf{w} \cdot \mathbf{x}_i + b) \geq 1$.
 \\[0.2cm]
 In medical diagnosis, data often overlaps significantly. A Hard Margin SVM would fail to find a solution
 because no hyperplane can perfectly separate the classes. To handle this, we introduce \blue{slack variables}
-\index{slack variables} $\xi_i \geq 0$ which allow individual data points to violate the margin constraint: 
+\index{slack variables} $\xi_i \geq 0$, which allow individual data points to violate the margin constraint: 
 \\[0.2cm]
 \hspace*{1.3cm}
 $y_i \cdot(\mathbf{w} \cdot \mathbf{x}_i + b) \geq 1 - \xi_i$.
@@ -2442,7 +2438,7 @@ obtain the \blue{box constraints}:
 \hspace*{1.3cm}
 $0 \leq \alpha_i \leq C$.
 \\[0.2cm]
-This result allows us to implement a so called \blue{soft margin SVM} \index{soft margin SVM}
+This result allows us to implement a so-called \blue{soft margin SVM} \index{soft margin SVM}
 by simply adding an upper bound to our Lagrange multipliers $\alpha_i$.
 
 \subsection*{Derivation of the Soft Margin Lagrangian}
@@ -2509,7 +2505,7 @@ We must minimize $\mathcal{L}$ with respect to the primal variables $\mathbf{w}$
 
 \subsubsection{Deriving the Box Constraints}
 We now show how the constraints $0 \leq \alpha_i \leq C$ for $i=1,\cdots,n$ are derived.
-From the definition of the Lagrangian, we know that all Lagrangian multipliers must be non-negative, i.e.~we
+From the definition of the Lagrangian, we know that all Lagrange multipliers must be non-negative, i.e.~we
 have 
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -2537,7 +2533,7 @@ Let us collect the terms involving the slack variables $\xi_i$:
 \hspace*{1.3cm}
 $\ds \sum_{i=1}^n \xi_i \cdot (C - \alpha_i - \beta_i)$.
 \\[0.2cm]
-Since $\alpha_i + \beta_i = C$, the term inside the parenthesis is zero.  Therefore all terms involving $\xi_i$ vanish
+Since $\alpha_i + \beta_i = C$, the term inside the parentheses is zero.  Therefore, all terms involving $\xi_i$ vanish
 and we are left with the exact same terms as previously when we had not introduced slack variables!
 Therefore, the \blue{optimization problem} is again
 \\[0.2cm]
@@ -2598,7 +2594,7 @@ The optimization process involves the following mathematical details:
       optimization. 
 \item Lines 17--18 define the function to minimize.
       The mathematical goal is to \blue{maximize} $\mathcal{L}(\alpha)$.
-      However, standard numerical solvers like \texttt{minimize}` are designed to find the \blue{minimum}. Therefore, we minimize the \blue{negative} of the dual objective:
+      However, standard numerical solvers like \texttt{minimize} are designed to find the \blue{minimum}. Therefore, we minimize the \blue{negative} of the dual objective:
     \\[0.2cm]
     \hspace*{1.3cm}
     $\ds \text{minimize } J(\alpha) = \frac{1}{2} \cdot \sum_{i,j} \alpha_i \cdot\alpha_j \cdot y_i \cdot y_j \cdot K_{ij} - \sum_i \alpha_i$.
@@ -2724,7 +2720,7 @@ sign of the hyperplane equation:
 \hspace*{1.3cm}
 $\ds f(\mathbf{x}) = \text{sign}\left( \sum_{i \in SV} \alpha_i \cdot y_i \cdot K(\mathbf{x}_i, \mathbf{x}) + b \right)$.
 \\[0.2cm]
-If the result is positive, we classify the tumour as $+1$, i.e.~benign, otherwise we classify it as $-1$,
+If the result is positive, we classify the tumour as $+1$, i.e.~benign; otherwise, we classify it as $-1$,
 i.e.~malignant. 
 
 \begin{figure}[!ht]

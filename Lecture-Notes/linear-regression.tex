@@ -35,8 +35,8 @@ $\mathbf{y} := \langle y_1, \cdots, y_m \rangle^\top$.
 Here, the postfix operator $^\top$ is interpreted as the
 \href{https://en.wikipedia.org/wiki/Transpose}{transposition operator}\index{transposition operator}.
 The reason is that $\mathbf{x}$ and $\mathbf{y}$ are column vectors, but writing them as column vectors
-would take to much space.  By using the transposition operator we are able to write these vectors in a single 
-line.  In these lecture notes, I will write vectors using bold face.  On the blackboard I will write $\vec{x}$
+would take too much space.  By using the transposition operator, we are able to write these vectors in a single 
+line.  In these lecture notes, I will write vectors using boldface.  On the blackboard I will write $\vec{x}$
 instead of $\mathbf{x}$.
 
 In linear regression, we use a \blue{linear model} \index{linear model}
@@ -65,7 +65,7 @@ problem is given as follows:
 \end{equation}
 This solution utilizes the values $r_{x,y}$, $s_x$, and $s_y$. To define these values, we initially establish
 the \blue{sample mean values} \index{sample mean value} $\bar{\mathbf{x}}$ and $\bar{\mathbf{y}}$ for the
-vectors $\mathbf{x}$ and $\mathbf{y}$ respectively. Specifically, we calculate 
+vectors $\mathbf{x}$ and $\mathbf{y}$, respectively. Specifically, we calculate 
 \\[0.2cm]
 \hspace*{1.3cm}
 $\ds \bar{\mathbf{x}} = \frac{1}{m} \cdot \sum_{i=1}^m x_i$ \quad and \quad
@@ -78,7 +78,7 @@ of $\mathbf{x}$ and $\mathbf{y}$, i.e.~we have
 $\ds s_x = \sqrt{\frac{1}{m-1} \cdot \sum\limits_{i=1}^m \bigl(x_i - \bar{\mathbf{x}}\bigr)^2\;}$ \quad and \quad
 $\ds s_y = \sqrt{\frac{1}{m-1} \cdot \sum\limits_{i=1}^m \bigl(y_i - \bar{\mathbf{y}}\bigr)^2\;}$.
 \\[0.2cm]
-In the rest of these lecture notes, $s_x$ and $s_y$ will be referred to as \blue{sample standard deviation},
+In the rest of these lecture notes, $s_x$ and $s_y$ will be referred to as \blue{sample standard deviations},
 \index{sample standard deviation} i.e.~we drop the attribute \emph{corrected}.
 Next, $\mathrm{Cov}[\mathbf{x}, \mathbf{y}]$ is the \href{https://en.wikipedia.org/wiki/Sample_mean_and_covariance}{sample covariance} \index{sample covariance} and is defined as 
 \\[0.2cm]
@@ -165,8 +165,8 @@ $\ds \frac{\mathtt{MSE}(\vartheta_0, \vartheta_1)}{\mathtt{Var}(y)}$
 is called the \blue{proportion of the unexplained variance} \index{proportion of unexplained variance}
 because it is the variance that is still
 left if we use our linear model to predict the values of $\mathbf{y}$ given the values of $\mathbf{x}$.  The
-\blue{proportion of the explained variance} \index{proportion of explained variance}
-which is also known as the \blue{$\mathtt{R}^2$ statistic} \index{$R^2$} is defined as 
+\blue{proportion of the explained variance}, \index{proportion of explained variance}
+which is also known as the \blue{$\mathtt{R}^2$ statistic}, \index{$R^2$} is defined as 
 \begin{equation}
   \label{eq:Rsquare}
   \mathtt{R}^2 := \frac{\mathtt{Var}(\mathbf{y}) - \mathtt{MSE}(\vartheta_0, \vartheta_1)}{\mathtt{Var}(\mathbf{y})} 
@@ -174,12 +174,12 @@ which is also known as the \blue{$\mathtt{R}^2$ statistic} \index{$R^2$} is defi
 \end{equation}
 The statistic $\mathtt{R}^2$ measures the quality of our
 model: If it is small, then our model does not explain the variation of the value of $\mathbf{y}$ when the value of $\mathbf{x}$
-changes.  On the other hand, if it is near to $100\%$, then our model does a good job in explaining the 
+changes.  On the other hand, if it is close to $100\%$, then our model does a good job of explaining the 
 variation of $\mathbf{y}$ when $\mathbf{x}$ changes.
 
 Since the formulas for $\mathtt{Var}(\mathbf{y})$ and $\mathtt{MSE}(\vartheta_0, \vartheta_1)$ have the same
 denominator $m-1$, this denominator can be cancelled when $\mathtt{R}^2$ is computed.  To this
-end we define the \blue{total sum of squares} $\mathtt{TSS}$ \index{total sum of squares} \index{TSS} as
+end, we define the \blue{total sum of squares} $\mathtt{TSS}$ \index{total sum of squares} \index{TSS} as
 \\[0.2cm]
 \hspace*{1.3cm}
 $\ds\mathtt{TSS} := \sum\limits_{i=1}^m \bigl(y_i - \bar{\mathbf{y}}\bigr)^2 = (m-1) \cdot \mathtt{Var}(\mathbf{y})$
@@ -254,13 +254,13 @@ different cars that were in widespread use during
 the seventies and early eighties of the last century.  The first column of this data set gives the 
 \blue{miles per gallon} of a car, i.e.~the number of miles a car can drive with one gallon of gas.  Note that
 this number is in \blue{reciprocal} relation to the fuel consumption:  If a car $\mathrm{A}$ can drive \textbf{twice} as many miles per gallon
-than another car $\mathrm{B}$, then the fuel consumption of $\mathrm{A}$ is \textbf{half} of the fuel consumption of
+as another car $\mathrm{B}$, then the fuel consumption of $\mathrm{A}$ is \textbf{half} of the fuel consumption of
 $\mathrm{B}$. Furthermore, besides the miles per gallon, for every car the following other parameters are listed:
 \begin{enumerate}
 \item $\mathtt{cyl}$ is the number of cylinders,
 \item $\mathtt{displacement}$ is the engine displacement in
       \href{https://en.wikipedia.org/wiki/Cubic_inch}{cubic inches},  
-      (100 cubic inch is $1.638\,706\,4$ litres)
+      (100 cubic inches are $1.638\,706\,4$ litres)
 \item $\mathtt{hp}$ is the engine power given in units of \href{https://en.wikipedia.org/wiki/Horsepower}{horsepower},
 \item $\mathtt{weight}$ is the weight in \href{https://en.wikipedia.org/wiki/Pound_(mass)}{pounds} (1 pound is
       the same as $0.453\,592\,37$ kg), 
@@ -317,7 +317,7 @@ The function $\mathtt{simple\_linear\_regression}$ takes two arguments:
 \end{enumerate}
 The implementation of the function $\mathtt{simple\_linear\_regression}$ works as follows:
 \begin{enumerate}
-\item $\mathtt{m}$ is the number of data that are present in the array $\texttt{X}.$
+\item $\mathtt{m}$ is the number of data points in the array $\texttt{X}$.
 \item $\mathtt{xMean}$ is the mean value $\bar{x}$ of the independent variable $\mathtt{x}$.
 \item $\mathtt{yMean}$ is the mean value $\bar{\mathbf{y}}$ of the dependent variable $\mathbf{y}$. 
 \item The coefficient $\mathtt{theta1}$ is computed according to Equation \ref{eq:theta1}, which is repeated
@@ -388,7 +388,7 @@ The implementation of the function $\mathtt{simple\_linear\_regression}$ works a
 \caption{Calling the function $\mathtt{simple\_linear\_regression}$.}
 \label{fig:simple_linear_regression.py:test}
 \end{figure}
-In order to use the function we can use the code that is shown in 
+In order to use the function, we can use the code that is shown in 
 \myFig{simple_linear_regression.py:test}.
 \begin{enumerate}
 \item We import the module \texttt{csv} in order to be able to read the \textsc{Csv} file ``\texttt{cars.csv}''
@@ -400,20 +400,20 @@ In order to use the function we can use the code that is shown in
 \item \texttt{kpl} is a list of the numbers that appear in the first column of the \textsc{Csv} file.
       The numbers in the \textsc{Csv} file are interpreted as the \blue{miles per gallon} of a car.
       These numbers are converted into metric units, i.e. how many kilometers a car can run on a litre.
-\item \texttt{displacement} is a list the numbers appearing in the third column of the \textsc{CSV} file.
+\item \texttt{displacement} is a list of the numbers appearing in the third column of the \textsc{CSV} file.
       These numbers are interpreted as the \emph{engine displacement} in cubic inches.
       These numbers are converted to litres.
 \item The first line of the \textsc{Csv} file contains a header.  This header is skipped.
-      In order to do so we use the variable \texttt{line\_count}.
+      In order to do so, we use the variable \texttt{line\_count}.
 \item \texttt{m} is the number of data pairs that have been read.
 \item The independent variable \texttt{X} is given by the engine displacement. 
-      In order to be able to use \texttt{NumPy} features later we convert this list into a \texttt{NumPy} array.
-\item The dependent variable \texttt{Y} is given by the inverse of the variable \texttt{kph}.
+      In order to be able to use \texttt{NumPy} features later, we convert this list into a \texttt{NumPy} array.
+\item The dependent variable \texttt{Y} is given by the inverse of the variable \texttt{kpl}.
 \item Finally, the coefficient of determination $R^2$ is computed. Here we use the function \hspace*{\fill} \linebreak
       \texttt{simple\_linear\_regression} that is shown in \myFig{simple_linear_regression.py}.
 \end{enumerate}
 In the same way as we have computed the coefficient of determination that measures how the fuel consumption is
-influenced by the engine displacement we can also compute the coefficient of determination for other variables
+influenced by the engine displacement, we can also compute the coefficient of determination for other variables
 like the number of cylinders or the weight of the car.  
 The resulting values are shown in Table \ref{tab:explained-variance}.  It
 seems that, given the data in the file ``\texttt{cars.csv}'', the best indicator for the fuel consumption is
@@ -429,7 +429,7 @@ of the fuel consumption.
   \centering
   \begin{tabular}{|l|r|}
   \hline
-  dependent variable  & explained variance   \\
+  independent variable  & explained variance   \\
   \hline
   \hline
   displacement        & 0.75                 \\
@@ -445,20 +445,20 @@ of the fuel consumption.
   year of build       & 0.31                 \\
   \hline
   \end{tabular}
-  \caption[explained variance]{Explained variance for various dependent variables.}
+  \caption[explained variance]{Explained variance for various independent variables.}
   \label{tab:explained-variance}
 \end{table}
 
 \exercise
 In this exercise we are going to investigate the concept of a
 \href{https://en.wikipedia.org/wiki/Random_walk}{random walk}.
-To understand the idea of a \blue{random walk}, imagine a person standing at the origin $(0,0)$ of a two
-dimensional plane.  Every second the robot chooses a random direction from the set
+To understand the idea of a \blue{random walk}, imagine a robot standing at the origin $(0,0)$ of a
+two-dimensional plane.  Every second the robot chooses a random direction from the set
 \\[0.2cm]
 \hspace*{1.3cm}
 $\{ \texttt{north},  \texttt{east},  \texttt{south},  \texttt{west} \}$
 \\[0.2cm]
-and moves one unit into this direction.  For example, if the robot chooses the direction \texttt{north} in the
+and moves one unit in this direction.  For example, if the robot chooses the direction \texttt{north} in the
 first step, it will move from $(0,0)$ to the position $(0,1)$.  Then, it could choose the direction
 \texttt{west} to arrive at the position $(-1,1)$.  The link
 \\[0.2cm]
@@ -472,9 +472,9 @@ following formula:
 \hspace*{1.3cm}
 $\mathtt{Distance}[i] = \alpha \cdot i^\beta$.
 \\[0.2cm]
-In order to find $\alpha$ and $\beta$ we will simulate a large number of random walks and compute
+In order to find $\alpha$ and $\beta$, we will simulate a large number of random walks and compute
 the average distance of the robot in all of these walks.  Then we use an appropriate variation of linear
-regression to find the coefficients $\alpha$ and $\beta$ formula.  Complete the notebook
+regression to find the coefficients $\alpha$ and $\beta$ of this formula.  Complete the notebook
 \\[0.2cm]
 \hspace*{0.8cm}
 \href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-05/Random-Walk-Frame.ipynb}{
@@ -552,7 +552,7 @@ Then we have
 \hspace*{1.3cm}
 $F(\mathbf{x}) = \mathbf{x}^\top \cdot \mathbf{w} + b = \mathbf{x}'^\top \cdot \mathbf{w}'$.
 \\[0.2cm]
-Hence, the bias has been incorporated into the weight vector at the cost of appending the number $1$ at the end of
+Hence, the bias has been incorporated into the weight vector at the cost of appending the number $1$ at the end of the
 input vector $\mathbf{x}$.  This is also known as the \blue{bias trick}\index{bias trick} or
 \blue{homogenization}\index{homogenization}.  As we want to use this simplification, from now on we assume that
 the input vectors $\mathbf{x}^{(i)}$ have all been extended so that their last component is always $1$.  Then we can just write
@@ -606,7 +606,7 @@ $X \cdot \mathbf{w} - \mathbf{y} = \left(
   \right)
 $
 \\[0.2cm]
-Taking the square of the vector $X \cdot \mathbf{w} - \mathbf{y}$ we discover that
+Taking the square of the vector $X \cdot \mathbf{w} - \mathbf{y}$, we discover that
 we can rewrite equation (\ref{eq:squared-error-2}) as follows:
 \begin{equation}
   \label{eq:squared-error-3}
@@ -615,7 +615,7 @@ we can rewrite equation (\ref{eq:squared-error-2}) as follows:
 \end{equation}
 
 \subsection{Some Useful Gradients}
-In the last section, we have computed the mean squared error $\mathtt{MSE}(\mathbf{w})$ using equation
+In the last section, we computed the mean squared error $\mathtt{MSE}(\mathbf{w})$ using equation
 (\ref{eq:squared-error-3}).  Our goal is to minimize the $\mathtt{MSE}(\mathbf{w})$ by choosing the weight
 vector $\mathbf{w}$ appropriately.  A necessary condition for $\mathtt{MSE}(\mathbf{w})$ to be minimal is 
 \\[0.2cm]
@@ -624,7 +624,7 @@ $\nabla \mathtt{MSE}(\mathbf{w}) = \mathbf{0}$,
 \\[0.2cm]
 i.e.~the \href{https://en.wikipedia.org/wiki/Gradient}{gradient} \index{gradient} of $\mathtt{MSE}(\mathbf{w})$ with respect to
 $\mathbf{w}$ needs to be zero.  In order to prepare for the computation of 
-$\nabla \mathtt{MSE}(\mathbf{w})$, we first compute the gradient of two simpler functions.
+$\nabla \mathtt{MSE}(\mathbf{w})$, we first compute the gradients of two simpler functions.
 
 \subsubsection{Computing the Gradient of $f(\mathbf{x}) = \mathbf{x}^\top \cdot C \cdot \mathbf{x}$}
 Suppose the function $f:\mathbb{R}^n \rightarrow \mathbb{R}$ is defined as
@@ -700,7 +700,7 @@ $\ds \nabla g(\mathbf{x}) = A^\top \cdot \mathbf{b}$.
 Prove this equation.
 
 \subsection{Deriving the Normal Equation}
-Next, we will derive the so called \blue{normal equation} \index{normal equation}
+Next, we will derive the so-called \blue{normal equation} \index{normal equation}
 for linear regression.  To this end, we first
 expand the product in equation (\ref{eq:squared-error-3}):
 \\[0.2cm]
@@ -737,7 +737,7 @@ $\mathbf{w}^\top \cdot X^\top \cdot \mathbf{y} = \textbf{y}^\top \cdot X \cdot \
 \\[0.2cm]
 might not be immediately obvious.  It follows from two facts:
 \begin{enumerate}
-\item For two matrices $A$ and $B$ such that the matrix product $A \cdot B$ is defined we have 
+\item For two matrices $A$ and $B$ such that the matrix product $A \cdot B$ is defined, we have 
       \\[0.2cm]
       \hspace*{1.3cm}
       $(A \cdot B)^\top = B^\top \cdot A^\top$.
@@ -815,7 +815,7 @@ advisable to rewrite the normal equation as
 \hspace*{1.3cm}
 $\mathbf{w} = \bigl(X^\top \cdot X)^{-1} \cdot X^\top \cdot \mathbf{y}$.
 \\[0.2cm]
-Instead, when solving the normal equation we will use the \textsl{Python} function $\texttt{numpy.linalg.solve}(A,b)$, which
+Instead, when solving the normal equation, we will use the \textsl{Python} function $\texttt{numpy.linalg.solve}(A,b)$, which
 takes a matrix $A \in \mathbb{R}^{n \times n}$ and a vector $\mathbf{b} \in \mathbb{R}^n$ and solves the equation
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -834,7 +834,7 @@ takes four arguments:
 \item \texttt{target} is an integer that specifies the column that contains the dependent variable. 
 \item \texttt{explaining} is a list of integers.  These integers specify the columns of the \textsc{Csv} file
       that contain the independent variables.  These are also called the \blue{explaining variables}.
-\item \texttt{f} is a function that takes one floating point argument and outputs one floating point function.
+\item \texttt{f} is a function that takes one floating point argument and outputs one floating point number.
       This function is used to modify the dependent variable.
 
       Later, when we call the function \texttt{linear\_regression} to investigate the fuel consumption, we will
@@ -844,7 +844,7 @@ takes four arguments:
       $\ds x \mapsto \frac{1}{x}$
       \\[0.2cm]
       to transform the variable \textsl{miles per gallon} into a variable expressing the fuel consumption.  The
-      reason is that there is reciprocal relation between the number of miles that a car drives on one gallon
+      reason is that there is a reciprocal relation between the number of miles that a car drives on one gallon
       of gasoline and the fuel consumption:  If you drive only a few miles with one gallon of gas, then your
       fuel consumption is high.
 \end{enumerate}
@@ -919,15 +919,15 @@ The function \texttt{linear\_regression} works as follows:
       matrix product.  Hence the expression \texttt{X.T @ X} is interpreted as 
       $X^\top \cdot X$.  Similarly, the expression \texttt{X.T @ y} is interpreted as $X^\top \cdot \mathbf{y}$.
 \item The expression $\texttt{(X @ w - y)}$ is the difference between the predictions of the linear model and the observed
-      values $\mathtt{y}$.  By squaring it and the summing over all entries of the resulting vector we compute
-      is the residual sum of squares $\texttt{RSS}$ in line 19.
+      values $\mathtt{y}$.  By squaring it and then summing over all entries of the resulting vector, we compute
+      the residual sum of squares $\texttt{RSS}$ in line 19.
 \item $\mathtt{yMean}$ is the mean value of the variable $\mathbf{y}$.
 \item $\mathtt{TSS}$ is the total sum of squares.
 \item $\mathtt{R2}$ is the proportion of the explained variance.
 \end{enumerate}
 When we run the program shown in \myFig{linear-regression.stlx} with the data stored in \texttt{cars.csv},
-which had been discussed previously, then the proportion of explained variance is $88 \mathtt{\symbol{37}}$.  Considering that our data does
-not take the aerodynamics of the cars into take account, this seems like a reasonable result.  A Jupyter notebook
+which was discussed previously, then the proportion of explained variance is $88 \mathtt{\symbol{37}}$.  Considering that our data does
+not take the aerodynamics of the cars into account, this seems like a reasonable result.  A Jupyter notebook
 containing a similar program is available at
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -965,7 +965,7 @@ Servants. In Germany, state employees are paid according to a table known as the
 \href{https://oeffentlicher-dienst.info/c/t/rechner/beamte/bund?id=beamte-bund-2025&matrix=1}{Bundes-Besoldungs-Ordnung}.
 The pay grades range from A3 to A16.  The monthly salaries are shown in Figure \ref{fig:gehaltstabelle.png} on
 page \pageref{fig:gehaltstabelle.png}.  The columns correspond to the length of service (\emph{Dienstalter}).
-A plot of the data for a given pay grade with the highest length of service are shown in Figure \ref{fig:gehaltsplot.png}
+A plot of the data for a given pay grade with the highest length of service is shown in Figure \ref{fig:gehaltsplot.png}
 on page \pageref{fig:gehaltsplot.png}.
 
 \begin{figure}[!ht]
@@ -973,7 +973,7 @@ on page \pageref{fig:gehaltsplot.png}.
     \epsfig{file=Figures/gehaltsplot.png, scale=0.32}    
   \end{center}
 
-\caption{Salaries for civil servants w.r.t.~to pay grade.}
+\caption{Salaries for civil servants w.r.t.~pay grade.}
 \label{fig:gehaltsplot.png}
 \end{figure}
 
@@ -1059,7 +1059,7 @@ To implement this, we do not need a new algorithm. We simply modify how we const
 \[
 \mathbf{x}_{\text{poly}} = [x^2, x, 1]
 \]
-This time, the resulting $R^2$ score is better than $0.9993\%$.
+This time, the resulting $R^2$ score is better than $0.9993$.
 
 \begin{figure}[!ht]
 \centering
@@ -1110,7 +1110,7 @@ prey to a \href{https://en.wikipedia.org/wiki/The_Texas_Chain_Saw_Massacre}{chai
 \item The first column of this \textsc{Csv} file contains the diameter of these trees at a height of 54 inches above
       the ground.
 \item The second column lists the heights of these trees in feet.
-\item The third column list the volume of wood that has been harvested from these trees.  This volume is given
+\item The third column lists the volume of wood that has been harvested from these trees.  This volume is given
       in cubic inches.
 \end{enumerate}
 Try to derive a model that estimates the volume of the trees from the diameter and the height.
@@ -1123,7 +1123,7 @@ The file ``\texttt{nba.csv}'', which is available at
 \hspace*{0.3cm}
 \href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-05/nba.csv}{\texttt{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-05/nba.csv}},
 \\[0.2cm]
-contains various data about professional basket ball players.
+contains various data about professional basketball players.
 \begin{enumerate}
 \item The first column gives the name of the player.
 \item The second column specifies the position of the player.
@@ -1131,7 +1131,7 @@ contains various data about professional basket ball players.
 \item The fourth column contains the weight of the player.
 \item The fifth column shows the age of each player.
 \end{enumerate}
-To what extend can you predict the weight of a player given his height and his age?
+To what extent can you predict the weight of a player given his height and his age?
 \eox
 
 \section{Overfitting and Underfitting in Linear Regression}
@@ -1144,7 +1144,7 @@ encounter two primary failure modes:
       structure of the data. For example, trying to fit a straight line to a parabolic curve. The model
       performs poorly on both the training set and the test set. 
 \item \textbf{Overfitting (High Variance):} This occurs when the model is too complex relative to the
-      amount of training data. The model begins to "memorize" the random noise and fluctuations in the training
+      amount of training data. The model begins to ``memorize'' the random noise and fluctuations in the training
       set rather than learning the true signal. As a result, it performs exceptionally well on the training
       data but fails to generalize, leading to poor performance on the test set. 
 \end{enumerate}
@@ -1187,7 +1187,7 @@ We discuss the important lines of the code fragment in Figure \ref{fig:preproces
 \item Line 4 creates a \blue{data frame} containing the data from the file \texttt{Hitters.csv}.
 \item Line 5 removes the column with the title ``\texttt{rownames}'' as this column contains the names of the
       players.
-\item Line 6 removes those columns where the attribute ``\texttt{Salary}'' is missing.
+\item Line 6 removes those rows where the attribute ``\texttt{Salary}'' is missing.
 \item Line 7 is the most important line.  Some of the columns have non-numerical entries.  For example,
       there is a column with the attribute ``\texttt{League}''.  There are two leagues in American baseball:
       \begin{enumerate}[(a)]
@@ -1198,45 +1198,45 @@ We discuss the important lines of the code fragment in Figure \ref{fig:preproces
       In the hitters dataset, the values are represented as the values ``\texttt{A}'' and ``\texttt{N}''.
       Furthermore, there are three divisions in American baseball:
       \begin{enumerate}
-      \item The ``\texttt{East Divison}'',
-      \item the ``\texttt{Central Divison}'',
-      \item the ``\texttt{West Divison}'' divison.
+      \item The ``\texttt{East Division}'',
+      \item the ``\texttt{Central Division}'',
+      \item the ``\texttt{West Division}''.
       \end{enumerate}
       In the hitters dataset, the values are represented as the values ``\texttt{E}'', ``\texttt{C}'', and ``\texttt{W}''.
 
       The purpose of the method \texttt{pd.get\_dummies} is to transform these attributes into numerical
       values.  This is done using \blue{one hot encoding}\index{one hot encoding}.  We explain how this
-      procedure works by example of the attribute ``\texttt{Divison}''.  First, for each of the three values of
-      this attribute \texttt{pd.get\_dummies} adds a column to the dataframe \texttt{df} that encodes, whether
+      procedure works using the example of the attribute ``\texttt{Division}''.  First, for each of the three values of
+      this attribute, \texttt{pd.get\_dummies} adds a column to the dataframe \texttt{df} that encodes whether
       the corresponding attribute is set.  Therefore the new dataframe will have three new columns with the attributes
       \\[0.2cm]
       \hspace*{1.3cm}
-      \texttt{Divison\_E}, \texttt{Divison\_C}, and \texttt{Divison\_W}.
+      \texttt{Division\_E}, \texttt{Division\_C}, and \texttt{Division\_W}.
       \\[0.2cm]
-      If the value of the attribute \texttt{Divison} was ``\texttt{C}'' for a player, then the values of
+      If the value of the attribute \texttt{Division} was ``\texttt{C}'' for a player, then the values of
       these new attributes are set to the binary values
       \\[0.2cm]
       \hspace*{1.3cm}
       \texttt{0}, \texttt{1}, and \texttt{0}
       \\[0.2cm]
-      respectively, because the player is not in the East Divison, hence $\texttt{Divison\_E} = 0$,
-      he is in the Central Divison, hence $\texttt{Divison\_C} = 1$, and he is not in the West Divison, hence
-      $\texttt{Divison\_W} = 0$.
+      respectively, because the player is not in the East Division, hence $\texttt{Division\_E} = 0$,
+      he is in the Central Division, hence $\texttt{Division\_C} = 1$, and he is not in the West Division, hence
+      $\texttt{Division\_W} = 0$.
 
-      Observe that the column ``\texttt{Divison\_E}'' is redundant.  Once we know whether a player is in the
-      West Divison or in the Central Divison, we know he can't be in the East Divison.  Similarly, if a player
-      is neither in the West Divison nor in the Central Divison, he must be in the East Divison.  Therefore,
-      the column ``\texttt{Divison\_E}'' is automatically dropped by the method \texttt{pd.get\_dummies},
+      Observe that the column ``\texttt{Division\_E}'' is redundant.  Once we know whether a player is in the
+      West Division or in the Central Division, we know he can't be in the East Division.  Similarly, if a player
+      is neither in the West Division nor in the Central Division, he must be in the East Division.  Therefore,
+      the column ``\texttt{Division\_E}'' is automatically dropped by the method \texttt{pd.get\_dummies},
       because we have added the argument ``\texttt{drop\_first=True}'' to the call of the method
       \texttt{df.get\_dummies}.
 
-      Actually, in the data set there is no player from the Central Divison.  Therefore, there is only one
-      divison and and hence the resulting data frame only contains the attribute \texttt{Divison\_W}.
+      Actually, in the data set there is no player from the Central Division.  Therefore, there is only one
+      division and hence the resulting data frame only contains the attribute \texttt{Division\_W}.
       I have included the discussion above only to illustrate the concept of \emph{one hot encoding}.
       
       The same transformation is performed for the attribute ``\texttt{League}''.  Since there are only two
       values for this attribute, the attribute  ``\texttt{League}'' is replaced by the attribute
-      ``\texttt{League\_N}'' which is $1$ if the player is playing in the National League and $0$ if he is
+      ``\texttt{League\_N}'', which is $1$ if the player is playing in the National League and $0$ if he is
       playing in the American League.
 \end{enumerate}
 
@@ -1347,13 +1347,13 @@ When we plot the training and test scores against the number of features, we obs
       features, the model has enough degrees of freedom to fit the specific 50 data points in the training set
       almost perfectly. 
 \item \textbf{Test Score (Red Line):} Initially, the score increases as we add relevant information (features
-      strongly correlated with salary). However, after a certain point (the "Sweet Spot"), adding more features
+      strongly correlated with salary). However, after a certain point (the ``sweet spot''), adding more features
       causes the test score to drop. 
 \end{enumerate}
 Figure \ref{fig:overfitting.png} on page \pageref{fig:overfitting.png} shows the results.
-The drop in the test score indicates that the model has started to overfit. The "less important" features added
+The drop in the test score indicates that the model has started to overfit. The ``less important'' features added
 later in the loop (which have low correlation with salary) are essentially noise. The model uses these features
-to "explain" the random quirks of the small training set, which harms its ability to predict salaries for
+to ``explain'' the random quirks of the small training set, which harms its ability to predict salaries for
 players in the test set. 
 
 This experiment demonstrates that \textbf{more features are not always better}. A simpler model (with fewer,
@@ -1373,7 +1373,7 @@ There is an interesting book with the title
 \\[0.2cm]
 by Michael Lewis \cite{lewis:2003}.  The book follows Billy Beane, the General Manager  of the Oakland Athletics baseball
 team. Faced with a tight budget and unable to compete with wealthy teams like the New York Yankees, Beane
-adopted a radical new approach to scouting and analyzing players. This books has been turned into the film
+adopted a radical new approach to scouting and analyzing players. This book has been turned into the film
 \href{https://www.rottentomatoes.com/m/moneyball}{Moneyball}.
 
 Beane and his assistant, Paul DePodesta, relied on

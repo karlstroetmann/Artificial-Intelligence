@@ -51,7 +51,7 @@ We proceed to define the notion of a search problem.
         $R := \bigl\{ \pair(s_1, s_2) \in Q \times Q \mid s_2 \in \mathtt{next\_states}(s_1) \bigr\}$.
         \\[0.2cm]
         If either $\pair(s_1, s_2) \in R$ or $\pair(s_2, s_1) \in R$, then  $s_1$ and $s_2$ are
-        called \blue{neighboring states}.
+        called \blue{neighbouring states}.
         \index{\texttt{next\_states}}
   \item \texttt{start} is the \blue{start state}, hence $\mathtt{start} \in Q$.
         \index{start state}
@@ -135,7 +135,7 @@ of the problem.
     goal  = (0, 0, 0)
 \end{python3code}
 \vspace*{-0.3cm}
-\caption{The missionary and cannibals problem coded as a search problem.}
+\caption{The missionaries and cannibals problem coded as a search problem.}
 \label{fig:missionaries.stlx}
 \end{figure}
 \noindent
@@ -145,7 +145,7 @@ as a search problem.  We discuss this formalization line by line.
 \item Line 1 defines the auxiliary function \texttt{no\_problem}.
 
       If $m$ is the number of missionaries on the western shore and $i$ is the number of infidels on
-      that shore, then the expression $\texttt{no\_problem}(m, i)$ is \texttt{True}, if there is no problem
+      that shore, then the expression $\texttt{no\_problem}(m, i)$ is \texttt{True} if there is no problem
       for the missionaries on either shore.  There are three cases where there is no problem:
       \begin{enumerate}[(a)]
       \item all missionaries are on the left  shore, i.e.~$m=3$, or 
@@ -174,7 +174,7 @@ as a search problem.  We discuss this formalization line by line.
             \texttt{(m - mb, i - ib, 0)}.
             \\[0.2cm]
             This explains line 10.
-      \item Since the number $\texttt{mb}$ of missionaries leaving the western shore can not be greater
+      \item Since the number $\texttt{mb}$ of missionaries leaving the western shore cannot be greater
             than the number $m$ of all missionaries on the western shore, we have the condition
             \\[0.2cm]
             \hspace*{1.3cm}
@@ -203,7 +203,7 @@ as a search problem.  We discuss this formalization line by line.
             using the expression
             \\[0.2cm]
             \hspace*{1.3cm}
-            \texttt{noProblem(m - mb, i - ib)}.
+            \texttt{no\_problem(m - mb, i - ib)}.
       \end{enumerate}
 \item If the boat is on the eastern shore instead, then the missionaries and the infidels will be crossing
       the river from the eastern shore to the western shore.  Therefore, the number of missionaries and
@@ -262,7 +262,7 @@ together. A problem arises if a thief, or a pair of thieves, is left with a quan
 their own, since then they will take the money and run away with it. 
 
 Write a program that formulates this puzzle as a search problem.  You should do this by augmenting the notebook
-\ \blue{\texttt{Three-Thieves.ipynb}} \ that can be found in the github repository
+\ \blue{\texttt{02-Three-Thieves.ipynb}} \ that can be found in the GitHub repository
 \\[0.2cm]
 \hspace*{1.3cm}
 \href{https://github.com/karlstroetmann/Artificial-Intelligence}{http://github.com/karlstroetmann/Artificial-Intelligence}
@@ -292,7 +292,7 @@ called the \blue{8 puzzle}. \index{8 puzzle} \index{15 puzzle}
 \end{figure}
 
 In order to \href{http://www.artbylogic.com/puzzles/numSlider/numberShuffle.htm?rows=3&cols=3&sqr=1}{solve} the $3 \times 3$
-sliding puzzle shown in Figure \ref{fig:8-puzzle.pdf} we have to transform the state shown on the left of
+sliding puzzle shown in Figure \ref{fig:8-puzzle.pdf}, we have to transform the state shown on the left of
 Figure \ref{fig:8-puzzle.pdf} into the state shown on the right of this figure.  The following operations are permitted
 when transforming a state of the sliding puzzle:
 \begin{enumerate}
@@ -506,7 +506,7 @@ Next, we discuss the implementation of the function \texttt{search}:
 \item $\texttt{Visited}$ is the set of all those states, all of whose neighbours have already been
       added to the set $\texttt{Frontier}$ in the last iteration of the \texttt{while} loop.  In order to avoid
       infinite loops, these states must not be visited again.
-\item $\texttt{Parent}$ is a dictionary keeping track of the predecessors of the state that have been reached.
+\item $\texttt{Parent}$ is a dictionary keeping track of the predecessors of the states that have been reached.
       The only state with no real predecessor is the state \texttt{start}.  By convention, \texttt{start} is its
       own predecessor.
 \item As long as the set $\texttt{Frontier}$ is not empty, we add all neighbours of states in
@@ -542,7 +542,7 @@ If we try breadth first search to solve the missionaries and cannibals puzzle, w
 the solution shown in Figure \ref{fig:missionaries.solution}.  15 nodes had to be expanded to find
 this solution.  To keep this in perspective, we note that Figure \ref{fig:missionaries.pdf} shows
 that the entire state space contains 16 states.  Therefore, with the exception of one state, we have
-inspected all the states.  If the search problem is difficult, then this is a typical behaviour of breadth
+inspected all the states.  If the search problem is difficult, then this is typical behaviour of breadth
 first search. 
 
 \begin{figure}[!ht]
@@ -587,7 +587,7 @@ first search.
 
 Next, let us try to solve the $3 \times 3$ sliding puzzle.  It takes about $1.2$ seconds to solve
 this problem on my computer\footnote{
-  My computer is a Mac Studio from 2022.  This machine is equipped with 64 Gigabytes of main memory and an
+  My computer is a Mac Studio from 2022.  This machine is equipped with 64 gigabytes of main memory and an
   Apple M1 Max processor.
 }, while 181,439 states are touched.  
 Again, we see that breadth first search touches nearly all the states reachable from the start state.
@@ -616,7 +616,7 @@ $\texttt{start}$.
 
       In the induction step we assume the claim is true after $n$ iterations.  Then, in the next iteration all
       states that can be reached in one step from a state in $\texttt{Frontier}$ are added to the new $\texttt{Frontier}$,
-      provided there is no shorter path to them.  By induction hypothesis, there is a shorter path to a state
+      provided there is no shorter path to them.  By the induction hypothesis, there is a shorter path to a state
       if this state is already a member of the set $\texttt{Visited}$.  In this case, the state would not be
       added to \texttt{NewFrontier}.  Otherwise, the shortest path to a state that is
       reached in iteration $n+1$ has the length $n+1$ and the state is added to \texttt{NewFrontier}.  Hence,
@@ -627,7 +627,7 @@ path.  Assume this path has a length of $k$.  Then, $\texttt{goal}$ is reached i
 iteration and the shortest path is returned.
 \qed
 
-The fact that breadth first search is both complete and the path returned is optimal is rather
+The fact that breadth first search is complete and that the path returned is optimal is rather
 satisfying.  However, breadth first search still has a big downside that makes it unusable for
 many problems:  If the $\texttt{goal}$ is far from the $\texttt{start}$, breadth first search will use
 a lot of memory because it will store a large part of the state space in the set
@@ -734,7 +734,7 @@ $\texttt{goal}$ that is far away from $\texttt{start}$ without exploring the who
 The implementation of  \texttt{search} works as follows:
 \begin{enumerate}
 \item Any states that are encountered during the search are placed on top of the stack \texttt{Stack}.
-\item In order to record the information how a state has been added to the \texttt{Stack}, we have the dictionary
+\item In order to record the information about how a state has been added to the \texttt{Stack}, we have the dictionary
       \texttt{Parent}.  For every state $s$ that is on \texttt{Stack}, $\texttt{Parent}[s]$ returns a state $p$
       such that $s \in \texttt{next\_states}(p)$,  i.e. $p$ is the state that immediately precedes $s$ on the
       path that leads from \texttt{start} to $s$.  
@@ -837,17 +837,17 @@ the garbage collector is not reclaiming the memory.
 \section{Iterative Deepening}
 The fact that the stack-based version of depth first search took less than one second to find a solution is very
 impressive, but the fact that this solution has a length of more than ten thousand steps is disappointing.
-The question is, whether it might be possible to force depth first search to find the shortest
+The question is whether it might be possible to force depth first search to find the shortest
 solution.  The answer to this question leads to an algorithm that is known as
 \href{https://en.wikipedia.org/wiki/Iterative_deepening_depth-first_search}{iterative deepening}.
-\index{iterative deepening} The main idea behind iterative deepening is to run depth first with a \blue{depth
-  limit} $d$.  This limit enforces that a solution has at most a length of $d$.  If no solution is found at a
+\index{iterative deepening} The main idea behind iterative deepening is to run depth first search with a \blue{depth
+  limit} $d$.  This limit enforces that a solution has a length of at most $d$.  If no solution is found at a
 depth of $d$, the new depth $d+1$ can be tried next and the process can be continued until a solution is found.
 The program shown in Figure \ref{fig:Iterative-Deepening.ipynb} on page \pageref{fig:Iterative-Deepening.ipynb}
 implements this strategy.
 There is one simplification that we can apply: As the search will always find the shortest path, there is no
-need to keep the dictionary \texttt{PathSet} around.  Instead of checking whether a node is a member of
-\texttt{PathSet}, we can just check whether it is a member of the list \texttt{Path}.  This works, because
+need to keep the set \texttt{PathSet} around.  Instead of checking whether a node is a member of
+\texttt{PathSet}, we can just check whether it is a member of the list \texttt{Path}.  This works because
 searching in a small list does not take much more time than searching in a small set.
 We proceed to discuss the details of the implementation.
 
@@ -914,16 +914,16 @@ about 7 minutes.  There are two reasons for the long computation time:
       $\ds 1 + 2^1 + 2^2 + \cdots + 2^d = \sum\limits_{i=0}^d 2^i = 2^{d+1} - 1$.
       \\[0.2cm]
       Therefore, if the solution is found at a depth of $d+1$, we will explore at most $2^{d+1}$ states to find
-      the solution if we would do depth first search with a depth limit of $d+1$.  If, instead, we use
+      the solution if we were to do depth first search with a depth limit of $d+1$.  If, instead, we use
       iterative deepening, we have wastefully explored an additional number of $2^{d+1} -1$ states.  Hence, we
-      will visit only about twice the number of states with iterative deepening than we would have visited with depth
+      will visit only about twice as many states with iterative deepening as we would have visited with depth
       limited search with the correct depth limit.
 \item Given a state $s$ that is reachable from the $\texttt{start}$, there often are a huge number of
       different paths that lead from $\texttt{start}$ to $s$.  The version of iterative deepening presented in
       this section tries all of these paths and hence needs a large amount of time.
 \end{enumerate}
 To check what is really going on, we can change the initial value of $\texttt{limit}$ that is set to $1$ in
-line 2 of \myFig{Iterative-Deepening.ipynb}.  If we set this value to $31$, which is one less that the
+line 2 of \myFig{Iterative-Deepening.ipynb}.  If we set this value to $31$, which is one less than the
 value that is needed, the program needs about 5 minutes to compute the solution.  However, if this value is set to
 $32$, then the program is able to find the solution in less than two minutes.  The reason is that in the case that 
 $\texttt{limit}$ has the value $31$, the program has to check all possible lists $\texttt{Path}$ that have a
@@ -954,7 +954,7 @@ Finally, the search problem $\mathcal{P}$ is defined as
 $\mathcal{P} := \langle Q, \mathtt{next\_states}, \mathtt{start}, \mathtt{goal} \rangle$.
 \\[0.2cm]
 Given a natural number $n$, compute the number of different solutions of this search problem and prove
-your claim.  The \myFig{example-paths-in-graph.tikz} shows possible solutions in a graph.
+your claim.  \myFig{example-paths-in-graph.tikz} shows possible solutions in a graph.
 
 \begin{figure}[!ht]
     \centering
@@ -997,13 +997,13 @@ your claim.  The \myFig{example-paths-in-graph.tikz} shows possible solutions in
         \draw[->, red!50, thick] (2,4) to (3,4);
         \draw[->, red!50, thick] (3,4) to (4,4);
     \end{tikzpicture}
-    \caption{Example for possible paths in a graph}
+    \caption{Examples of possible paths in a graph.}
     \label{fig:example-paths-in-graph.tikz}
 \end{figure}
 
 \hint
 The expression giving the number of different solutions contains factorials.  In order to get a better feeling
-for the asymptotic growth of this expression we can use 
+for the asymptotic growth of this expression, we can use 
 \href{https://en.wikipedia.org/wiki/Stirling%27s_approximation}{Stirling's approximation} of the factorial.
 Stirling's approximation of $n!$ is given as follows: \index{Stirling's approximation of the factorial}
 \\[0.2cm]
@@ -1060,7 +1060,7 @@ nodes need to be explored and even for modest values of $b$ this number is much 
 $\ds\frac{b^{d+1} - 1}{b - 1}$
 \\[0.2cm]
 which is the number of nodes expanded in breadth first search.  For example, assume that the branching factor
-$b = 2$ and that the length of the shortest path leading from $\texttt{start}$ to $\texttt{goal}$
+is $b = 2$ and that the length of the shortest path leading from $\texttt{start}$ to $\texttt{goal}$
 is $d = 40$.  Then we need to explore
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1072,7 +1072,7 @@ states in breadth first search, while we only have to explore
 $2 \cdot \bigl(2^{\frac{40}{2}+1} - 1\bigr) = 4,194,302 $
 \\[0.2cm]
 states with bidirectional breadth first search.  While it is certainly feasible to keep four million states in memory,
-keeping two trillion states in memory is impossible on most devices.  The
+keeping two trillion states in memory is impossible on most devices.
 \myFig{example-area-usage-of-search.tikz} demonstrates that the conventional search algorithm has to use a lot
 more space than the bidirectional approach. 
 
@@ -1124,7 +1124,7 @@ more space than the bidirectional approach.
         \caption{Bidirectional search}
         \label{fig:area-bidirectional-search.tikz}
     \end{subfigure}
-    \caption{Example of space usage of conventional and bidrectional-BFS}
+    \caption{Example of the space usage of conventional and bidirectional breadth first search.}
     \label{fig:example-area-usage-of-search.tikz}
 \end{figure}
 
@@ -1165,7 +1165,7 @@ Let us discuss the details of the implementation.
 \item The bidirectional search keeps running for as long as both sets $\texttt{FrontierA}$ and
       $\texttt{FrontierB}$ are non-empty and a path has not yet been found. 
 \item In line 7, the function \texttt{bfs\_one\_step} tries to compute a path that connects \texttt{start} with
-      \texttt{goal}.  If such a path is found, this path which is then returned in
+      \texttt{goal}.  If such a path is found, this path is then returned in
       line 8. 
 
       The details of the function \texttt{bfs\_one\_step} are discussed below.
@@ -1207,7 +1207,7 @@ The function \texttt{bfs\_one\_step} is shown in Figure \ref{fig:Bidirectional-B
             \hspace*{1.3cm}
             $q \in \mathtt{next\_states}(\mathtt{ParentA}[q])$,
             \\[0.2cm]
-            i.e.~$\texttt{ParentA}[q]$ is the state that lead to the state $q$.
+            i.e.~$\texttt{ParentA}[q]$ is the state that led to the state $q$.
       \item \texttt{ParentB} is a dictionary that is similar to \texttt{ParentA} but that instead contains
             as keys the states from the opposite search, i.e. if $p = \mathtt{start}$, then \texttt{ParentB}
             contains the states as keys that have been found while searching from \texttt{goal} and if instead
@@ -1228,11 +1228,11 @@ The function \texttt{bfs\_one\_step} is shown in Figure \ref{fig:Bidirectional-B
 \item If the state \texttt{ns} has already been reached in the search starting from \texttt{goal} and hence has
       a parent node in \texttt{ParentB}, we have found a path from start to goal.  Hence, we combine the path that
       leads from \texttt{start} to \texttt{ns} with the path leading from \texttt{goal} to \texttt{ns} in line 9.
-\item It is important to note that the function \texttt{bfs\_one\_step} does not only return a path, it also
+\item It is important to note that the function \texttt{bfs\_one\_step} not only returns a path, but also
       has a side effect: If no path has been found, then the set \texttt{Frontier} is updated to contain those
       states that have been found in the current iteration.
 \end{enumerate}
-Finally, Figure \ref{fig:combine-paths.stlx} on page \pageref{fig:combine-paths.stlx} show the function
+Finally, Figure \ref{fig:combine-paths.stlx} on page \pageref{fig:combine-paths.stlx} shows the function
 \texttt{combinePaths} that takes a \texttt{state} that is reachable from both \texttt{start} and \texttt{goal}.
 It computes the path from \texttt{start} to the node \texttt{state} in line 2, the path from \texttt{goal} to
 the node \texttt{state} in line 3 and then combines these paths by first reversing the second path and
@@ -1259,14 +1259,14 @@ be computed is still too big to fit into memory.
 \section{Best First Search}
 Up to now, all the search algorithms we have discussed have been essentially blind.  Given a state $s$ and
 all of its neighbours, they had no idea which of the neighbours they should pick because they had no conception
-which of these neighbours might be more promising than the other neighbours.  Search algorithms that know nothing
+of which of these neighbours might be more promising than the other neighbours.  Search algorithms that know nothing
 about the distance of a state to the goal are called \blue{blind}.  \index{blind search}
 Russell and Norvig \cite{russell:2020} use the name \blue{uninformed search} instead of blind search.
 \index{uninformed search} 
 
 If a human tries to solve a search
 problem, she will usually develop an intuition that certain states are more favourable than other states because
-they seem to be closer to the solution.  In order to formalise this procedure, we next define the notion of a
+they seem to be closer to the solution.  In order to formalize this procedure, we next define the notion of a
 \blue{search heuristic}. \index{search heuristic}
 
 \begin{Definition}[Search Heuristic]
@@ -1317,7 +1317,7 @@ that visits $s_2$ first.  Hence, we have the inequality
 \hspace*{1.3cm}
 $h(s_1) \leq 1 + h(s_2)$.
 \\[0.2cm]
-The \myFig{demonstration-heuristic.tikz} demonstrates this inequality.
+\myFig{demonstration-heuristic.tikz} demonstrates this inequality.
 
 \begin{figure}[!ht]
     \centering
@@ -1347,7 +1347,7 @@ shortest path $P$ from $s$ to the $\texttt{goal}$.  Assume this path has the for
 \hspace*{1.3cm}
 $P = [s_n, s_{n-1}, \cdots, s_1, s_0]$, \quad where $s_n = s$ and $s_0 = \mathtt{goal}$.
 \\[0.2cm]
-Then the length of the path $p$ is $n$ and we have to show that $h(s) \leq n$.  In order to prove this claim, we show
+Then the length of the path $P$ is $n$ and we have to show that $h(s) \leq n$.  In order to prove this claim, we show
 that we have
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1367,7 +1367,7 @@ This claim is shown by induction on $k$.
              $
              \begin{array}[b]{lcll}
                h(s_{k+1}) & \leq & 1 + h(s_k) & \mbox{because $s_k \in \mathtt{next\_states}(s_{k+1})$ and $h$ is consistent,} \\[0.2cm]
-                         & \leq & 1 + k      & \mbox{because $h(s_k) \leq k$ by induction hypotheses.} 
+                         & \leq & 1 + k      & \mbox{because $h(s_k) \leq k$ by the induction hypothesis.} 
              \end{array}
              $ 
 \end{enumerate}
@@ -1411,7 +1411,7 @@ In the following, we will discuss several heuristics for the sliding puzzle.
       is satisfied for any neighbouring states $s_1$ and $s_2$.  Unfortunately, the number of misplaced tiles
       heuristic is very crude and therefore not particularly useful.
 \item The \blue{Manhattan heuristic} improves on the previous heuristic.  For two points
-      $\pair(x_1, y_1), \pair(x_2, y_2) \in \mathbb{R}^2$ the \blue{Manhattan distance} of these
+      $\pair(x_1, y_1), \pair(x_2, y_2) \in \mathbb{R}^2$, the \blue{Manhattan distance} of these
       points is defined as
       \\[0.2cm]
       \hspace*{1.3cm}
@@ -1479,7 +1479,7 @@ In the following, we will discuss several heuristics for the sliding puzzle.
       \begin{enumerate}
       \item First, the size $\texttt{n}$ of the puzzle is computed by checking the number of rows of
             $\texttt{stateA}$.
-      \item Next, the \texttt{for} loops iterates over all rows and columns of $\texttt{stateA}$ that do not
+      \item Next, the \texttt{for} loops iterate over all rows and columns of $\texttt{stateA}$ that do not
             contain a blank tile.  Remember that the blank tile is coded using the number $0$.  The tile at
             position $\pair(\mathtt{rowA}, \mathtt{colA})$ in $\texttt{stateA}$ is computed using the expression \texttt{stateA[rowA][colA]} and the
             corresponding position $\pair(\mathtt{rowB}, \mathtt{colB})$ of this tile in state $\texttt{stateB}$ is computed using the function
@@ -1497,23 +1497,23 @@ In the following, we will discuss several heuristics for the sliding puzzle.
     \\[0.2cm]
     and hence $h(s_1) \leq 1 + h(s_2)$.  \qed
 \end{enumerate}
-Now we are ready to present \blue{best first search}.  This algorithm is derived from the stack based
+Now we are ready to present \blue{best first search}.  This algorithm is derived from the stack-based
 version of depth first search.  However, instead of using a stack, the algorithm uses a
 \href{https://en.wikipedia.org/wiki/Priority_queue}{priority queue}.  In this priority queue, the paths are
 ordered with respect to the estimated distance of the state at the end of the path from the $\texttt{goal}$.
-We always expand the path next that seems to be closest to the goal.
+In every step, we expand the path that seems to be closest to the goal.
 
-In \textsl{Python} the module \href{https://docs.python.org/3.7/library/heapq.html}{\texttt{heapq}} provides 
+In \textsl{Python}, the module \href{https://docs.python.org/3.7/library/heapq.html}{\texttt{heapq}} provides 
 \href{https://en.wikipedia.org/wiki/Priority_queue}{priority queues} that are implemented as 
 \href{https://en.wikipedia.org/wiki/Heap_(data_structure)}{heaps}. 
 Technically, these heaps are just lists.  In order to use them as priority queues, the entries of these lists
 will be pairs of the form $(p, o)$, where $p$ is the priority of the object $o$.  Usually, the priorities are
-numbers and, contra-intuitively, high priorities correspond to \textbf{small} numbers, that is $(p_1, o_1)$ has
+numbers and, counter-intuitively, high priorities correspond to \textbf{small} numbers, that is, $(p_1, o_1)$ has
 a higher priority than $(p_2, o_2)$ if and only if $p_1 < p_2$. 
 We need only two functions from the module \texttt{heapq}:
 \begin{enumerate}
 \item Given a heap $H$, the function $\texttt{heapq.heappop}(H)$ returns and removes the pair
-      from H that has the highest priority.  
+      from $H$ that has the highest priority.  
 \item Given a heap $H$, the function $\texttt{heapq.heappush}\bigl(H, (p, o)\bigr)$  
       pushes the pair $(p, o)$ onto the heap $H$.  This method does not return a 
       value.  Instead, the heap $H$ is changed in place.
@@ -1558,7 +1558,7 @@ $\texttt{heuristic}$ is a function that takes two states and then estimates the 
 Later, when solving the sliding puzzle, we will use the Manhattan distance to serve as the parameter
 $\texttt{heuristic}$.  The details of the implementation are as follows:
 \begin{enumerate}
-\item The Variable \texttt{Visited} collects all states that have been \blue{visited}.  A node $n$ counts as
+\item The variable \texttt{Visited} collects all states that have been \blue{visited}.  A node $n$ counts as
       \blue{visited} when all of its neighbours have been inspected in line 11.
 \item The variable \texttt{PrioQueue} serves as a priority queue.  This priority queue is initialized as a
       list containing the pair $\langle d, [\mathtt{start}] \rangle$, where $d$ is the estimated distance of a path
@@ -1575,7 +1575,7 @@ $\texttt{heuristic}$.  The details of the implementation are as follows:
       $\mathtt{estimate} = \mathtt{heuristic}(\mathtt{state}, \mathtt{goal})$,
       \\[0.2cm] 
       i.e.~\texttt{estimate} is the estimated distance between this \texttt{state} and \texttt{goal} and hence
-      an estimate of the number of steps needed to complete \texttt{Path} into a solution.  This ensures,
+      an estimate of the number of steps needed to complete \texttt{Path} into a solution.  This ensures
       that the path whose last state is nearest to the \texttt{goal} is at the beginning of the set
       \texttt{PrioQueue}. 
 \item As long as \texttt{PrioQueue} is not empty, we take the \texttt{Path} from the top of this
@@ -1587,11 +1587,11 @@ $\texttt{heuristic}$.  The details of the implementation are as follows:
       \texttt{PrioQueue} and, furthermore, this pair is removed from \texttt{PrioQueue}.
 \item If \texttt{state} is the \texttt{goal}, a solution has been found and is returned.  
 \item Next, we inspect all neighbouring states \texttt{ns} of \texttt{state} that have not already been
-      visited.  The paths leading to these nodes are pushed on the priority queue.
+      visited.  The paths leading to these nodes are pushed onto the priority queue.
 \item Finally, we mark \texttt{state} as \blue{visited} by adding it to the set \texttt{Visited}.
 \end{enumerate}
 Best first search solves the instance of the $3 \times 3$ puzzle shown in \myFig{8-puzzle.pdf} in less than 3
-millisecond and visits only 87 different states while solving the puzzle.  However, the solution that is found
+milliseconds and visits only 87 different states while solving the puzzle.  However, the solution that is found
 takes 49 steps.  While the length of this solution is not as ridiculous as the length of the solution found by
 depth first search,  this length is far from being optimal.  Best first search is able to solve the
 $4 \times 4$ puzzle shown in \myFig{start-goal.stlx} in less than a second.  It visits 8224 different states in
@@ -1603,13 +1603,13 @@ no consequence for best first search.  Only the $\mathrm{A}^*$ algorithm, which 
 this fact.
 
 \section{A$^*$ Search \label{sec:a-star-search}}
-We have observed that best-first search can be remarkably efficient. However, most of the times the solution it
+We have observed that best-first search can be remarkably efficient. However, most of the time the solution it
 provides is not optimal. This limitation arises because when best-first search considers a state \( s \), it
 only takes into account the distance from \( s \) to the
 \texttt{goal} state. Crucially, it neglects the distance from the \texttt{start} state to \( s \). In
 contrast, the \blue{\(\mathrm{A}^*\) search algorithm} incorporates both the distance from \texttt{start} to
 \(s \) and the estimated distance from \( s \) to the \texttt{goal}. As a result, when the heuristic employed
-by the A\(^*\) search algorithm is admissible, it is assured to find the shortest path. 
+by the A\(^*\) search algorithm is admissible, it is guaranteed to find the shortest path. 
 
 Specifically, in the context of a given state \( s \), the function \( g(s) \) calculates the length of the
 path from \texttt{start} to \( s \), and \( h(s) \) provides a heuristic estimate of the distance from \( s \)
@@ -1621,7 +1621,7 @@ expressed as
 \\[0.2cm]
 The intricacies of the \(\mathrm{A}^*\) algorithm are detailed in \myFig{A-Star-Search.ipynb}.  When we compare
 this implementation with the implementation of best first search shown in Figure
-\ref{fig:Best-First-Search.ipynb} on page \pageref{fig:Best-First-Search.ipynb} we realize that these figure
+\ref{fig:Best-First-Search.ipynb} on page \pageref{fig:Best-First-Search.ipynb}, we realize that these figures
 differ only in line 13 where the priority of a path is computed.  With A$^*$ search, the priority of a path $P$
 ending in state $s$ is the length of the path plus the estimated distance of the state $s$ to the
 \texttt{goal}.  The fact that we have to add $1$ to $\mathtt{len}(\mathtt{Path})$ is due to the fact that
@@ -1659,8 +1659,8 @@ ending in state $s$ is the length of the path plus the estimated distance of the
 \caption{The A$^*$ search algorithm.}
 \label{fig:A-Star-Search.ipynb}
 \end{figure}
-The $\mathrm{A}^*$ search algorithm has been discovered by Hart, Nilsson, and Raphael and was first published in
-1968 \cite{hart:1968}.  However, there was a subtle bug in the first publication which was corrected
+The $\mathrm{A}^*$ search algorithm was discovered by Hart, Nilsson, and Raphael and was first published in
+1968 \cite{hart:1968}.  However, there was a subtle bug in the first publication, which was corrected
 in 1972 \cite{hart:1972}.
 
 When we run $\mathrm{A}^*$ search on the $3 \times 3$ sliding puzzle, it takes about $0.1$ seconds to solve the instance
@@ -1670,14 +1670,14 @@ found is optimal \cite{hart:1972}.
 
 \begin{Theorem}[Completeness and Optimality of $\mathrm{A}^*$ Search] \hspace*{\fill} \linebreak
   If $\mathcal{P} = \langle Q, \mathtt{next\_states}, \mathtt{start}, \mathtt{goal}\rangle$ is a search problem   and 
-  $h: Q \rightarrow \mathbb{R}$ is a admissible heuristic for $\mathcal{P}$,
+  $h: Q \rightarrow \mathbb{R}$ is an admissible heuristic for $\mathcal{P}$,
   then $\mathrm{A}^*$ search is both complete and optimal, i.e. if there is a path from start to goal, then
   the search is successful and, furthermore, the solution that is computed is a shortest path leading from 
   start to goal. 
 \end{Theorem}
 
 \proof
-To simplify the notation of the proof we agree to use the following notation.
+To simplify the notation of the proof, we agree to use the following notation.
 If $P$ is a path that is an element of \texttt{PrioQueue} and $s$ is the last state of the path $P$,
 i.e.~$P[-1] = s$,  then we say that $s \in \mathtt{PrioQueue}$, although it really is the path $P$ that is an
 element of \texttt{PrioQueue}.  Furthermore, we denote the length of $P$ with $g(s)$. Finally, we define
@@ -1687,7 +1687,7 @@ $f(s) := g(s) + h(s)$  \quad for all the states $s \in \mathtt{PrioQueue}$.
 \\[0.2cm]
 Therefore, $f(s)$ computes the priority of a state $s \in \mathtt{PrioQueue}$.
 
-Next, the proof of our claim proceeds indirect.  We assume that the path $P_1 = [s_0, s_1, \cdots, s_n]$ that
+Next, the proof of our claim proceeds indirectly.  We assume that the path $P_1 = [s_0, s_1, \cdots, s_n]$ that
 is computed by $A^*$ search is not the shortest path.  Then there is a path $P_2 = [t_0, t_1, \cdots, t_m]$
 leading from \texttt{start} to \texttt{goal} such that $P_2$ is shorter than $P_1$, i.e.~we must have $m < n$. 
 We claim that 
@@ -1713,7 +1713,7 @@ However, for the path $P_1$ we know that
 $f(s_n) = g(s_n) + h(s_n) = n + 0 = n > m$.
 \\[0.2cm]
 Since \texttt{PrioQueue} is a priority queue, we only remove the path $P_1$ from \texttt{PrioQueue} when all
-paths with a higher priority have already been removed and the corresponding end notes have been
+paths with a higher priority have already been removed and the corresponding end nodes have been
 expanded.  But as $n > m$ this means that all paths
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -1775,7 +1775,7 @@ removed from \texttt{PrioQueue}.   This shows that $A^*$ search can't return a p
 \label{fig:Bidirectional-A-Star-Search.ipynb}
 \end{figure}
 \noindent
-When we refined breadth first search into bidirectional breadth first search were able to increase the power of
+When we refined breadth first search into bidirectional breadth first search, we were able to increase the power of
 breadth first search.  We can try to do something similar with the $\mathrm{A}^*$ algorithm and develop a
 bidirectional variant of this algorithm.  \myFig{Bidirectional-A-Star-Search.ipynb} shows the resulting program.  This program
 relates to the $\mathrm{A}^*$ algorithm shown in \myFig{A-Star-Search.ipynb} as the algorithm for bidirectional
@@ -1795,9 +1795,9 @@ When we run bidirectional $\mathrm{A}^*$ search for the $3 \times 3$ sliding puz
 \myFig{8-puzzle.pdf}, the program takes 150 milliseconds and uses $10,554$ states.  I have also
 used bidirectional $A^*$ search to solve the $4 \times 4$ sliding puzzle shown in \myFig{start-goal.stlx}.  A
 solution of $36$ steps was found in $2$ seconds. 
-A total $77,870$ states had to be processed to compute this solution.
+A total of $77,870$ states had to be processed to compute this solution.
 This shows that, counter-intuitively, bidirectional $A^*$ search uses more memory than unidirectional $A^*$
-search.  Hence, in general, it not worth the trouble and we should stick with unidirectional $A^*$ search.
+search.  Hence, in general, it is not worth the trouble and we should stick with unidirectional $A^*$ search.
 
 
 
@@ -1837,7 +1837,7 @@ memory space is too limited for bidirectional $\mathrm{A}^*$ search to be possib
 combine $\mathrm{A}^*$ search with \blue{iterative deepening}.  The resulting search technique is known as
 \href{https://en.wikipedia.org/wiki/Iterative_deepening_A*}{\color{blue}iterative deepening $\mathrm{A}^*$ search}
 and is commonly abbreviated as  \textsc{ida} search.  \index{IDA$^*$ search}
-It has been invented by Richard Korf \cite{korf:1985}.
+It was invented by Richard Korf \cite{korf:1985}.
  \myFig{iterative-deepening-a-star.stlx}
 shows an implementation of \textsc{ida} search.  We proceed to discuss this program.
 
@@ -1943,7 +1943,7 @@ We proceed to discuss the function \texttt{dl\_search}.  This function takes 5 p
       assumed that this estimate is optimistic, i.e.~the value returned by $\texttt{heuristic}(s_1, s_2)$
       is less than or equal to the true distance between $s_1$ and $s_2$.
 \end{enumerate}
-We proceed to describe the implementation of the function \texttt{dl\_search}
+We proceed to describe the implementation of the function \texttt{dl\_search}:
 \begin{enumerate}
 \item The variable \texttt{state} is assigned the last element of \texttt{Path}.  Hence, \texttt{Path}
       connects \texttt{start} and \texttt{state}.
@@ -1985,7 +1985,7 @@ We proceed to describe the implementation of the function \texttt{dl\_search}
       to find a path that has a length of at most \texttt{limit}, this path is known to be optimal.
 \end{enumerate}
 Iterative deepening $\mathrm{A}^*$ is a complete search algorithm that does find an optimal path, provided that the employed heuristic
-is optimistic.  On the instance of the $3 \times 3$ sliding puzzle shown on \myFig{8-puzzle.pdf}, this
+is optimistic.  On the instance of the $3 \times 3$ sliding puzzle shown in \myFig{8-puzzle.pdf}, this
 algorithm takes about $1.2$ seconds to solve the puzzle.  Only about 170 kilobytes of memory are necessary for
 this search.  For the $4 \times 4$ sliding puzzle shown in Figure
 \ref{fig:start-goal.stlx}, the algorithm 
@@ -2194,7 +2194,7 @@ $[6, 4, 7, 1, 8, 2, 5, 3]$
 \\[0.2cm]
 because the queen in the first row is positioned in column 6, the queen in the second row is positioned in
 column 4, and so on.  The start state would then be the empty list and given a state $L$, all states from the
-set $\mathtt{nextState}(L)$ would be lists of the form $L + [c]$.  If $\#L = k$, then the state $l + [c]$ has
+set $\mathtt{nextState}(L)$ would be lists of the form $L + [c]$.  If $\#L = k$, then the state $L + [c]$ has
 $k+1$ queens, where the queen in row $k+1$ has been placed in column $c$.
 A frame for solving this problem is available at
 \href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-01/14-Eight-Queens-Puzzle.ipynb}{Artificial-Intelligence/blob/master/Python/Chapter-01/14-Eight-Queens-Puzzle.ipynb}.
@@ -2212,13 +2212,13 @@ A frame for solving this problem is available at
 
 \exercise
 The founder of \href{https://en.wikipedia.org/wiki/Taoism}{Taoism}, the Chinese philosopher
-\href{https://en.wikipedia.org/wiki/Laozi}{Laozi} once said:
+\href{https://en.wikipedia.org/wiki/Laozi}{Laozi}, once said:
 \\[0.2cm]
 \hspace*{1.3cm}
 \textsl{``A journey of a thousand miles begins but with a single step''}.
 \\[0.2cm]
-This proverb is the foundation of \blue{taoistic search}.  The idea is, instead of trying to reach
-the goal directly, we rather define some intermediate states which are easier to reach than the goal state and
+This proverb is the foundation of \blue{taoistic search}.  The idea is that, instead of trying to reach
+the goal directly, we define some intermediate states which are easier to reach than the goal state and
 that are nearer to the goal than the start state.  To make this idea more precise, consider the following instance of the
 15-puzzle, where the states $\texttt{Start}$ and $\texttt{Goal}$ are given as follows:
 \begin{verbatim}
@@ -2280,7 +2280,7 @@ The final step would then solve the puzzle.  I have prepared a framework for tao
 \hspace*{1.5cm}
 \href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-01/15-Taoistic-Search.ipynb}{\texttt{Python/Chapter-01/15-Taoistic-Search.ipynb}}
 \\[0.2cm]
-from my github repository at
+from my GitHub repository at
 \href{https://github.com/karlstroetmann/Artificial-Intelligence/}{\texttt{https://github.com/karlstroetmann/Artificial-Intelligence}} \linebreak
 contains a framework to solve the sliding puzzle using taoistic search where some functions are left unimplemented.  
  Your task is to implement the missing functions in this file and thereby solve the puzzle.

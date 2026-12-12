@@ -87,7 +87,7 @@ The concepts delineated thus far will be explained through three examples.
 
 \subsection{Example: Map Colouring}
 \index{map coloring}
-In \href{https://en.wikipedia.org/wiki/Four_color_theorem}{map colouring} a map showing different states and their
+In \href{https://en.wikipedia.org/wiki/Four_color_theorem}{map colouring}, a map showing different states and their
 borders is given and the task is to colour the different states such that no two states that have a common
 border share the same colour.  \myFig{australia.pdf} shows a map of
 \href{https://en.wikipedia.org/wiki/Australia}{Australia}.  There are seven different 
@@ -103,16 +103,16 @@ states in Australia:
 \end{enumerate}
 Figure \ref{fig:australia.pdf} would certainly look better if different states that share a common border had
 been coloured with different colours.  For the purpose of 
-this example let us assume that we only have the three colours \red{red}, \green{green}, and \blue{blue}
+this example, let us assume that we only have the three colours \red{red}, \green{green}, and \blue{blue}
 available.  The task is then to colour the different 
-states in a way that no two neighbouring states share the same colour.  This task can be formalized as a
+states in such a way that no two neighbouring states share the same colour.  This task can be formalized as a
 constraint satisfaction problem.  To this end we define: 
 \begin{enumerate}
 \item $\texttt{Vars} := \{ \mathrm{WA}, \mathrm{NT}, \mathrm{SA}, \mathrm{Q}, \mathrm{NSW}, \mathrm{V}, \mathrm{T} \}$,
 \item $\texttt{Values} := \{ \texttt{\red{red}}, \texttt{\green{green}}, \texttt{\blue{blue}} \}$,
 \item $\texttt{Constraints} := $ \\[0.2cm]
       \hspace*{0.8cm}
-      $\bigl\{ \texttt{WA} \not= \texttt{NT},\, \texttt{WA} \not= \texttt{SA},\, \texttt{SA} \not= \texttt{Q},\, 
+      $\bigl\{ \texttt{WA} \not= \texttt{NT},\, \texttt{WA} \not= \texttt{SA},\, \texttt{NT} \not= \texttt{SA},\, 
                 \texttt{NT} \not= \texttt{Q},\,
                 \texttt{SA} \not= \texttt{Q},\, \texttt{SA} \not= \texttt{NSW},\, \texttt{SA} \not= \texttt{V},\,
                 \texttt{Q} \not= \texttt{NSW},\, \texttt{NSW} \not= \texttt{V}
@@ -137,9 +137,9 @@ The \href{https://en.wikipedia.org/wiki/Eight_queens_puzzle}{eight queens puzzle
 chessboard such that no queen can attack another queen.  In \href{https://en.wikipedia.org/wiki/Chess}{chess},
 a queen can attack all pieces that are either in the same row, the same column, or the same diagonal.  If we
 want to put 8 queens on a chessboard such that no two queens can attack each other, we have to put exactly one
-queen in every row:  If we would put more than one queen in a row, the queens in that row could attack each
-other.  If we would leave a row empty, then, given that the other rows contain at most one queen, there would
-be less than 8 queens on the board.  Therefore, in order to model the eight queens problem as a constraint
+queen in every row:  If we were to put more than one queen in a row, the queens in that row could attack each
+other.  If we left a row empty, then, given that the other rows contain at most one queen, there would
+be fewer than 8 queens on the board.  Therefore, in order to model the eight queens problem as a constraint
 satisfaction problem, we will use the following set of variables:  \index{8 queens puzzle}
 \\[0.2cm]
 \hspace*{1.3cm}
@@ -176,13 +176,13 @@ Next, let us define the constraints.  There are two different types of constrain
       \hspace*{1.3cm}
       $\texttt{DifferentDiags} := \bigl\{ |i  - j| \not= |\texttt{V}_i - \texttt{V}_j| \bigm| i \in \{1,\cdots,8\} \wedge j \in \{1,\cdots,8\} \wedge j < i \bigr\}$.
       \\[0.2cm]
-      For a fixed pair of values $\langle j, V_j\rangle$ the equations
+      For a fixed pair of values $\langle j, V_j\rangle$, the equations
       \\[0.2cm]
       \hspace*{1.3cm}
       $V_i = V_j - j + i $ \quad and \quad $V_i = V_j + j - i$
       \\[0.2cm] 
-      are the linear equations for the straight lines with slope $1$ and $-1$ that pass through
-      $\langle j, V_i \rangle$.
+      are the linear equations for the straight lines with slopes $1$ and $-1$ that pass through
+      $\langle j, V_j \rangle$.
 \end{enumerate}
 Then, the set of constraints is defined as 
 \\[0.2cm]
@@ -204,7 +204,7 @@ $A(V_7) := 3,\; A(V_8) := 8$,
 \\[0.2cm]
 then it is easy to see that this assignment is a solution of the eight queens problem.  This solution is shown
 in \myFig{eight-queens.png}.  In this figure, we have numbered the rows from bottom to top, i.e.~the topmost
-row is row number $8$ and therefore the column of the queen in the first row is determined by the variable $V_8$.
+row is row number $8$ and therefore the column of the queen in the topmost row is determined by the variable $V_8$.
 
 \begin{figure}[!ht]
   \centering
@@ -281,11 +281,11 @@ of the problem.
 
 
 The beauty of \href{https://en.wikipedia.org/wiki/Constraint_programming}{constraint programming} is the fact
-that we will be able to develop a so called \blue{constraint solver} that takes as input a \textsc{Csp}
+that we will be able to develop a so-called \blue{constraint solver} that takes as input a \textsc{Csp}
 like the one produced by the program shown in Figure \ref{fig:N-Queens-Problem-CSP.ipynb} and that is capable of
 computing a solution automatically.  In effect, this enables us to use
 \href{https://en.wikipedia.org/wiki/Declarative_programming}{declarative programming}:  Instead of developing
-an algorithm that solves a given problem we confine ourselves to  specifying the problem precisely and then let a
+an algorithm that solves a given problem, we confine ourselves to  specifying the problem precisely and then let a
 general purpose problem solver do the job of computing the solution.  This approach of declarative programming 
 was one of the main ideas incorporated in the programming language
 \href{https://en.wikipedia.org/wiki/Prolog}{Prolog}.  While \blue{Prolog} could not live up to its promises
@@ -358,9 +358,9 @@ Then, we define the set of values as:
     Values = { 1, 2, 3, 4, 5 }
 \end{minted}
 The interpretation of the variables and their values should be obvious: For example, if the variable
-\texttt{English} has the value $1$, the this would imply that the Englishman lives in the first house. 
+\texttt{English} has the value $1$, then this would imply that the Englishman lives in the first house. 
 
-In order to write down the last 5 constraints we implement the auxiliary function $\texttt{allDifferent}(V)$
+In order to write down the last 5 constraints, we implement the auxiliary function $\texttt{allDifferent}(V)$
 which takes a set of variables $V$ as input and returns a set of formulas expressing that the values of the
 variables in $V$ are all different.
 \begin{minted}[ frame         = lines, 
@@ -378,11 +378,11 @@ def allDifferent(Variables: set[str]) -> set[str]:
                            if x < y 
            }
 \end{minted}
-For example, using the function \texttt{allDifferent} we can express the fact that all five houses are painted
-in a different color via the formula
+For example, using the function \texttt{allDifferent}, we can express the fact that the five houses are painted
+in different colours via the formula
 \\[0.2cm]
 \hspace*{1.3cm}
-\texttt{allDifferent(Nations)}.
+\texttt{allDifferent(Colours)}.
 \\[0.2cm]
 Using the function \texttt{allDifferent}, we can define the set of all constraints as follows:
 \begin{minted}[ frame         = lines, 
@@ -451,7 +451,7 @@ Besides the toy problems discussed so far, there are a number of industrial appl
 satisfaction problems.  The most important applications seem to be variants of
 \href{https://en.wikipedia.org/wiki/Scheduling_(production_processes)}{scheduling problems}. 
 A simple example of a scheduling problem is the problem of generating a timetable for a school.  A school has
-various teachers, each of which can teach some subjects but not others.  Furthermore, there are a number of
+various teachers, each of whom can teach some subjects but not others.  Furthermore, there are a number of
 classes that must be taught in different subjects.  The problem is then to assign teachers to classes and to
 create a timetable.  A special case of scheduling problems is
 \href{https://en.wikipedia.org/wiki/Crew_scheduling}{crew scheduling}.  For example, airlines have to solve a
@@ -578,7 +578,7 @@ The implementation of $\texttt{brute\_force\_search}$ works as follows:
 \end{figure}
 
 The function $\texttt{check\_all\_constraints}$ takes a complete variable $\texttt{Assignment}$ as
-its first input.  The second input is the set $\texttt{Constraints}$ which is a set of \textsl{Python}
+its first input.  The second input is the set $\texttt{Constraints}$, which is a set of \textsl{Python}
 expressions.  For all expressions
 $\texttt{f}$ from the set $\texttt{Constraints}$, the function $\texttt{check\_all\_constraints}$ checks
 whether $\texttt{f}$ yields \texttt{True} under the given variable assignment.
@@ -586,7 +586,7 @@ This check is done using the function $\texttt{eval}$, which is a predefined fun
 This function takes two arguments: 
 \begin{enumerate}[(a)]
 \item The first argument is a \textsl{Python} expression \texttt{f}.
-\item The second argument is a variable assignment \texttt{A}, that is represented as a dictionary.
+\item The second argument is a variable assignment \texttt{A} that is represented as a dictionary.
 \end{enumerate}
 The function \texttt{eval} evaluates the expression \texttt{f}.  In order to do this, any variables occurring
 in \texttt{f} are assigned values according to the variable assignment \texttt{A}.  As a side effect, the function
@@ -606,7 +606,7 @@ search as soon as a solution is found.  If we are lucky and the given \textsc{Cs
 might happen when we have checked only a small portion of the set of all possible assignments.
 
 \section{Backtracking Search}
-For the $n$ queens problem the number of possible variable assignments grows as fast as $n^n$.
+For the $n$ queens problem, the number of possible variable assignments grows as fast as $n^n$.
 This growth is super-exponential and this is what usually happens when we scale a \textsc{Csp} up. 
 The reason is that the number of all variable assignments is given as
 \\[0.2cm]
@@ -664,7 +664,7 @@ satisfaction problem $\texttt{P}$ as input and tries to find a solution.
 
       The reason to compute and store these variables is efficiency: When we later check whether a constraint $\texttt{f}$
       is satisfied for a partial variable assignment $\texttt{Assignment}$ where $\texttt{Assignment}$ is
-      stored as a dictionary, we only need to check the constraint $\texttt{f}$ iff all of the variables occurring
+      stored as a dictionary, we only need to check the constraint $\texttt{f}$ if all of the variables occurring
       in $\texttt{f}$ are elements of the domain of $\texttt{Assignment}$.   It would be wasteful to compute
       these variables every time that a partial variable assignment is extended.
 \item Next, we call the function $\texttt{backtrack\_search}$ to compute a solution of $\texttt{CSP}$.
@@ -721,7 +721,7 @@ all the variables occurring in $\texttt{f}$ are members of $\texttt{dom}(\texttt
 $\texttt{f}$ using $\texttt{Assignment}$ yields $\texttt{true}$.  Initially, this partial assignment is empty
 and hence trivially consistent.  The idea is to extend this partial assignment until it is a complete variable 
 assignment.  We take care to ensure that this partial variable assignment remains consistent when it is
-extended.  This way, once this assignment is complete it has to satisfy all the constraints of the given $\texttt{CSP}$.
+extended.  This way, once this assignment is complete, it has to satisfy all the constraints of the given $\texttt{CSP}$.
 \begin{enumerate}
 \item First, the augmented \textsc{Csp} \texttt{P} is split into its components.
 \item Next, if $\texttt{Assignment}$ is already a complete variable assignment, i.e.~if the dictionary
@@ -729,7 +729,7 @@ extended.  This way, once this assignment is complete it has to satisfy all the 
       the $\texttt{CSP}$ and, therefore, it is returned.  The reason is that the function
       \texttt{backtrack\_search} is only called with a \blue{consistent} partial assignment.
 \item Otherwise, we have to extend the partial $\texttt{Assignment}$.  In order to do so, we first have to
-      select a variable $\texttt{var}$ that has not yet been assigned a value in $\texttt{Assignment}$ so far.
+      select a variable $\texttt{var}$ that has not yet been assigned a value in $\texttt{Assignment}$.
       This is done in line 5 using the function \texttt{arb} that selects an arbitrary variable
       from its input set.  
 \item Next, we try to assign a $\texttt{value}$ to the selected variable $\texttt{var}$.  After assigning
@@ -789,7 +789,7 @@ occurring in $\texttt{Constraints}$ such that
 $\texttt{vars}(\texttt{f}) \subseteq \texttt{dom}(\texttt{Assignment})$
 \\[0.2cm]
 holds, the formula $\texttt{f}$ evaluates to $\texttt{True}$ given the $\texttt{Assignment}$.  The purpose of
-$\texttt{is\_consistent}$ is to check, whether the extended assignment
+$\texttt{is\_consistent}$ is to check whether the extended assignment
 \\[0.2cm]
 \hspace*{1.3cm}
 $\texttt{NewAssign} \;\texttt{:=}\;\texttt{Assignment} \cup \{ \texttt{var} \mapsto \texttt{value} \}$
@@ -809,7 +809,7 @@ $\texttt{NewAssign}$.  The reasoning is as follows:
       $\texttt{Assignment}$ cannot change the result of evaluating $\texttt{f}$ and as
       $\texttt{Assignment}$ is assumed to be partially consistent with respect to $\texttt{f}$, 
       $\texttt{NewAssign}$ is also partially consistent with respect to $\texttt{f}$.
-\item If $\texttt{dom}(\texttt{NewAssign}) \not\subseteq \texttt{vars}(\texttt{f})$, then $\texttt{f}$ can not
+\item If $\texttt{vars}(\texttt{f}) \not\subseteq \texttt{dom}(\texttt{NewAssign})$, then $\texttt{f}$ cannot
       be evaluated anyway. 
 
       Note that the domain of a variable assignment \texttt{A} can be computed with the expression 
@@ -836,7 +836,7 @@ $\texttt{NewAssign}$.  The reasoning is as follows:
                }
 \end{minted}
 \vspace*{-0.3cm}
-\caption{The function \texttt{collectVars}.}
+\caption{The function \texttt{collect\_variables}.}
 \label{fig:collect_variables.py}
 \end{figure}
 Finally, let us discuss the function \texttt{collect\_variables} that is shown in \myFig{collect_variables.py}.
@@ -845,12 +845,12 @@ This function takes a string $e$ that can be interpreted as a \textsl{Python} ex
 returns the set of all variables and function symbols occurring in the expression $e$.  As we only want to keep
 the variable names, the function \texttt{collect\_variables} takes care to eliminate the function symbols.
 This is done by making use of the fact that all function symbols that have been defined are members of the
-list \texttt{dir(\_\_builtins\_\_)}.   It turns out that the keyword ``\texttt{and}'', ``\texttt{or}'', and
+list \texttt{dir(\_\_builtins\_\_)}.   It turns out that the keywords ``\texttt{and}'', ``\texttt{or}'', and
 ``\texttt{not}'' also need to be removed since they might also be members of the set returned by
 $\texttt{extractVars}(\texttt{expr})$.
 
 If we use the program discussed in this section, we can solve the 8 queens problem in about 22 milliseconds.
-Hence, for the eight queens problem backtracking is more than a thousand times faster than brute force search.
+Hence, for the eight queens problem, backtracking is more than a thousand times faster than brute force search.
 
 \exercise
 \index{zebra puzzle}
@@ -893,8 +893,8 @@ discussed in this section.
 Once we have chosen a value for a variable, this choice influences the values that are still available for
 other variables. 
 For example, suppose that in order to solve the $n$ queens problem we place the queen in row one in the second
-column, then no other queen can be placed in 
-that column.   Furthermore, due to the constraints on diagonals, the queen in row two can not be placed
+column.  Then no other queen can be placed in 
+that column.   Furthermore, due to the constraints on diagonals, the queen in row two cannot be placed
 in any of the first three columns.  Abstractly, constraint propagation works as follows.
 \begin{enumerate}
 \item Before the search is started, we create a dictionary $\texttt{ValuesPerVar}$.  Initially, for every variable
@@ -916,7 +916,7 @@ in any of the first three columns.  Abstractly, constraint propagation works as 
       $\texttt{ValuesPerVar[x]}$ 
       \\[0.2cm]
       is minimal.  This is done because we have to
-      find values for all variables.  If the current partial variable assignment can not be completed into a
+      find values for all variables.  If the current partial variable assignment cannot be completed into a
       solution, then we want to find out this fact as soon as possible.  Therefore, we try to find the values
       for the most difficult variables first.  A variable is more difficult to get right if it has only a few
       values left that can be used to instantiate it.
@@ -978,7 +978,7 @@ set $\texttt{Values}$ to every variable.  Next, we take care of the unary constr
 that the unary constraints are satisfied.  Then, whenever we assign a value to a variable $\texttt{x}$,  we
 inspect those constraints that mention the variable $\texttt{x}$ and exactly one other yet unassigned variable
 $\texttt{y}$ and shrink the set of values $\texttt{ValuesPerVar}[\texttt{y}]$ that can be assigned to this
-variables $\texttt{y}$.  This process is called \blue{constraint propagation} and is described in more detail
+variable $\texttt{y}$.  This process is called \blue{constraint propagation} and is described in more detail
 below when we discuss the function \texttt{propagate}.
 \begin{enumerate}
 \item The function $\texttt{solve}$ receives a \textsc{Csp} \texttt{P} as its argument.  
@@ -992,7 +992,7 @@ below when we discuss the function \texttt{propagate}.
       \\[0.2cm]
       Given a variable $\texttt{v}$, this dictionary assigns the set of values that can be used to instantiate this
       variable.  Initially, this set is the same for all variables and is equal to $\texttt{Values}$.
-\item In order to solve the unary constraints we first have to find them.
+\item In order to solve the unary constraints, we first have to find them.
       The set $\texttt{UnaryConstrs}$ contains all those pairs $(\texttt{f}, \texttt{V})$ from the set of
       annotated constraints such that the set of variables $\texttt{V}$ occurring in $\mathtt{f}$ only contains a
       single variable. 
@@ -1002,7 +1002,7 @@ below when we discuss the function \texttt{propagate}.
       This is done using the function $\texttt{solve\_unary}$.
 \item Then, we start backtracking search using the function $\texttt{backtrack\_search}$.  
       Besides backtracking, the implementation of \texttt{backtrack\_search} that we present below
-      implements the \blue{most constraint variable} heuristic and \blue{constraint propagation}.
+      implements the \blue{most constrained variable} heuristic and \blue{constraint propagation}.
 \end{enumerate}
 
 \begin{figure}[!ht]
@@ -1080,12 +1080,12 @@ solution of the given \textsc{Csp}.
       The variable $\texttt{x}$ is computed using the function
       $\texttt{most\_constrained\_variable}$ that is shown in \myFig{Constraint-Propagation-Solver.ipynb:most_constrained_variable}.
       
-      The logic behind choosing a maximally constrained variables is that these variables are the most
+      The logic behind choosing a maximally constrained variable is that such variables are the most
       difficult to get right.  If we have a partial assignment that is inconsistent, then we will discover this
       fact earlier if we try the most difficult variables first.  This might save us a lot of unnecessary
       backtracking later. 
 \item Next, we try to find a value that can be assigned to the variable $\texttt{x}$.
-      To this end we iterate over all values in $\texttt{ValuesPerVar[x]}$.
+      To this end, we iterate over all values in $\texttt{ValuesPerVar[x]}$.
       Note that since $\texttt{ValuesPerVar[x]}$ is, in general, smaller than the set $\texttt{Values}$ of all values of the
       \textsc{Csp}, the \texttt{for}-loop in this version of backtracking search is more efficient than the
       corresponding \texttt{for}-loop in backtracking search discussed in the previous section. 
@@ -1127,7 +1127,7 @@ $\texttt{Assignment}$ and a dictionary $\texttt{ValuesPerVar}$ returning for all
 of values \texttt{ValuesPerVar[x]} that can be assigned to \texttt{x}.
 \begin{enumerate}
 \item First, this function computes the set of $\texttt{Unassigned}$ variables.  For every variable $\texttt{x}$ that
-      has not yet been assigned a value in $\texttt{Assignment}$ this set contains the pair 
+      has not yet been assigned a value in $\texttt{Assignment}$, this set contains the pair 
       $(\texttt{x}, \texttt{len}(U))$, where $U$ is the set of values that still might be tried for the variable  $\texttt{x}$.
 \item Next, \texttt{minSize} is the minimum size of the sets \texttt{ValuesPerVar[x]} for all unassigned variables.
 \item Finally, an arbitrary variable \texttt{x} that has only \texttt{minSize} values available is returned.
@@ -1186,17 +1186,17 @@ the function $\texttt{propagate}$ updates the dictionary $\texttt{ValuesPerVar}$
 consequences of assigning the value $\texttt{v}$ to the variable $\texttt{x}$.  The implementation of
 $\texttt{propagate}$ proceeds as follows.
 \begin{enumerate}
-\item Initially, we copy the Dictionary $\texttt{ValuesPerVar}$ to the dictionary
-      $\mathtt{ValuesDict}$
+\item Initially, we copy the dictionary $\texttt{ValuesPerVar}$ to the dictionary
+      $\mathtt{ValuesDict}$.
 \item As $\texttt{x}$ is assigned the value $\texttt{v}$, the corresponding entry in the dictionary
       $\texttt{ValuesDict}$ is changed accordingly. 
-\item $\texttt{BoundVars}$ is the set of those variable that already have a value assigned.
+\item $\texttt{BoundVars}$ is the set of those variables that already have a value assigned.
 \item Next, $\texttt{propagate}$ iterates over all  constraints $\texttt{f}$ such that the variable
       $\texttt{x}$ occurs in $\texttt{f}$.
 \item $\texttt{UnboundVars}$ is the set of those variables occurring in $\texttt{f}$ that are different from
       $\texttt{x}$ and that do not yet have a value assigned.  
 \item If there is exactly one unbound variable $\texttt{y}$ in the constraint $\texttt{f}$, then we can test
-      those values that satisfy \texttt{f} and recompute the set $\texttt{ValuesDict[x]}$.
+      those values that satisfy \texttt{f} and recompute the set $\texttt{ValuesDict[y]}$.
 \item As the set $\texttt{UnboundVars}$ contains just a single variable in line 9,
       the function $\texttt{arb}$ returns this variable.
 \item In order to recompute the set $\texttt{ValuesDict[y]}$,  all values $\texttt{w}$ in
@@ -1210,17 +1210,17 @@ $\texttt{propagate}$ proceeds as follows.
 \end{enumerate}
 I have tested the program described in this section using the eight queens puzzle.  It takes about
 18 milliseconds to find a solution.  I have also tested
-it with the Zebra Puzzle described in a previous exercise.  It solves this puzzle in 21 milliseconds.  To
-compare, the backtracking algorithm shown in the previous section takes roughly 10 seconds to solve this
+it with the Zebra Puzzle described in a previous exercise.  It solves this puzzle in 21 milliseconds.  For
+comparison, the backtracking algorithm shown in the previous section takes roughly 10 seconds to solve this
 puzzle.
 
 \section{Consistency Checking$^*$\label{sec:consistency}}
-So far, the constraints in the constraints satisfaction problems discussed are either \blue{unary constraints} 
+So far, the constraints in the constraint satisfaction problems discussed are either \blue{unary constraints} 
 or \blue{binary constraints}:  A \blue{unary} constraint is a constraint $\texttt{f}$
 such that the formula $\texttt{f}$ contains only one variable, while a \blue{binary} constraint
-contains two variables.  If we have a constraint satisfaction problem that involves also constraints that
+contains two variables.  If we have a constraint satisfaction problem that also involves constraints that
 mention more than two variables, then the constraint propagation shown in the previous section is not
-as effective as it is only used for a constraint $\texttt{f}$ if all but one variable of $\texttt{f}$ have been assigned.
+as effective, as it is only used for a constraint $\texttt{f}$ if all but one variable of $\texttt{f}$ have been assigned.
 For example, consider the \href{https://en.wikipedia.org/wiki/Verbal_arithmetic}{cryptarithmetic puzzle} shown
 in \myFig{send-more-money.pdf}.  The idea is that the letters 
 ``$\texttt{S}$'', ``$\texttt{E}$'', ``$\texttt{N}$'', ``$\texttt{D}$'', ``$\texttt{M}$'', ``$\texttt{O}$'', ``$\texttt{R}$'', ``$\texttt{Y}$'' 
@@ -1231,7 +1231,7 @@ i.e.~it is interpreted as the number
 \hspace*{1.3cm}
 $\texttt{S} \cdot 10^3 + \texttt{E} \cdot 10^2 + \texttt{N} \cdot 10^1 + \texttt{D} \cdot 10^0$.
 \\[0.2cm]
-The strings ``$\texttt{MORE}$ and ``$\texttt{MONEY}$'' are interpreted similarly. To make the problem
+The strings ``$\texttt{MORE}$'' and ``$\texttt{MONEY}$'' are interpreted similarly. To make the problem
 interesting, the assumption is that different variables have different values.  Furthermore, the
 digits at the beginning of a number should be different from $0$.
 
@@ -1311,7 +1311,7 @@ This equation still contains four variables.  We can split this equation into tw
 involve only three variables with the help of the \href{https://en.wikipedia.org/wiki/Modulo}{modulo operator}
 ``\texttt{\%}'' 
 and the operator for \href{https://en.wikipedia.org/wiki/Division_(mathematics)#Of_integers}{integer division}
-``\texttt{//}`` as follows:  
+``\texttt{//}'' as follows:  
 \\[0.2cm]
 \hspace*{1.3cm}
 $(\texttt{D} + \texttt{E})\; \texttt{\symbol{37}}\; 10 = \texttt{Y}$ \quad and \quad
@@ -1320,7 +1320,7 @@ $(\texttt{D} + \texttt{E}) \;\texttt{//}\; 10 = \texttt{C1}$.
 If we solve the cryptarithmetic puzzle as coded in \myFig{Crypto-Arithmetic.ipynb} using the
 constraint solver developed, then solving the puzzle takes about
 a second on my computer.  The reason is that most constraints involve either three or four variables and
-therefore the effects of constraint propagation kick only in when many variables have already been initialized.
+therefore the effects of constraint propagation only kick in when many variables have already been initialized.
 However, we can solve the problem in less than 50 milliseconds if we add the following constraints for the 
 variables ``$\texttt{C1}$'', ``$\texttt{C2}$'', ``$\texttt{C3}$'':
 \\[0.2cm]
@@ -1346,7 +1346,7 @@ for the variable $y$.  The formal definition follows.
 A value $v$ is \blue{consistent} for the variable $x$ with respect to the constraint $f$ 
 iff the partial assignment $\{ x \mapsto v \}$ can be extended to an assignment $A$ satisfying the constraint $f$,
 i.e.~for every variable $y_i$ that is different from $x$ we have to find a value $w_i \in
-\texttt{ValuesPerVar}[y_i]$ such that the resulting assignment $A = \{ x \mapsto v, y_1 \mapsto w_1, \cdots, y_n \mapsto w_n \}$ satisfies the equations
+\texttt{ValuesPerVar}[y_i]$ such that the resulting assignment $A = \{ x \mapsto v, y_1 \mapsto w_1, \cdots, y_n \mapsto w_n \}$ satisfies the equation
 \\[0.2cm]
 \hspace*{1.3cm}
 $\texttt{eval}(f, A) = \texttt{True}$.
@@ -1375,11 +1375,11 @@ the algorithm for \blue{consistency maintenance} is shown below. \index{consiste
       $x := \texttt{UncheckedVariables}.\texttt{pop}()$
 \item We iterate over all constraints $f$ such that $x$ occurs in $f$.  
       \begin{enumerate}
-      \item For every value $v \in \texttt{ValuesPerVar}[x]$ we check whether $v$ is consistent with $f$.
+      \item For every value $v \in \texttt{ValuesPerVar}[x]$, we check whether $v$ is consistent with $f$.
       \item If the value $v$ is not consistent with $f$, then $v$ is removed from $\texttt{ValuesPerVar}[x]$.
             Furthermore, all variables \blue{connected} to $x$ are added to the set of 
             \index{connected variables} 
-            $\texttt{UncheckedVariables}$.  Here we define y variable $y \not= x$ to be connected to $x$ if
+            $\texttt{UncheckedVariables}$.  Here, we define a variable $y \not= x$ to be connected to $x$ if
             there is some constraint $f$ such that both $x$ and $y$ occur in $f$.  The reason is that some of
             their values might have become inconsistent by removing the value $v$ from
             $\texttt{ValuesPerVar}[x]$.
@@ -1513,7 +1513,7 @@ $\texttt{ValuesPerVar}[x]$ are consistent with the constraints for $x$.  The imp
                ]
 \end{minted}
 \vspace*{-0.3cm}
-\caption{The implementation of $\texttt{exists\_value}$.}
+\caption{The implementation of $\texttt{exists\_values}$.}
 \label{fig:Consistency-Solver.ipynb:exists_values}
 \end{figure}
 
@@ -1521,15 +1521,15 @@ $\texttt{ValuesPerVar}[x]$ are consistent with the constraints for $x$.  The imp
 \myFig{Consistency-Solver.ipynb:exists_values} shows the implementation of the function $\texttt{exists\_values}$ that
 is used in the implementation of $\texttt{enforce\_consistency}$.  This function is called with five arguments.
 \begin{enumerate}[(a)]
-\item $\texttt{var}$ is variable.
+\item $\texttt{var}$ is a variable.
 \item $\texttt{val}$ is a value that is to be assigned to $\texttt{var}$.
-\item $\texttt{f}$ is a constraint such that the variable $\texttt{var}$ occurs in $\texttt{f}$
+\item $\texttt{f}$ is a constraint such that the variable $\texttt{var}$ occurs in $\texttt{f}$.
 \item $\texttt{Vars}$ is the set of all those other variables occurring in $\texttt{f}$, i.e.~the set of those
       variables that occur in $\texttt{f}$ but that are different from $\texttt{var}$. 
 \item $\texttt{ValuesPerVar}$  is a dictionary associating the set of possible values with each variable.
 \end{enumerate}
 The function checks whether the partial assignment $\{ \texttt{var} \mapsto \texttt{val} \}$ can be
-extended so that the constraint $\texttt{f}$ is satisfied.  To this end it needs to create the set of all
+extended so that the constraint $\texttt{f}$ is satisfied.  To this end, it needs to create the set of all
 possible assignments.  This set is generated using the function $\texttt{all\_assignments}$.  This function
 gets a set of variables $\texttt{Vars}$ and a dictionary that assigns to every variable $\texttt{var}$ in
 $\texttt{Vars}$ the set of values that might be assigned to $\texttt{var}$.  It returns a list containing all
@@ -1550,14 +1550,14 @@ possible variable assignments.  The implementation proceeds as follows:
       value \texttt{v} and returns a new dictionary that maps \texttt{x} to \texttt{v} and otherwise coincides
       with \texttt{A}.
 \end{enumerate}
-On one hand, consistency checking is a pre-processing step that creates a lot of overhead.\footnote{
+On the one hand, consistency checking is a pre-processing step that creates a lot of overhead.\footnote{
   To be fair, the implementation shown in this section is far from optimal.  In particular, by remembering which
   combinations of variables and values work for a given formula, the overhead can be reduced significantly.  I have
   refrained from implementing this optimization because I did not want the code to get too complex.
 }
 Therefore, it might actually slow down the
 solution of some constraint satisfaction problems that are easy to solve using just backtracking and
-constraint propagation.  On the other hand, many difficult constraint satisfaction problems can not be solved
+constraint propagation.  On the other hand, many difficult constraint satisfaction problems cannot be solved
 without consistency checking. 
 
 
@@ -1641,17 +1641,17 @@ Formally, we define: A value $v$ is \blue{consistent} for $x$ with respect to th
 iff the partial assignment $\{ x \mapsto v \}$ can be extended to an assignment $A$ satisfying the constraint $f$,
 i.e. for every variable $\texttt{y}_i$ occurring in $f$ there is a value $w_i \in \texttt{ValuesPerVar}[y]$ such that  
 $$ \texttt{evaluate}\bigl(f, \{ x \mapsto v, y_1 \mapsto w_1, \cdots, y_n \mapsto w_n\}\bigr) = \texttt{True}. $$
-The call to \texttt{enforce\_consistency} shrinks the sets $\texttt{ValuesPerVars}[x]$ until all values in
-$\texttt{ValuesPerVars}[x]$ are consistent with respect to all constraints.
+The call to \texttt{enforce\_consistency} shrinks the sets $\texttt{ValuesPerVar}[x]$ until all values in
+$\texttt{ValuesPerVar}[x]$ are consistent with respect to all constraints.
 
-Finally, \texttt{backtrack\_search} is called to solve the remaining constraint satisfaction problem by the
+Finally, \texttt{backtrack\_search} is called to solve the remaining constraint satisfaction problem by
 means of both \blue{backtracking} and \blue{constraint propagation}. 
 
 
 \section{Local Search$^*$}
 There is another approach to solve constraint satisfaction problems.  This approach is known as
-\blue{local search}.  The basic idea is simple: Given as constraint satisfaction problem 
-$\mathcal{C}$ of the form 
+\blue{local search}.  The basic idea is simple: Given a constraint satisfaction problem 
+$\mathcal{P}$ of the form 
 \\[0.2cm]
 \hspace*{1.3cm}
 $\mathcal{P} := \langle \texttt{Variables}, \texttt{Values}, \texttt{Constraints} \rangle$,
@@ -1714,7 +1714,7 @@ local search works as follows: \index{local search}
 
 \myFig{Local-Search.ipynb:solve} shows the preprocessing step.  The function \texttt{solve} takes a constraint
 satisfaction problem \texttt{P} as its argument and performs consistency checking similar to the algorithm
-discussed in the previous section.  Following the preprocessing it calls the function \texttt{local\_search}
+discussed in the previous section.  Following the preprocessing, it calls the function \texttt{local\_search}
 that solves the given \textsc{Csp}.
 
 \begin{figure}[!ht]
@@ -1803,7 +1803,7 @@ proceed to discuss this program line by line.
       This is done using the function \texttt{numConflicts} shown in \myFig{Local-Search.ipynb:numConflicts}.
       The list \texttt{Conflicts} defined in line 7 contains pairs of the form $(n, x)$ where $x$ is a
       variable and $n$ is the number of conflicts that this variable is involved in.
-\item In line 10 the list \texttt{Conflicts} is turned into a set that is represented as an ordered binary set.
+\item In line 10 the list \texttt{Conflicts} is turned into a set that is represented as an ordered binary tree.
       This set is effectively a 
       priority queue that is ordered by the number of conflicts.  We pick the variable with the most conflicts
       from this set and store the number of conflicts in \texttt{maxNum}, i.e.~\texttt{maxNum} is the maximum
@@ -1818,11 +1818,11 @@ proceed to discuss this program line by line.
       infinite loop where we keep changing the same variables, every $11^\textrm{th}$ iteration chooses
       \texttt{x} randomly.  This is controlled by the  test \texttt{iteration \% 11 == 0} in line 16.
 \item Line \texttt{22} computes a list \texttt{Conflicts} that this time contains pairs of the form $(n, v)$ where $n$ 
-      is the number of conflicts that the variable \texttt{x} would cause if we would assign the value $v$ to
+      is the number of conflicts that the variable \texttt{x} would cause if we assigned the value $v$ to
       \texttt{x}.
 \item Line \texttt{25} casts the list \texttt{Conflicts} into a set that is represented as an ordered binary tree.
       This ordered binary tree is used as a priority queue that is ordered by the number of conflicts.  We pick the
-      smallest number of conflicts that any value $v$ causes when \texttt{x} is assigned to $v$.
+      smallest number of conflicts that any value $v$ causes when $v$ is assigned to \texttt{x}.
 \item \texttt{ValuesForX} is the list of those values that cause only \texttt{minNum} conflicts when assigned
       to \texttt{x}. 
 \item \texttt{newVal} is a random element from this list that is then assigned to \texttt{x}.
@@ -1854,26 +1854,26 @@ proceed to discuss this program line by line.
 \label{fig:Local-Search.ipynb:numConflicts}
 \end{figure}
 
-The function $\texttt{numConficts}$ is shown in \myFig{Local-Search.ipynb:numConflicts}.  If $x$ is a variable,
+The function $\texttt{numConflicts}$ is shown in \myFig{Local-Search.ipynb:numConflicts}.  If $x$ is a variable,
 \texttt{Assign} is a variable assignment and \texttt{Annotated} is a list of pairs of the form $(f, V)$ where
 $f$ is a constraint and $V$ is the set of variables occurring in $f$, then 
-$\texttt{numConficts}(x,\texttt{Assign}, \texttt{Annotated})$
+$\texttt{numConflicts}(x,\texttt{Assign}, \texttt{Annotated})$
 is the number of conflicts caused by the variable $x$.
 
 
-Using the program discussed in this section, the n queens problem can be solved for a $\texttt{n} = 1000$ in
-30 minutes.  As the memory requirements for local search are small, even much higher problem sizes can be
+Using the program discussed in this section, the $n$ queens problem can be solved for $n = 1000$ in
+30 minutes.  As the memory requirements for local search are small, even much larger problem sizes can be
 tackled if sufficient time is available.  It is a fact that often large problems, which are not inherently
 difficult, can be solved much faster with local search than with any other algorithm.  
 However, we have to note that local search is \blue{incomplete}:  If a
 constraint satisfaction problem $\mathcal{P}$ has no solution, then local search loops forever.  Therefore, in
-practise a \blue{dual approach} is used to solve a constraint satisfaction problem.  The constraint solver
-starts two threads: The first search does local search, the second thread tries to solve the problem via some
+practice a \blue{dual approach} is used to solve a constraint satisfaction problem.  The constraint solver
+starts two threads: The first thread does local search, while the second thread tries to solve the problem via some
 refinement of backtracking.  The first thread that terminates wins.  The resulting algorithm is complete and,
 for a solvable problem, will have a performance that is similar to the performance of local search.  If the
 problem is unsolvable, this will  \blue{eventually} be discovered by backtracking.  Note, however, that the
 constraint satisfaction problem is \href{https://en.wikipedia.org/wiki/NP-completeness}{NP-complete}.  Hence,
-it is unlikely that there is an efficient algorithm that works \blue{always}.  However, today many practically
+it is unlikely that there is an efficient algorithm that \blue{always} works.  However, today many practically
 relevant constraint satisfaction problems can be solved in a reasonably short time. 
 
 \section{Z3}
@@ -1891,16 +1891,16 @@ The following is a simple text problem from my old $8^{\textrm{th}}$ grade math 
   \item How many children does my father have?
   \end{itemize}}
 \noindent
-However, in order to solve this puzzle we need two additional assumptions.
+However, in order to solve this puzzle, we need two additional assumptions.
 \begin{enumerate}
 \item My father has no illegitimate children.
-\item All of my fathers children identify themselves as either male or female.
+\item All of my father's children identify themselves as either male or female.
 \end{enumerate}
 Strangely, in my old math book these assumptions are not mentioned.
 
-In order to infer the number of children we first have to determine whether I am male or female.
-If I were female, I would have as many brothers as my sister has.  Now if my sister would have twice as many
-brother, this could only be true if I had no brothers.  But then I would not have any sisters either and this
+In order to infer the number of children, we first have to determine whether I am male or female.
+If I were female, I would have as many brothers as my sister has.  Now if my sister had twice as many
+brothers as sisters, this could only be true if I had no brothers.  But then I would not have any sisters either and this
 contradicts the fact that I have an oldest sister.  This contradiction shows that I have to be male.
 
 If we denote the number of \blue{boys} with the variable $b$ and the number of \blue{girls} with
@@ -1954,13 +1954,13 @@ where \textsl{file}\texttt{.z3} is the name of the file that stores the Z3 speci
 \label{fig:Brothers-and-Sisters.z3}
 \end{figure}
 \begin{enumerate}[(a)]
-\item Line 1 and 2 declare the variables \texttt{b} and \texttt{g} as integer variables.
+\item Lines 1 and 2 declare the variables \texttt{b} and \texttt{g} as integer variables.
 
-      With Z3 we are not confined to use a finite set of values.  Instead we can use integer variables and
+      With Z3, we are not confined to using a finite set of values.  Instead, we can use integer variables and
       floating point variables.
 
       The syntax of \texttt{Z3} files is similar to the syntax of the programming language
-      \href{https://en.wikipedia.org/wiki/Lisp_(programming_language)}{lisp}.  Later, we will only use the
+      \href{https://en.wikipedia.org/wiki/Lisp_(programming_language)}{Lisp}.  Later, we will only use the
       \textsl{Python} API of Z3.  Therefore, you do not need to worry about this syntax. 
 \item Line 4 specifies the equation $b - 1 = g$ as a constraint.
 
@@ -2025,7 +2025,7 @@ $b = 4$ and $g = 3$ is the solution, i.e.~there are 4 boys and 3 girls.
 \end{figure}
 
 \noindent
-Instead of using the command line to solve \textsc{Csp}s we will utilize the \textsl{Python}
+Instead of using the command line to solve \textsc{Csp}s, we will utilize the \textsl{Python}
 interface of Z3.  There are two reasons why this is more convenient:
 \begin{enumerate}
 \item In an interesting CSP there can easily be hundreds of variables and thousands of constraints.
@@ -2041,7 +2041,7 @@ the text problem given above via the \textsl{Python} \textsc{Api} of \texttt{Z3}
       \\[0.2cm]
       \hspace*{1.3cm}
       \href{https://ericpony.github.io/z3py-tutorial/guide-examples.htm}{https://ericpony.github.io/z3py-tutorial/guide-examples.htm}
-\item Lines 3 and 4 creates the \texttt{Z3} variables \texttt{boys} and \texttt{girls} as integer valued variables.
+\item Lines 3 and 4 create the \texttt{Z3} variables \texttt{boys} and \texttt{girls} as integer valued variables.
       The function \texttt{Int} takes one argument, which has to be a string.  This string is the name of the
       variable.  We store these variables in Python variables of the same name.  It would be possible to use
       different names for the Python variables, but that would be very confusing.
@@ -2052,7 +2052,7 @@ the text problem given above via the \textsl{Python} \textsc{Api} of \texttt{Z3}
 \item In line 10 the method \texttt{check} examines whether the given set of constraints is satisfiable.
       In general, this method returns one of the following results:
       \begin{enumerate}[(a)]
-      \item \texttt{sat} is returned if the problem is solvable, (\texttt{sat} is short for \emph{satisfiable})
+      \item \texttt{sat} is returned if the problem is solvable (\texttt{sat} is short for \emph{satisfiable}),
       \item \texttt{unsat} is returned if the problem is unsolvable,
       \item \texttt{unknown} is returned if \texttt{Z3} is not powerful enough to solve the given problem.
       \end{enumerate}
@@ -2091,13 +2091,13 @@ Solve the following text problem using \texttt{Z3}.
 \noindent
 \textbf{Hints:}
 \begin{enumerate}
-\item As the speed is a real number you should declare this variable via the \texttt{Z3} function \texttt{Real} instead of using
+\item As the speed is a real number, you should declare this variable via the \texttt{Z3} function \texttt{Real} instead of using
       the function \texttt{Int}.
-\item 48 minutes are four fifth of an hour.  The fraction $\ds\frac{4}{5}$ can be represented in \texttt{Z3} by the expression
+\item 48 minutes are four fifths of an hour.  The fraction $\ds\frac{4}{5}$ can be represented in \texttt{Z3} by the expression
       \texttt{Q(4, 5)}.
 \item When you formulate the information given above, you will get a system of \textbf{non-linear} equations,
       which is equivalent to a quadratic equation.  This quadratic equation has two different solutions.
-      One of these solutions is negative.  In order to exclude the negative solution you need to add a
+      One of these solutions is negative.  In order to exclude the negative solution, you need to add a
       constraint stating that the speed of the train has to be greater than zero.
 \item The solution will be some real number which is represented internally as an object of type
       \texttt{RatNumRef}.  If \texttt{o} is an object of this type, then this object can be converted to a
@@ -2107,7 +2107,7 @@ Solve the following text problem using \texttt{Z3}.
       \texttt{o.as\_decimal(17)}
       \\[0.2cm]
       Here, \texttt{17} is the number of digits following the decimal point.
-      This string can be then converted to a float by using the function \texttt{float}. \eox
+      This string can then be converted to a float by using the function \texttt{float}. \eox
 \end{enumerate}
 
 \subsection{The Knight's Tour}
@@ -2115,7 +2115,7 @@ In this subsection we will solve the puzzle \href{https://en.wikipedia.org/wiki/
 using \texttt{Z3}.  This puzzle asks whether it is possible for a knight to visit all 64 squares of the board
 and return to its starting square in 64 moves.  The tour starts in one of the corners of the board.  
 
-In order to model this puzzle as a constraint satisfaction problem we first have to decide on the variables
+In order to model this puzzle as a constraint satisfaction problem, we first have to decide on the variables
 that we want to use. The idea is to have 65 variables that describe the position of the knight after its
 $i^{\mathrm{th}}$ move where $i=0,1,\cdots,64$.  However, it turns out that it is best to split the values of these positions up into a
 row and a column.  If we do this, we end up with 130 variables of the form
@@ -2129,7 +2129,7 @@ denotes the corresponding column.
 Next, we have to formulate the constraints.  In this case, there are two kinds of constraints:
 \begin{enumerate}
 \item We have to specify that the move from the position $\langle \mathtt{R}_i, \mathtt{C}_i \rangle$
-      to the position $\langle \mathtt{R}_{i+1}, \mathtt{C}_{i+1} \rangle$ is legal move for a knight.
+      to the position $\langle \mathtt{R}_{i+1}, \mathtt{C}_{i+1} \rangle$ is a legal move for a knight.
       In chess, there are two ways for a knight to move:
       \begin{enumerate}[(a)]
       \item The knight can move two squares horizontally left or right followed by moving vertically
@@ -2232,7 +2232,7 @@ Figure \ref{fig:Knight's Tour with Z3.ipynb-1} shows how we can formulate the pu
       The expression $\texttt{z3.And}(x, y)$ computes the conjunction of $x$ and $y$.
 \item It is not convenient to declare all of the 130 variables $\mathrm{R}_i$ and $\mathtt{C}_i$ for $i=0,1,\cdots,64$
       explicitly.  Instead, we will write a function that creates and declares these variables.  To implement
-      this function, we define the auxiliary functions \texttt{row} and \texttt{col} in line 2 and 3.
+      this function, we define the auxiliary functions \texttt{row} and \texttt{col} in lines 2 and 3.
       Given a natural number $i$, the expression $\mathtt{row}(i)$ returns the string $\texttt{'R}i\texttt{'}$
       and  $\mathtt{col}(i)$ returns the string  $\texttt{'C}i\texttt{'}$.  These strings in turn represent the
       variables $\mathtt{R}_i$ and $\mathtt{C}_i$.
@@ -2241,12 +2241,12 @@ Figure \ref{fig:Knight's Tour with Z3.ipynb-1} shows how we can formulate the pu
       $\langle \mathtt{R}_i, \mathtt{C}_i \rangle$ to the position $\langle \mathtt{R}_{i+1}, \mathtt{C}_{i+1} \rangle$
       is a legal move for a knight.
 \item The function \texttt{all\_different} computes a set of formulas that state that the positions
-      $\langle \mathtt{R}_i, \mathtt{C}_i \rangle$ for $i=0,,1\cdots, 63$ are all different from each other.
+      $\langle \mathtt{R}_i, \mathtt{C}_i \rangle$ for $i=0,1,\cdots, 63$ are all different from each other.
 \item The function \texttt{all\_constraints} computes the set of all constraints.
-      In addition to the constraints already discussed this function specifies that the knight starts
-      its tour at the leftmost topmost corner of the board and that the tour also ends in this corner.
+      In addition to the constraints already discussed, this function specifies that the knight starts
+      its tour at the upper left corner of the board and that the tour also ends in this corner.
 
-      Additionally there are constraints that the variables $\mathtt{R}_i$ and $\mathtt{C}_i$ are all
+      Additionally, there are constraints that the variables $\mathtt{R}_i$ and $\mathtt{C}_i$ are all
       non-negative.  These constraints are needed as we will model the variables with bit vectors of length 4.
       These bit vectors store integers in
       \href{https://en.wikipedia.org/wiki/Two%27s_complement}{two's complement} representation.
@@ -2301,16 +2301,16 @@ The purpose of the function \texttt{solve} is to find a solution of the given \t
 If successful, it returns a dictionary that maps every variable name to the corresponding value of the solution
 that has been found.
 \begin{enumerate}
-\item In line 1 we define the dictionary \texttt{Environment}  which will serve as the local environment for
+\item In line 1 we define the dictionary \texttt{Environment}, which will serve as the local environment for
       the functions \texttt{exec} and \texttt{eval} below.
-\item We import everything form the package \texttt{z3} into this environment in line 3.
-\item Then we declare that the strings from the set \texttt{Variable} represent \texttt{Z3} bit-vector
+\item We import everything from the package \texttt{z3} into this environment in line 3.
+\item Then we declare that the strings from the set \texttt{Variables} represent \texttt{Z3} bit-vector
       variables of length $4$.   
 \item We create a solver object in line 6 and add the constraints to this solver in the following two lines.
 \item The function \texttt{check} tries to build a model satisfying the constraints, while the function
       \texttt{model} extracts this model if it exists.
 \item Finally, in line 12 we create a dictionary that maps all of our variables to the corresponding values that
-      are found in the model.  Note that we have to turn the variable names, that are stored as strings in the set
+      are found in the model.  Note that we have to turn the variable names, which are stored as strings in the set
       \texttt{Variables}, into objects that represent the corresponding \texttt{Z3} variables using the
       function \texttt{eval}.
 
@@ -2364,7 +2364,7 @@ Solve this Sudoku using \texttt{Z3}.  I have written a frame for you to use that
 \pagebreak
     
 \subsection{Literature}    
-In this chapter we could only give a glimpse of the theory of constraint satisfaction problems.
+In this chapter, we could only give a glimpse of the theory of constraint satisfaction problems.
 For further details on the theory of \textsc{Csp}s, consult the book \blue{Constraint Processing} by Rina Dechter
 \cite{dechter:2003}.
 

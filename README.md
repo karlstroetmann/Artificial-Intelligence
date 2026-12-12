@@ -4,9 +4,11 @@ These are the resources for my lecture on artificial intelligence.
 The directory `Lecture-Notes` contains the LaTeX files, while the directory `Python` contains
 *jupyter* notebooks that implement the algorithms discussed in my lecture.
 
-Download the lecture notes: [PDF](Lecture-Notes/artificial-intelligence.pdf?raw=true)
+Download the lecture notes: [PDF](https://github.com/karlstroetmann/Artificial-Intelligence/releases/download/lecture-notes/artificial-intelligence.pdf)
 or [EPUB](Lecture-Notes/artificial-intelligence.epub?raw=true).
-Both finished books are included in the repository; no build tools are needed to read them.
+The PDF is published as an asset of the GitHub release `lecture-notes`; it is not tracked in the
+repository, since every version would stay in the history. The EPUB is included in the repository.
+No build tools are needed to read them.
 
 ## Export PDF and EPUB
 
