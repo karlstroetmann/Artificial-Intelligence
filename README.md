@@ -5,10 +5,9 @@ The directory `Lecture-Notes` contains the LaTeX files, while the directory `Pyt
 *jupyter* notebooks that implement the algorithms discussed in my lecture.
 
 Download the lecture notes: [PDF](https://github.com/karlstroetmann/Artificial-Intelligence/releases/download/lecture-notes/artificial-intelligence.pdf)
-or [EPUB](Lecture-Notes/artificial-intelligence.epub?raw=true).
-The PDF is published as an asset of the GitHub release `lecture-notes`; it is not tracked in the
-repository, since every version would stay in the history. The EPUB is included in the repository.
-No build tools are needed to read them.
+or [EPUB](https://github.com/karlstroetmann/Artificial-Intelligence/releases/download/lecture-notes/artificial-intelligence.epub).
+Both books are published as assets of the GitHub release `lecture-notes`; they are not tracked in the
+repository, since every version would stay in the history. No build tools are needed to read them.
 
 ## Export PDF and EPUB
 

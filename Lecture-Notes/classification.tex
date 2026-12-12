@@ -1724,14 +1724,14 @@ Figure \ref{fig:Spam-Detection.ipynb-2} on page \pageref{fig:Spam-Detection.ipyn
     def get_common_words(fn: str) -> set[str]:
         return get_words(fn) & Common_Words
     
-    def count_commmon_words(directory: str) -> Counter:
+    def count_common_words(directory: str) -> Counter:
         Words: Counter = Counter()
         for file_name in os.listdir(directory):
             Words.update(get_common_words(directory + file_name))
         return Words
     
-    Spam_Counter = count_commmon_words(spam_dir_train)
-    Ham__Counter = count_commmon_words(ham__dir_train)
+    Spam_Counter = count_common_words(spam_dir_train)
+    Ham__Counter = count_common_words(ham__dir_train)
     
     Spam_Probability = {}
     Ham__Probability = {}
@@ -1836,7 +1836,7 @@ and we are not computing the denominator $P(f_1 \wedge \cdots \wedge f_m)$.  How
                 xrightmargin  = 0.8cm,
                 escapeinside  = ||
               ]{python3}
-    def precission_recall(spam_dir: str,
+    def precision_recall(spam_dir: str,
                           ham_dir:  str,
                           |$\vartheta$|: float) -> tuple[float, float, float]:
         TN: int = 0 # true negatives
@@ -1866,7 +1866,7 @@ and we are not computing the denominator $P(f_1 \wedge \cdots \wedge f_m)$.  How
 
 
 
-The function \texttt{precission\_recall} takes two directories as arguments: \texttt{spam\_dir} is supposed to contain spam emails, while \texttt{ham\_dir} contains ham emails.  It computes the \blue{precision} and the \blue{recall} of our spam classifier with respect to these test data.
+The function \texttt{precision\_recall} takes two directories as arguments: \texttt{spam\_dir} is supposed to contain spam emails, while \texttt{ham\_dir} contains ham emails.  It computes the \blue{precision} and the \blue{recall} of our spam classifier with respect to these test data.
 Since it would be quite bad if we misclassified a valid email as spam, but we can tolerate an occasional spam email that gets through our filter, we add a third parameter $\vartheta$.  We will only classify an email as spam if
 \\[0.2cm]
 \hspace*{1.3cm}

@@ -48,5 +48,8 @@ todo.txt
 /Lecture-Notes/.build/
 /Lecture-Notes/artificial-intelligence.epub.tmp
 /Lecture-Notes/_minted/
-# the PDF is published as an asset of the GitHub release "lecture-notes"
+# the PDF and the EPUB are published as assets of the GitHub release "lecture-notes"
 Lecture-Notes/artificial-intelligence.pdf
+Lecture-Notes/artificial-intelligence.epub
+# instructions for Claude Code, kept private
+CLAUDE.md
