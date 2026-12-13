@@ -116,7 +116,9 @@ of the problem.
     def no_problem(m: int, i: int) -> bool: 
         return m == 0 or m == 3 or m == i
 
-    def next_states(state):
+    State = tuple[int, int, int]
+
+    def next_states(state: State) -> set[State]:
         m, i, b = state
         if b == 1:
             return { (m - mb, i - ib, 0) for mb in range(m+1)
@@ -152,7 +154,7 @@ as a search problem.  We discuss this formalization line by line.
       \item all missionaries are on the right shore, i.e.~$m=0$, or
       \item the number of missionaries is the same as the number of infidels, i.e.~$m=i$.
       \end{enumerate}
-\item Lines 4 to 17 define the function \texttt{next\_states}.  A state $s$ is represented as a triple of
+\item Line 4 defines the type \texttt{State}.  A state $s$ is represented as a triple of
       the form
       \\[0.2cm]
       \hspace*{1.3cm}
@@ -160,9 +162,10 @@ as a search problem.  We discuss this formalization line by line.
       \\[0.2cm]
       Here $m$, $i$, and $b$ are, respectively, the number of missionaries, the number of infidels, and the number
       of boats on the western shore. 
+\item Lines 6 to 19 define the function \texttt{next\_states}.
       \begin{enumerate}[(a)]
-      \item Line 5 extracts the components $m$, $i$, and $b$ from the state $s$.
-      \item Line 6 checks whether the boat is on the western shore.
+      \item Line 7 extracts the components $m$, $i$, and $b$ from the state $s$.
+      \item Line 8 checks whether the boat is on the western shore.
       \item If this is the case,  then the states reachable from the given state $s$ are those
             states where $\texttt{mb}$ missionaries and $\texttt{ib}$ infidels cross the river.
             After $\texttt{mb}$ missionaries and $\texttt{ib}$ infidels have crossed the river and
@@ -173,7 +176,7 @@ as a search problem.  We discuss this formalization line by line.
             \hspace*{1.3cm}
             \texttt{(m - mb, i - ib, 0)}.
             \\[0.2cm]
-            This explains line 7.
+            This explains line 9.
       \item Since the number $\texttt{mb}$ of missionaries leaving the western shore cannot be greater
             than the number $m$ of all missionaries on the western shore, we have the condition
             \\[0.2cm]
@@ -217,7 +220,7 @@ as a search problem.  We discuss this formalization line by line.
       As the number of missionaries on the eastern shore is $3 - \mathrm{m}$ and the number of infidels on the
       eastern shore is $3 - \mathrm{i}$, $\texttt{mb}$ has to be a member of the set $\{0,\cdots,3 -\mathtt{m}\}$, while
       $\texttt{ib}$ has to be a member of the set $\{0,\cdots,3 - \mathtt{i}\}$.
-\item Finally, the start state and the goal state are defined in line 19 and line 20.
+\item Finally, the start state and the goal state are defined in line 21 and line 22.
 \end{enumerate}
 The code in Figure \ref{fig:missionaries.stlx} does not define the set of states $Q$ of the search problem.  The
 reason is that, in order to solve the problem, we do not need to define this set.  If we wanted to, we could
