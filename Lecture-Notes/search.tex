@@ -237,15 +237,15 @@ this set is so big that it would be impossible to store it.  Hence, in practice 
 abstract notion that is needed in order to specify the function \texttt{next\_states}, but it is not implemented.
 
 Figure \ref{fig:missionaries.pdf} shows a graphical representation of the transition relation of the
-missionaries and cannibals puzzle.  In that figure, for every state, both the western and the
-eastern shore are shown.  The start state is covered with a blue ellipse, while the goal state is
-covered with a green ellipse.  The figure clearly shows that the problem is solvable and that there
+missionaries and cannibals puzzle.  Every state is shown as a triple $(m, i, b)$ as in
+Figure \ref{fig:missionaries.stlx}.  The start state is filled with blue, while the goal state is
+filled with green.  The figure clearly shows that the problem is solvable and that there
 is a solution involving just 11 crossings of the river.
 \eox
 
 \begin{figure}[!ht]
   \centering
-  \framebox{\epsfig{file=Figures/missionare.pdf,scale=0.5}}
+  \framebox{\epsfig{file=Figures/missionare.pdf,scale=0.43}}
   \caption{A graphical representation of the missionaries and cannibals puzzle.}
   \label{fig:missionaries.pdf}
 \end{figure}
