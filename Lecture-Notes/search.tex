@@ -173,7 +173,7 @@ as a search problem.  We discuss this formalization line by line.
             \hspace*{1.3cm}
             \texttt{(m - mb, i - ib, 0)}.
             \\[0.2cm]
-            This explains line 10.
+            This explains line 7.
       \item Since the number $\texttt{mb}$ of missionaries leaving the western shore cannot be greater
             than the number $m$ of all missionaries on the western shore, we have the condition
             \\[0.2cm]
@@ -217,7 +217,7 @@ as a search problem.  We discuss this formalization line by line.
       As the number of missionaries on the eastern shore is $3 - \mathrm{m}$ and the number of infidels on the
       eastern shore is $3 - \mathrm{i}$, $\texttt{mb}$ has to be a member of the set $\{0,\cdots,3 -\mathtt{m}\}$, while
       $\texttt{ib}$ has to be a member of the set $\{0,\cdots,3 - \mathtt{i}\}$.
-\item Finally, the start state and the goal state are defined in line 22 and line 23.
+\item Finally, the start state and the goal state are defined in line 19 and line 20.
 \end{enumerate}
 The code in Figure \ref{fig:missionaries.stlx} does not define the set of states $Q$ of the search problem.  The
 reason is that, in order to solve the problem, we do not need to define this set.  If we wanted to, we could
