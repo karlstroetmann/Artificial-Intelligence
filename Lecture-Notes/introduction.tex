@@ -1,9 +1,10 @@
 \chapter{Introduction}
-Artificial Intelligence has evolved through two primary approaches. The first, known as \blue{symbolic AI}, focuses on \blue{symbolic logic}. \index{symbolic AI} This approach led to the creation of automatic theorem provers, \blue{symbolic integration} systems, and chess-playing programs like \href{https://en.wikipedia.org/wiki/Deep_Blue_(chess_computer)}{Deep Blue}. Initially, symbolic AI was the predominant paradigm in the field.
+Artificial Intelligence has evolved through two primary approaches. The first, known as \blue{symbolic AI}, focuses on \blue{symbolic logic}. \index{symbolic AI} This approach led to the creation of automated theorem provers, \blue{symbolic integration} systems, and chess-playing programs like \href{https://en.wikipedia.org/wiki/Deep_Blue_(chess_computer)}{Deep Blue}. Initially, symbolic AI was the predominant paradigm in the field.
 
-The second approach, \blue{machine learning}, was defined by Arthur Samuel as ``the field of study that enables
-computers to learn without explicit programming'' \cite{samuel:1959}. \index{machine learning, definition} This
-approach has primarily fueled the recent hype in AI. 
+The second approach is \blue{machine learning}, a term that was popularized by Arthur Samuel
+\cite{samuel:1959}.  Machine learning is the field of study that enables computers to learn from
+experience instead of being explicitly programmed. \index{machine learning, definition} This approach
+has primarily fueled the recent hype in AI.
 
 \section{Overview}
 This lecture covers both \blue{symbolic AI} and \blue{machine learning}. The first part focuses on
@@ -15,30 +16,34 @@ specification}, a succinct description of the issue at hand. This specification 
 approach to problem-solving, where problems were framed as logical formulas and tackled using
 \href{https://en.wikipedia.org/wiki/Automated_theorem_proving}{automated theorem provers}. The
 programming language \href{https://en.wikipedia.org/wiki/Prolog}{Prolog} is based on this
-paradigm. However, this approach has proven to be less effective as a universal problem-solving framework
-for two reasons: 
+paradigm. However, this approach has not been successful as a universal problem-solving framework,
+for two reasons:
 \begin{enumerate}
 \item It is often challenging to fully articulate practical problems within a logical framework.
-\item In cases where it is possible to completely define a problem using logical formulas, automatic
+\item In cases where it is possible to completely define a problem using logical formulas, automated
        theorem proving generally lacks the capability to autonomously find solutions. 
 \end{enumerate}
-Despite these limitations, declarative programming has proven valuable in several domains. We begin with
-these symbolic problem-solving methods before turning to machine learning:
+Despite these limitations, declarative programming has proven valuable in several domains.  The first
+part of this lecture discusses four of them, while the second part is devoted to machine learning.  In
+detail, the lecture covers the following topics:
 \begin{enumerate}
 \item \textcolor{blue}{Search problems}, where the objective is to find a path within a graph. A classic
       instance is the \href{https://en.wikipedia.org/wiki/15_puzzle}{fifteen puzzle}. We will examine several
-      advanced algorithms designed to resolve such search problems. 
+      algorithms for solving such search problems, ranging from breadth-first search to iterative
+      deepening $\mathrm{A}^*$ search.
 \item \href{https://en.wikipedia.org/wiki/Constraint_satisfaction_problem}{Constraint satisfaction
       problems} hold significant practical relevance. Currently, highly efficient constraint solvers exist,
       capable of addressing various practical constraint satisfaction problems. We will delve into different
       strategies for solving these problems and discuss \href{https://github.com/Z3Prover/z3}{Z3}, a
-      leading-edge automatic theorem prover and constraint solver developed by
+      leading-edge automated theorem prover and constraint solver developed by
       \href{https://www.microsoft.com/en-us/research/project/z3-3/}{Microsoft}. 
 \item \textcolor{blue}{Games}, such as \href{https://en.wikipedia.org/wiki/Chess}{chess} or
       \href{https://en.wikipedia.org/wiki/checkers}{checkers}, can be defined using a declarative
-      approach. We will cover several techniques enabling computers to devise optimal strategies for these
-      adversarial games. 
-\item We discuss \textcolor{blue}{automatic theorem proving}. Having previously covered
+      approach.  We will cover several techniques that enable computers to find optimal strategies for
+      simple games like \href{https://en.wikipedia.org/wiki/Tic-tac-toe}{tic-tac-toe}.  For complex games
+      like chess, the set of states is far too big to be explored completely.  Then the search has to be
+      limited, and the values of the positions reached have to be estimated with a heuristic.
+\item We discuss \textcolor{blue}{automated theorem proving}. Having previously covered
       \textcolor{blue}{resolution theorem proving} in our lecture on
       \href{https://github.com/karlstroetmann/Logic}{logic}, we will now turn our attention to
       \textcolor{blue}{equational theorem proving} in the final chapter of this first part. 
@@ -49,15 +54,16 @@ these symbolic problem-solving methods before turning to machine learning:
       forms of machine learning like \href{https://en.wikipedia.org/wiki/Logistic_regression}{logistic regression} and 
       \href{https://en.wikipedia.org/wiki/Artificial_neural_network}{neural networks}.
 
-      The goal of linear regression is to predict the values of unknown variables from the values of known
-      variables.  For example, given the weight and the engine displacement of a car, we want to predict its
-      fuel consumption.      
+      The goal of linear regression is to predict the value of an unknown variable from the values of known
+      variables, assuming that the unknown variable is approximately a linear function of the known ones.
+      For example, given the weight and the engine displacement of a car, we want to predict its fuel
+      consumption.
 \item The following chapter discusses
       \href{https://en.wikipedia.org/wiki/Statistical_classification}{classification}.  A good example of
       classification is \href{https://en.wikipedia.org/wiki/Anti-spam_techniques#Detecting_spam}{spam detection}. 
 
-      In particular, we will discuss \blue{logistic regression}, since this is needed later when discussing
-      neural networks.
+      We will discuss \blue{logistic regression}, \blue{naive Bayes classifiers}, and \blue{support vector
+      machines}.  Logistic regression is also needed later when discussing neural networks.
 \item Then we discuss \href{https://en.wikipedia.org/wiki/Artificial_neural_network}{artificial neural
       networks}.
 \item Finally, we discuss \blue{automatic differentiation}, which is a technique for computing the gradient of
@@ -70,17 +76,18 @@ these symbolic problem-solving methods before turning to machine learning:
 \section{Literature}
 My main sources for these lecture notes were the following:
 \begin{enumerate}
-    \item A specialized course on artificial intelligence available through the \textsc{edX} platform. All
-          relevant course materials can be accessed at
-          \href{http://ai.berkeley.edu/home.html}{http://ai.berkeley.edu/home.html}. 
+    \item The course \href{https://inst.eecs.berkeley.edu/~cs188/}{\textit{CS 188: Introduction to Artificial
+          Intelligence}} taught at the University of California, Berkeley.  For several years, this course
+          was also offered on the edX platform.
     \item The book titled
           \href{https://www.amazon.de/Artificial-Intelligence-Modern-Approach-Global/dp/1292401133/}{\textit{Artificial Intelligence: A Modern Approach}},
           authored by Stuart Russell and Peter Norvig \cite{russell:2020}. 
     \item The \href{https://www.udacity.com/course/intro-to-artificial-intelligence--cs271}{\textit{Intro to
           Artificial Intelligence}} course provided by the \href{https://www.udacity.com}{Udacity} platform. 
-    \item For the second part of the lecture I can recommend the book
-          \href{https://faculty.ozyegin.edu.tr/ethemalpaydin/books/}{Introduction to Machine Learning} by Ethem
-          Alpayd{\i}n \cite{alpaydin:2020}.     
+    \item The book titled
+          \href{https://faculty.ozyegin.edu.tr/ethemalpaydin/books/}{\textit{Introduction to Machine Learning}},
+          authored by Ethem Alpayd{\i}n \cite{alpaydin:2020}.  I especially recommend this book for the
+          second part of the lecture.
 \end{enumerate}
 For exam preparation, a thorough understanding of the material covered in these lecture notes should
 suffice. Therefore, purchasing additional books or enrolling in other courses is certainly not necessary.
@@ -89,20 +96,21 @@ suffice. Therefore, purchasing additional books or enrolling in other courses is
 \noindent
 \textbf{A personal remark}:
 Nowadays, rather than reading voluminous books, I usually consult \href{https://gemini.google.com}{Gemini}
-regarding topics I wish to explore. Proficiency with modern LLMs, such as Gemini or
-\href{https://chat.deepseek.com}{DeepSeek}, is a distinguishing asset for those entering the
+or \href{https://claude.ai}{Claude} regarding topics I wish to explore. Proficiency with modern LLMs, such as
+\href{https://chatgpt.com}{ChatGPT}, \href{https://claude.ai}{Claude}, \href{https://gemini.google.com}{Gemini},
+or \href{https://chat.deepseek.com}{DeepSeek}, is a distinguishing asset for those entering the
 workforce.  This proficiency does not come overnight.  To achieve it, you have to use these tools
 for an extended period in order to judge their limits and capabilities.
-Currently, Google provides a \href{https://gemini.google/students/}{special offer} for students,
-granting free access to Gemini for the first 12 months.
 \pagebreak
 
 \remark
 The programs presented in these lecture notes are expected to run with \textsl{Python} version 3.15.
 I have created the Python environment that I am using for these lecture notes via the shell commands shown in
-Figure \ref{fig:ai.sh} on page \pageref{fig:ai.sh}.  The last two commands set the environment variable
-\texttt{PYTHONHASHSEED} to a fixed value.  This way, the order in which the elements of a set of
-strings are enumerated is the same every time a notebook is run, so that the results of the notebooks are reproducible.
+Figure \ref{fig:ai.sh} on page \pageref{fig:ai.sh}.  The second-to-last command sets the environment
+variable \href{https://docs.python.org/3/using/cmdline.html#envvar-PYTHONHASHSEED}{\texttt{PYTHONHASHSEED}}
+to a fixed value, and the last command activates the environment again, so that this setting takes
+effect.  This way, the order in which the elements of a set of strings are enumerated is the same every
+time a notebook is run, so that the results of the notebooks are reproducible.
 
 \begin{figure}[!ht]
 \centering
@@ -141,13 +149,22 @@ strings are enumerated is the same every time a notebook is run, so that the res
 \label{fig:ai.sh}
 \end{figure}
 
-The notebooks are meant to be used with \textsl{JupyterLab}.  After activating the environment with
-\texttt{conda activate ai}, you start \textsl{JupyterLab} with the command
+The notebooks are meant to be used with \textsl{JupyterLab}.  The environment \texttt{ai} has to be
+created only once.  Every time you want to work with the notebooks, open a terminal, change into the
+directory \texttt{Python}, which contains the notebooks, and activate the environment with the command
+\texttt{conda activate ai}.  This also sets the variable \texttt{PYTHONHASHSEED}.  Then start
+\textsl{JupyterLab} with the command
 \\[0.2cm]
 \hspace*{1.3cm}
-\texttt{jupyter lab}
+\texttt{jupyter lab -{}-custom-css}
 \\[0.2cm]
-in the directory \texttt{Python}, which contains the notebooks.
+The option \texttt{-{}-custom-css} tells \textsl{JupyterLab} to load the style sheet
+\texttt{custom/custom.css} from the \textsl{Jupyter} configuration directory, which usually is the
+directory \texttt{.jupyter} in your home directory.  The command \texttt{jupyter -{}-config-dir} prints
+this directory.  The style sheet sets the fonts and colors of code, headings, and emphasized text.  The
+style sheet I am using is part of the repository as the file
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/custom.css}{\texttt{Python/custom.css}}.  To use it,
+create the directory \texttt{custom} in your configuration directory and copy this file into it.
 \vspace*{\fill}
 
 
