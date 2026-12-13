@@ -461,7 +461,7 @@ $s \in \mathtt{next\_states}(\mathtt{Parent}[s])$.
             NewFrontier = set()
             for s in Frontier:
                 for ns in next_states(s):
-                    if ns not in Visited:
+                    if ns not in Visited and ns not in Frontier:
                         NewFrontier.add(ns)
                         Parent[ns] = s
                         if ns == goal:
@@ -510,7 +510,8 @@ Next, we discuss the implementation of the function \texttt{search}:
       The only state with no real predecessor is the state \texttt{start}.  By convention, \texttt{start} is its
       own predecessor.
 \item As long as the set $\texttt{Frontier}$ is not empty, we add all neighbours of states in
-      $\texttt{Frontier}$ that have not yet been visited to the set $\texttt{NewFrontier}$.
+      $\texttt{Frontier}$ that are neither in $\texttt{Visited}$ nor in $\texttt{Frontier}$ to the set
+      $\texttt{NewFrontier}$.
       When doing this, we keep track of the path leading to a new state $\texttt{ns}$ by storing its
       parent in the dictionary $\texttt{Parent}$.
 \item If the new state happens to be the state $\texttt{goal}$, we return a path leading from
@@ -616,9 +617,10 @@ $\texttt{start}$.
 
       In the induction step we assume the claim is true after $n$ iterations.  Then, in the next iteration all
       states that can be reached in one step from a state in $\texttt{Frontier}$ are added to the new $\texttt{Frontier}$,
-      provided there is no shorter path to them.  By the induction hypothesis, there is a shorter path to a state
-      if this state is already a member of the set $\texttt{Visited}$.  In this case, the state would not be
-      added to \texttt{NewFrontier}.  Otherwise, the shortest path to a state that is
+      provided there is no shorter path to them.  By the induction hypothesis, there is a path of length
+      at most $n$ to a state if this state is already a member of the set $\texttt{Visited}$ or of the set
+      $\texttt{Frontier}$.  In this case, the state is not added to \texttt{NewFrontier}.  Otherwise, the shortest
+      path to a state that is
       reached in iteration $n+1$ has the length $n+1$ and the state is added to \texttt{NewFrontier}.  Hence,
       the claim is true after $n+1$ iterations also.
 \end{description}
