@@ -830,9 +830,12 @@ The implementation of $\texttt{dfs}$ works as follows:
 \item Note that the recursive invocation of $\texttt{dfs}$ returns $\mathtt{None}$ if the end of the
       \texttt{for} loop is reached and no solution has been returned so far.  
 \end{enumerate}
-Unfortunately, due to a bug in \textsl{Python} \texttt{3.12}, the \textsl{Python} kernel just dies
-when trying to solve the $3 \times 3$ sliding puzzle.  This is due to the fact that the path gets very long and
-the garbage collector is not reclaiming the memory.
+Unfortunately, this implementation is not able to solve the $3 \times 3$ sliding puzzle.  Every recursive
+call of \texttt{dfs} extends the path by one state and the path found by depth first search is very long.
+Therefore, the recursion depth exceeds the recursion limit of \textsl{Python} and the search is stopped
+with a \texttt{RecursionError}.  Raising the recursion limit does not help: Every level of the recursion
+keeps its own copies of \texttt{Path} and \texttt{PathSet}, so the memory needed grows with the square of
+the length of the path.  For a path with tens of thousands of states, this amounts to many gigabytes.
 
 \section{Iterative Deepening}
 The fact that the stack-based version of depth first search took less than one second to find a solution is very
