@@ -345,31 +345,37 @@ entire state space in memory.
 \begin{figure}[!ht]
 \centering
 \begin{python3code}
-    def to_list(State):
-        return [list(row) for row in State]
-    def to_tuple(State):
-        return tuple(tuple(row) for row in State)
-    def find_tile(tile, State):
-        n = len(State)
+    Row      = tuple[int, ...]
+    State    = tuple[Row, ...]
+    Position = tuple[int, int]
+
+    def find_tile(tile: int, S: State) -> Position:
+        n = len(S)
         for row in range(n):
             for col in range(n):
-                if State[row][col] == tile:
+                if S[row][col] == tile:
                     return row, col
-    
-    def move_dir(State, row, col, dx, dy):
-        State = to_list(State)
-        State[row     ][col     ] = State[row + dx][col + dy]
-        State[row + dx][col + dy] = 0
-        return to_tuple(State)
-    
-    def next_states(State):
-        n          = len(State)
-        row, col   = find_tile(0, State)
+        raise ValueError(f'tile {tile} is not on the board')
+
+    def to_list(S: State) -> list[list[int]]:
+        return [list(row) for row in S]
+    def to_tuple(S: list[list[int]]) -> State:
+        return tuple(tuple(row) for row in S)
+
+    def move_dir(S: State, row: int, col: int, dx: int, dy: int) -> State:
+        L = to_list(S)
+        L[row     ][col     ] = L[row + dx][col + dy]
+        L[row + dx][col + dy] = 0
+        return to_tuple(L)
+
+    def next_states(S: State) -> set[State]:
+        n          = len(S)
+        row, col   = find_tile(0, S)
         New_States = set()
         Directions = [ (1, 0), (-1, 0), (0, 1), (0, -1) ]
         for dx, dy in Directions:
             if row + dx in range(n) and col + dy in range(n):
-                New_States.add(move_dir(State, row, col, dx, dy))
+                New_States.add(move_dir(S, row, col, dx, dy))
         return New_States
     
     start = ( (8, 0, 6),
@@ -406,19 +412,23 @@ to first transform the states to lists of lists, which can be manipulated.  Afte
 lists have to be transformed back to tuples of tuples.
 We proceed to discuss the program shown in Figure \ref{fig:Sliding-Puzzle.ipynb} line by line.
 \begin{enumerate}
+\item Lines 1 to 3 define the types.  A \texttt{Row} is a tuple of numbers, a \texttt{State} is a tuple of
+      rows, and a \texttt{Position} is a pair consisting of a row and a column.  Since
+      \texttt{tuple[int, ...]} allows tuples of any length, the same types work for the
+      $4 \times 4$ puzzle.
+\item \texttt{find\_tile} is an auxiliary function that is needed to implement the function \texttt{next\_states}.
+      It is called with a $\texttt{number}$ and a state $\texttt{S}$ and
+      returns the row and column where the tile labelled with $\texttt{number}$ can be found.
 \item The function \texttt{to\_list} transforms a tuple of tuples into a list of lists.
 \item The function \texttt{to\_tuple} transforms a list of lists into a tuple of tuples.
-\item \texttt{find\_tile} is an auxiliary function that is needed to implement the function \texttt{next\_states}.
-      It is called with a $\texttt{number}$ and a $\texttt{State}$ and
-      returns the row and column where the tile labelled with $\texttt{number}$ can be found.
-\item \texttt{move\_dir} takes a $\texttt{State}$, the $\texttt{row}$ and the $\texttt{col}$umn
+\item \texttt{move\_dir} takes a state $\texttt{S}$, the $\texttt{row}$ and the $\texttt{col}$umn
       where to find the empty square and a direction in which the empty square should be moved.
       This direction is specified via the two variables $\texttt{dx}$ and $\texttt{dy}$.  The tile
       at the position $\langle\mathtt{row} + \mathtt{dx}, \mathtt{col} + \mathtt{dy}\rangle$ is
       moved into the position $\langle\mathtt{row}, \mathtt{col}\rangle$, while the tile at position
       $\langle\mathtt{row} + \mathtt{dx}, \mathtt{col} + \mathtt{dy}\rangle$ becomes empty.
-\item Given a $\texttt{State}$, the function \texttt{next\_states} computes the set of all states
-      that can be reached in one step from $\texttt{State}$.  The basic idea is to find the position of the
+\item Given a state $\texttt{S}$, the function \texttt{next\_states} computes the set of all states
+      that can be reached in one step from $\texttt{S}$.  The basic idea is to find the position of the
       empty tile and then try to move the empty tile in all possible directions.  If the empty tile is found at
       position $\langle\mathtt{row}, \mathtt{col}\rangle$ and the direction of the movement is given as $\langle\mathtt{dx}, \mathtt{dy}\rangle$, then
       in order to ensure that the empty tile can be moved to the position $\langle\mathtt{row}+\mathtt{dx}, \mathtt{col}+\mathtt{dy}\rangle$,
