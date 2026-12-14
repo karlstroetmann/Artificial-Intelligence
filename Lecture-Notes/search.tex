@@ -1721,8 +1721,8 @@ The $\mathrm{A}^*$ search algorithm was discovered by Hart, Nilsson, and Raphael
 1968 \cite{hart:1968}.  However, there was a subtle bug in the first publication, which was corrected
 in 1972 \cite{hart:1972}.
 
-When we run $\mathrm{A}^*$ search on the $3 \times 3$ sliding puzzle, it takes about $0.1$ seconds to solve the instance
-shown in \myFig{8-puzzle.pdf} and visits 6614 states.
+When we run $\mathrm{A}^*$ search on the $3 \times 3$ sliding puzzle, it takes about 50 milliseconds to solve the instance
+shown in \myFig{8-puzzle.pdf} and visits 6,614 states.
 Furthermore, the good news about $\mathrm{A}^*$ search is that, provided the heuristic is consistent, the path which is
 found is optimal.
 
@@ -1896,12 +1896,18 @@ There is one more twist, as the computation of the priority is a bit more involv
 guarantee that the shortest path is computed.
     
 When we run bidirectional $\mathrm{A}^*$ search for the $3 \times 3$ sliding puzzle shown in
-\myFig{8-puzzle.pdf}, the program takes 150 milliseconds and uses $10,554$ states.  I have also
-used bidirectional $A^*$ search to solve the $4 \times 4$ sliding puzzle shown in \myFig{start-goal.stlx}.  A
-solution of $36$ steps was found in $2$ seconds. 
-A total of $77,870$ states had to be processed to compute this solution.
-This shows that, counter-intuitively, bidirectional $A^*$ search uses more memory than unidirectional $A^*$
-search.  Hence, in general, it is not worth the trouble and we should stick with unidirectional $A^*$ search.
+\myFig{8-puzzle.pdf}, the program takes 80 milliseconds and visits 10,554 states, while unidirectional
+$\mathrm{A}^*$ search takes 50 milliseconds and visits only 6,614 states.  I have also used both algorithms to
+solve the $4 \times 4$ sliding puzzle shown in \myFig{start-goal.stlx}.  Both find a solution of $36$ steps.
+Bidirectional $\mathrm{A}^*$ search takes about one second, visits 77,870 states, and needs 94 megabytes of
+memory\footnote{
+  The memory is measured with the module
+  \href{https://docs.python.org/3/library/tracemalloc.html}{\color{blue}\texttt{tracemalloc}}: it is the peak of the
+  memory that \textsl{Python} allocates during the search.
+}, while unidirectional $\mathrm{A}^*$ search takes a quarter of a second, visits 21,397 states, and needs
+23 megabytes.  This shows that, counter-intuitively, bidirectional $\mathrm{A}^*$ search is both slower and
+uses more memory than unidirectional $\mathrm{A}^*$ search.  Hence, in general, it is not worth the trouble
+and we should stick with unidirectional $\mathrm{A}^*$ search.
 
 
 
@@ -1936,8 +1942,8 @@ search.  Hence, in general, it is not worth the trouble and we should stick with
 
 
 \section{Iterative Deepening $\mathrm{A}^*$ Search \label{sec:ida-star-search}}
-So far, we have combined $\mathrm{A}^*$ search with bidirectional search and achieved good results.  When
-memory space is too limited for bidirectional $\mathrm{A}^*$ search to be possible, we can instead
+$\mathrm{A}^*$ search stores every state that it visits.  When memory space is too limited for
+$\mathrm{A}^*$ search to be possible, we can instead
 combine $\mathrm{A}^*$ search with \blue{iterative deepening}.  The resulting search technique is known as
 \href{https://en.wikipedia.org/wiki/Iterative_deepening_A*}{\color{blue}iterative deepening $\mathrm{A}^*$ search}
 and is commonly abbreviated as $\mathrm{IDA}^*$ search.  \index{IDA$^*$ search}
@@ -2090,13 +2096,14 @@ We proceed to describe the implementation of the function \texttt{dl\_search}:
 \end{enumerate}
 Iterative deepening $\mathrm{A}^*$ is a complete search algorithm that does find an optimal path, provided that the employed heuristic
 is optimistic.  On the instance of the $3 \times 3$ sliding puzzle shown in \myFig{8-puzzle.pdf}, this
-algorithm takes about $1.2$ seconds to solve the puzzle.  Only about 170 kilobytes of memory are necessary for
+algorithm takes about 90 milliseconds to solve the puzzle.  Less than 50 kilobytes of memory are necessary for
 this search.  For the $4 \times 4$ sliding puzzle shown in Figure
 \ref{fig:start-goal.stlx}, the algorithm 
-takes about $1.6$ seconds and uses 184 kilobytes.  Although this is more than the time needed by bidirectional $\mathrm{A}^*$ search,
-the good news is that the $\mathrm{IDA}^*$ algorithm does not need much memory since basically only the path
-discovered so far is stored in memory.  Hence, $\mathrm{IDA}^*$ is a viable alternative if the available memory
-is not sufficient to support the bidirectional $\mathrm{A}^*$ algorithm.
+takes about $0.8$ seconds and uses less than 70 kilobytes.  Although this is about three times the time needed by
+$\mathrm{A}^*$ search, the good news is that the $\mathrm{IDA}^*$ algorithm does not need much memory since
+basically only the path discovered so far is stored in memory, while $\mathrm{A}^*$ search needs 23 megabytes
+for the $4 \times 4$ puzzle.  Hence, $\mathrm{IDA}^*$ is a viable alternative if the available memory
+is not sufficient to support the $\mathrm{A}^*$ algorithm.
 
 % \section{$\mathrm{A}^*$-$\mathrm{IDA}^*$ Search}
 % So far, of all the search algorithms we have tried, the bidirectional $\mathrm{A}^*$ search has performed best.  However,
