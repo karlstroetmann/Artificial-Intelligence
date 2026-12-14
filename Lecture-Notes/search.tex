@@ -1087,7 +1087,11 @@ $x \in \mathtt{next\_states}(y) \;\Leftrightarrow\; y \in \mathtt{next\_states}(
 \\[0.2cm]
 then a simple idea is to start searching both from the node $\texttt{start}$ and the node $\texttt{goal}$
 simultaneously.  This approach is known as \blue{bidirectional search}.  \index{bidirectional search}
-All of the search problems that we have encountered so far are symmetrical.
+All of the search problems that we have encountered so far are symmetrical, except for the one in the exercise
+that asks for the number of solutions leading from $\pair(0,0)$ to $\pair(n,n)$ (see
+\myFig{example-paths-in-graph.tikz}): there, every step increases $a$ or $b$, so no step can be undone.
+Bidirectional search works for such a problem as well, but then the search that starts from $\texttt{goal}$
+needs a function that computes the predecessors of a state.
 
 The justification for bidirectional search is that the path starting from $\texttt{start}$ and the
 path starting from $\texttt{goal}$ will meet in the middle and hence they will both have a size of approximately
