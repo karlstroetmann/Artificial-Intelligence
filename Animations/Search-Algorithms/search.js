@@ -816,7 +816,7 @@ def dl_search(Path, goal, next_states, limit, heuristic):
     smallest = float("Inf")  # infinity
     for ns in next_states(state):
         if ns not in Path:
-            Solution = dl_search(Path+[ns], goal, next_states, limit, heuristic)
+            Solution = dl_search(Path + [ns], goal, next_states, limit, heuristic)
             if isinstance(Solution, list):
                 return Solution
             smallest = min(smallest, Solution)
