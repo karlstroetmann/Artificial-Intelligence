@@ -1,0 +1,144 @@
+main.wide {
+  max-width: 1000px;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.item, .boat {
+  cursor: pointer;
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+}
+
+.item:focus, .boat:focus {
+  outline: none;
+}
+
+.item:hover > .figure, .item:focus-visible > .figure {
+  filter: drop-shadow(0 0 4px #fff59d) drop-shadow(0 0 2px #f9a825);
+}
+
+.boat:hover > .hull, .boat:focus-visible > .hull {
+  filter: brightness(1.2);
+}
+
+.hull {
+  fill: #8d5524;
+  stroke: #5d3a1a;
+  stroke-width: 2;
+}
+
+.rim {
+  fill: #6d4c41;
+}
+
+.arrow {
+  fill: #ffffff;
+  opacity: 0.8;
+}
+
+.sack {
+  fill: #d4a24c;
+  stroke: #8d6e3f;
+  stroke-width: 2;
+}
+
+.wave {
+  fill: none;
+  stroke: #d6ecfb;
+  stroke-width: 2;
+  opacity: 0.7;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: #222;
+}
+
+.gold {
+  font-size: 12px;
+  text-anchor: middle;
+  fill: #444;
+}
+
+.amount {
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #4e342e;
+}
+
+.shore-label {
+  font-size: 13px;
+  text-anchor: middle;
+  fill: #33691e;
+}
+
+.running > .figure {
+  animation: run 0.2s ease-in-out infinite alternate;
+}
+
+.cheering > .figure {
+  animation: cheer 0.45s ease-in-out 6 alternate;
+}
+
+@keyframes run {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-7px); }
+}
+
+@keyframes cheer {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-22px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .running > .figure, .cheering > .figure {
+    animation: none;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  margin: 0.8em 0 0.4em 0;
+}
+
+button {
+  font: inherit;
+  padding: 0.3em 1.4em;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background: #f5f5f5;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e6e6e6;
+}
+
+#message {
+  min-height: 3em;
+  margin: 0.4em 0;
+  font-weight: 600;
+}
+
+#message.bad {
+  color: #c62828;
+}
+
+#message.good {
+  color: #2e7d32;
+}

@@ -1,0 +1,41 @@
+# Publishes the animations on GitHub Pages, see Animations/README.md.
+name: Animations on GitHub Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'Animations/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: Animations
+          persist-credentials: false
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: Animations
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
