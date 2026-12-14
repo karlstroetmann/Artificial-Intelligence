@@ -43,3 +43,11 @@ depend on the browser and can be tested with Node.js, e.g. `const Rules = requir
 The rules of the puzzle are contained in the object `Rules` in `Missionaries/missionaries.js`.  They give the
 same state graph as the function `next_states` in Figure 2.2 of the lecture notes and in the notebook
 `Python/Chapter-01/01-Missionaries.ipynb`.
+
+## Search Algorithms
+
+The object `Search` in `Search-Algorithms/search.js` contains the grids, the ten search algorithms of Chapter 2,
+and the traces of their runs; it can be tested with Node.js.  Every algorithm follows the listing of the lecture
+notes, except bidirectional A*, which follows the notebook `Python/Chapter-01/12-Bidirectional-A-Star-Search.ipynb`
+(the listing in the lecture notes calls `search_os` with `for` instead of `if`).  A search is stopped after
+100,000 steps.

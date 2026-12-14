@@ -1,0 +1,154 @@
+main.wide {
+  max-width: 1200px;
+}
+
+:root {
+  --free: #ffffff;
+  --wall: #000000;
+  --frontier: #c3a6f2;
+  --visited: #64b5f6;
+  --path: #e53935;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 0.8em;
+  margin: 0.8em 0 0.4em 0;
+}
+
+button {
+  font: inherit;
+  padding: 0.3em 1.1em;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background: #f5f5f5;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e6e6e6;
+}
+
+#play {
+  min-width: 5.5em;
+}
+
+#size {
+  width: 4em;
+  font: inherit;
+}
+
+#speed {
+  vertical-align: middle;
+}
+
+.legend {
+  margin: 0.4em 0;
+  font-size: 0.92em;
+}
+
+#algorithm {
+  font: inherit;
+  padding: 0.2em 0.3em;
+}
+
+#rate {
+  min-width: 6em;
+  color: #555;
+  font-size: 0.9em;
+}
+
+#status {
+  min-height: 3em;
+  margin: 0.4em 0;
+  font-weight: 600;
+}
+
+.board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5em;
+}
+
+#grid {
+  flex: 1 1 440px;
+  max-width: 580px;
+  aspect-ratio: 1;
+  border: 1px solid #999;
+  background: var(--free);
+}
+
+#grid rect {
+  fill: var(--free);
+  stroke: #cfd8dc;
+  stroke-width: 0.04;
+}
+
+#grid rect.wall {
+  fill: var(--wall);
+  stroke: var(--wall);
+}
+
+#grid rect.frontier {
+  fill: var(--frontier);
+}
+
+#grid rect.visited {
+  fill: var(--visited);
+}
+
+#grid rect.path {
+  fill: var(--path);
+}
+
+#grid .marker {
+  font: bold 0.62px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: #ffffff;
+  stroke: #000000;
+  stroke-width: 0.08px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.code {
+  flex: 1 1 400px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.8em 1em;
+  background: #f7f7f7;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 0.74em;
+  line-height: 1.45;
+  overflow-x: auto;
+}
+
+.code .frontier, .key.frontier {
+  color: #7e57c2;
+  font-weight: bold;
+}
+
+.code .visited, .key.visited {
+  color: #1565c0;
+  font-weight: bold;
+}
+
+.code .path, .key.path {
+  color: #c62828;
+  font-weight: bold;
+}
+
+kbd {
+  font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 0.9em;
+  padding: 0 0.3em;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  background: #fafafa;
+}
