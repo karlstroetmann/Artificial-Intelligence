@@ -419,8 +419,10 @@ We proceed to discuss the program shown in Figure \ref{fig:Sliding-Puzzle.ipynb}
       \texttt{tuple[int, ...]} allows tuples of any length, the same types work for the
       $4 \times 4$ puzzle.
 \item \texttt{find\_tile} is an auxiliary function that is needed to implement the function \texttt{next\_states}.
-      It is called with a $\texttt{number}$ and a state $\texttt{S}$ and
-      returns the row and column where the tile labelled with $\texttt{number}$ can be found.
+      It is called with a $\texttt{tile}$ and a state $\texttt{S}$ and returns the row and column where
+      $\texttt{tile}$ can be found in $\texttt{S}$.  If $\texttt{tile}$ does not occur in $\texttt{S}$, the
+      function raises an exception.  Without this last line, it would return \texttt{None}, which is not
+      a \texttt{Position}, and \texttt{mypy} would reject the function.
 \item The function \texttt{to\_list} transforms a tuple of tuples into a list of lists.
 \item The function \texttt{to\_tuple} transforms a list of lists into a tuple of tuples.
 \item \texttt{move\_dir} takes a state $\texttt{S}$, the $\texttt{row}$ and the $\texttt{col}$umn
