@@ -112,6 +112,8 @@ if (typeof document !== 'undefined') {
     const SEAT_DX = [-48, 48];
     const GRATE_Y = 470;
     const SHORE_NAME = { west: 'western', east: 'eastern' };
+    const PAN    = { west: -0.6, east: 0.6 };   // the place of a sound between the left and the right speaker
+    const FIRE   = 8;                           // the fire burns for 8 seconds
     const NUMBER = ['no', 'one', 'two', 'three'];
     const SHIRT  = ['#7b1fa2', '#00897b', '#ef6c00'];
     const HAIR   = ['#5d4037', null, '#9e9e9e'];
@@ -355,6 +357,7 @@ if (typeof document !== 'undefined') {
       });
       grillNode.style.transform = `translate(${x0}px, 0px)`;
       grillNode.classList.add('lit');
+      Sounds.fire(FIRE, PAN[side]);
       show(ids, TIME.grill);
       await sleep(TIME.grill);
       if (run !== generation) {
@@ -363,6 +366,7 @@ if (typeof document !== 'undefined') {
       for (const id of victims) {
         nodes[id].classList.add('roasting');
       }
+      Sounds.screams(victims.length, PAN[side]);
       for (const id of eaters) {
         nodes[id].classList.add('cheering');
       }
@@ -376,6 +380,7 @@ if (typeof document !== 'undefined') {
     /* The missionaries baptize the cannibals, one after the other. */
     async function baptize(run) {
       over = true;
+      Sounds.bells();
       for (const person of Rules.PEOPLE) {
         if (person.kind === 'missionary') {
           nodes[person.id].classList.add('cheering');
@@ -409,6 +414,7 @@ if (typeof document !== 'undefined') {
       const from = state.boat;
       const passengers = Rules.onBoat(state);
       Rules.cross(state);
+      Sounds.engine(TIME.cross / 1000, PAN[from], PAN[state.boat]);
       show(passengers, TIME.cross, true);
       const behind = Rules.onShore(state, from);
       const trouble = Rules.problem(behind)
@@ -440,6 +446,7 @@ if (typeof document !== 'undefined') {
 
     function reset() {
       generation += 1;
+      Sounds.silence();
       state = Rules.initialState();
       busy = false;
       over = false;
@@ -465,6 +472,15 @@ if (typeof document !== 'undefined') {
       makeButton(nodes[person.id], `${person.kind} ${person.index + 1}`, () => clickPerson(person.id));
     }
     document.getElementById('reset').addEventListener('click', reset);
+    const soundButton = document.getElementById('sound');
+    const showSound = () => {
+      soundButton.textContent = Sounds.isOn() ? 'Sound: on' : 'Sound: off';
+    };
+    soundButton.addEventListener('click', () => {
+      Sounds.setOn(!Sounds.isOn());
+      showSound();
+    });
+    showSound();
     reset();
   })();
 }

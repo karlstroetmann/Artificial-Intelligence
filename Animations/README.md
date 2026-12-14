@@ -34,3 +34,8 @@ depend on the browser and can be tested with Node.js, e.g. `const Rules = requir
 The rules of the puzzle are contained in the object `Rules` in `Missionaries/missionaries.js`.  They give the
 same state graph as the function `next_states` in Figure 2.2 of the lecture notes and in the notebook
 `Python/Chapter-01/01-Missionaries.ipynb`.
+
+The sounds of the animation are synthesized with the Web Audio API in `Missionaries/sounds.js`, so there are no
+sound files.  Every sound is a function that schedules its notes in a given audio context; therefore, the sounds
+can also be rendered with an `OfflineAudioContext`, e.g. to check their levels.  The button "Sound" switches
+them off; the setting is kept in the `localStorage` of the browser.
