@@ -1667,7 +1667,7 @@ only takes into account the distance from \( s \) to the
 \texttt{goal} state. Crucially, it neglects the distance from the \texttt{start} state to \( s \). In
 contrast, the \blue{\(\mathrm{A}^*\) search algorithm} incorporates both the distance from \texttt{start} to
 \(s \) and the estimated distance from \( s \) to the \texttt{goal}. As a result, when the heuristic employed
-by the A\(^*\) search algorithm is admissible, it is guaranteed to find the shortest path. 
+by the A\(^*\) search algorithm is consistent, it is guaranteed to find the shortest path. 
 
 Specifically, in the context of a given state \( s \), the function \( g(s) \) calculates the length of the
 path from \texttt{start} to \( s \), and \( h(s) \) provides a heuristic estimate of the distance from \( s \)
@@ -1723,64 +1723,108 @@ in 1972 \cite{hart:1972}.
 
 When we run $\mathrm{A}^*$ search on the $3 \times 3$ sliding puzzle, it takes about $0.1$ seconds to solve the instance
 shown in \myFig{8-puzzle.pdf} and visits 6614 states.
-Furthermore, the good news about $\mathrm{A}^*$ search is that, provided the heuristic is admissible, the path which is
-found is optimal \cite{hart:1972}.
+Furthermore, the good news about $\mathrm{A}^*$ search is that, provided the heuristic is consistent, the path which is
+found is optimal.
 
 \begin{Theorem}[Completeness and Optimality of $\mathrm{A}^*$ Search] \hspace*{\fill} \linebreak
-  If $\mathcal{P} = \langle Q, \mathtt{next\_states}, \mathtt{start}, \mathtt{goal}\rangle$ is a search problem   and 
-  $h: Q \rightarrow \mathbb{R}$ is an admissible heuristic for $\mathcal{P}$,
-  then $\mathrm{A}^*$ search is both complete and optimal, i.e. if there is a path from start to goal, then
-  the search is successful and, furthermore, the solution that is computed is a shortest path leading from 
-  start to goal. 
+  If $\mathcal{P} = \langle Q, \mathtt{next\_states}, \mathtt{start}, \mathtt{goal}\rangle$ is a search problem
+  such that the set of states $Q$ is finite and $h: Q \rightarrow \mathbb{R}$ is a consistent heuristic for
+  $\mathcal{P}$, then $\mathrm{A}^*$ search is both complete and optimal, i.e. if there is a path from start to
+  goal, then the search is successful and, furthermore, the solution that is computed is a shortest path leading
+  from start to goal.
 \end{Theorem}
 
 \proof
-To simplify the notation of the proof, we agree to use the following notation.
-If $P$ is a path that is an element of \texttt{PrioQueue} and $s$ is the last state of the path $P$,
-i.e.~$P[-1] = s$,  then we say that $s \in \mathtt{PrioQueue}$, although it really is the path $P$ that is an
-element of \texttt{PrioQueue}.  Furthermore, we denote the length of $P$ with $g(s)$. Finally, we define
+We refer to the lines of \myFig{A-Star-Search.ipynb}.  If $P = [s_0, s_1, \cdots, s_k]$ is a path in
+\texttt{PrioQueue}, then the priority of $P$ is
 \\[0.2cm]
 \hspace*{1.3cm}
-$f(s) := g(s) + h(s)$  \quad for all the states $s \in \mathtt{PrioQueue}$. 
+$f(P) := k + h(s_k)$,
 \\[0.2cm]
-Therefore, $f(s)$ computes the priority of a state $s \in \mathtt{PrioQueue}$.
+i.e.~the length of $P$ plus the estimated distance of its last state from \texttt{goal}: For the path
+$\texttt{Path} + [\texttt{ns}]$ that is pushed in line 14, this is the value of \texttt{prio} computed in line 13,
+and for the path $[\mathtt{start}]$ it is $h(\mathtt{start})$.  For a state $s \in Q$, let $\delta(s)$ denote the
+length of a shortest path from \texttt{start} to $s$.  We say that a state $s$ is \blue{expanded} if a path ending
+in $s$ is removed from \texttt{PrioQueue} while $s \not\in \mathtt{Visited}$ and $s \not= \mathtt{goal}$.  Then
+the lines 11 to 15 are executed for this path and $s$ is added to \texttt{Visited}.  States are never removed
+from \texttt{Visited}.  We first prove the following claim:
+\begin{itemize}
+\item[] \emph{If a path $P$ is removed from \texttt{PrioQueue} and the last state $s$ of $P$ is not in
+        \texttt{Visited}, then $P$ is a shortest path from \texttt{start} to $s$, i.e.~$P$ has the length
+        $\delta(s)$.}
+\end{itemize}
+Assume that this claim is false and let $P$ be the first path removed from \texttt{PrioQueue} that violates it.
+Let $s$ be the last state of $P$, let $n$ be the length of $P$, and let $m := \delta(s)$.  Then $n > m$.  Let
+$[t_0, t_1, \cdots, t_m]$ be a shortest path from \texttt{start} to $s$, i.e.~we have $t_0 = \mathtt{start}$ and
+$t_m = s$.  Since the path $[\mathtt{start}]$ has the length $0$, we have $P \not= [\mathtt{start}]$.
+Therefore, the path $[\mathtt{start}]$ has been removed in the first iteration of the \texttt{while} loop and,
+as the search did not stop there, \texttt{start} has been expanded and $t_0 \in \mathtt{Visited}$.  Let $j$ be
+the largest index such that $t_j \in \mathtt{Visited}$.  As $t_m = s \not\in \mathtt{Visited}$, we have $j < m$.
+\begin{enumerate}
+\item The state $t_j$ has been expanded with a path that was removed from \texttt{PrioQueue} before $P$.  As $P$
+      is the first path that violates the claim, this path has the length $\delta(t_j)$.  Since
+      $[t_0, \cdots, t_j]$ is a part of a shortest path, it is a shortest path itself and hence $\delta(t_j) = j$.
+\item When $t_j$ was expanded, $t_{j+1}$ was not in \texttt{Visited}, because $t_{j+1}$ is not in
+      \texttt{Visited} now.  Hence, line 14 has pushed a path $P'$ of length $j+1$ that ends in $t_{j+1}$.
+\item The path $P'$ is still in \texttt{PrioQueue}.  Had it been removed, then, since $t_{j+1}$ was not in
+      \texttt{Visited} at that time, either the search would have stopped because $t_{j+1} = \mathtt{goal}$, or
+      $t_{j+1}$ would have been added to \texttt{Visited}.
+\item As $h$ is consistent, we have $h(t_i) \leq 1 + h(t_{i+1})$ for all $i \in \{j+1, \cdots, m-1\}$.  Adding
+      these $m - j - 1$ inequalities yields $h(t_{j+1}) \leq m - j - 1 + h(s)$.  Therefore, we have
+      \\[0.2cm]
+      \hspace*{1.3cm}
+      $f(P') = j + 1 + h(t_{j+1}) \leq j + 1 + (m - j - 1) + h(s) = m + h(s) < n + h(s) = f(P)$.
+\end{enumerate}
+However, \texttt{heappop} removes a path with the smallest priority.  Hence, $P$ cannot have been removed from
+\texttt{PrioQueue} while $P'$ was still in \texttt{PrioQueue}.  This contradiction proves the claim.
 
-Next, the proof of our claim proceeds indirectly.  We assume that the path $P_1 = [s_0, s_1, \cdots, s_n]$ that
-is computed by $A^*$ search is not the shortest path.  Then there is a path $P_2 = [t_0, t_1, \cdots, t_m]$
-leading from \texttt{start} to \texttt{goal} such that $P_2$ is shorter than $P_1$, i.e.~we must have $m < n$. 
-We claim that 
-\\[0.2cm]
-\hspace*{1.3cm}
-$f(t_i) \leq m$  \quad for all $i \in \{0, \cdots, m\}$.
-\\[0.2cm]
-The reasoning is as follows:
+\textbf{Optimality}:  \texttt{search} returns a path $P$ only in line 10.  Then the last state of $P$ is
+\texttt{goal} and, as \texttt{goal} is never expanded, $\mathtt{goal} \not\in \mathtt{Visited}$.  By the claim,
+$P$ is a shortest path from \texttt{start} to \texttt{goal}.
+
+\textbf{Completeness}:  Every state is expanded at most once, since it is added to \texttt{Visited} when it is
+expanded.  Every time a state $s$ is expanded, at most $\mathtt{card}\bigl(\mathtt{next\_states}(s)\bigr)$ paths are
+pushed.  As $Q$ is finite, only finitely many paths are pushed onto \texttt{PrioQueue}, and as every iteration of
+the \texttt{while} loop removes a path, the loop ends after finitely many iterations.  It remains to show that
+it does not end because \texttt{PrioQueue} is empty.  Assume that there is a path from \texttt{start} to
+\texttt{goal} and let $[t_0, \cdots, t_m]$ be a shortest one.  Before the first iteration, \texttt{PrioQueue}
+contains the path $[\mathtt{start}]$.  After the first iteration, as long as the search has not returned, we have
+$t_0 \in \mathtt{Visited}$ and $t_m = \mathtt{goal} \not\in \mathtt{Visited}$.  If $j$ is the largest index such
+that $t_j \in \mathtt{Visited}$, then, exactly as in the second and third step of the proof of the claim,
+\texttt{PrioQueue} contains a path that ends in $t_{j+1}$.  Hence, \texttt{PrioQueue} is never empty and the
+search returns a path in line 10.
+\qed
+
+\remark
+The implementation shown in \myFig{A-Star-Search.ipynb} never expands a state twice:  Once a state is in
+\texttt{Visited}, every path leading to this state is discarded, even if it is shorter than the path with which
+the state has been expanded.  This is the reason that the theorem requires a consistent heuristic.  For a
+heuristic that is admissible but not consistent, this implementation can return a path that is not a shortest
+path, as the following exercise shows.  The version of $\mathrm{A}^*$ search given by Hart, Nilsson, and Raphael
+\cite{hart:1968} puts a state that has already been expanded back into the priority queue when it finds a shorter
+path to this state.  This version needs only an admissible heuristic to find a shortest path. \eox
+
+\exercise
+The set of states $Q := \{ S, X, Y_1, Y_2, C, D, G \}$ and the function $\mathtt{next\_states}$ defined by
 \\[0.2cm]
 \hspace*{1.3cm}
 $
-\begin{array}[t]{lclr}
-  f(t_i) & = & g(t_i) + h(t_i)  \\[0.2cm] 
-         & = & i + h(t_i)     & \mbox{since $g(t_i) = i$ is the length of the path $[t_0, \cdots, t_i]$}  \\[0.2cm]
-         & \leq & i + (m - i) & \mbox{since $h$ is admissible and $[t_i, \cdots, t_m]$ has length $m-i$} \\[0.2cm]
-         & = & m                       
+\begin{array}[t]{lcllcl}
+  \mathtt{next\_states}(S)   & = & \{ X, Y_1 \},  & \mathtt{next\_states}(C) & = & \{ D \},    \\
+  \mathtt{next\_states}(X)   & = & \{ C \},       & \mathtt{next\_states}(D) & = & \{ G \},    \\
+  \mathtt{next\_states}(Y_1) & = & \{ Y_2 \},     & \mathtt{next\_states}(G) & = & \{\},      \\
+  \mathtt{next\_states}(Y_2) & = & \{ C \}
 \end{array}
 $
 \\[0.2cm]
-However, for the path $P_1$ we know that
-\\[0.2cm]
-\hspace*{1.3cm}
-$f(s_n) = g(s_n) + h(s_n) = n + 0 = n > m$.
-\\[0.2cm]
-Since \texttt{PrioQueue} is a priority queue, we only remove the path $P_1$ from \texttt{PrioQueue} when all
-paths with a higher priority have already been removed and the corresponding end nodes have been
-expanded.  But as $n > m$ this means that all paths
-\\[0.2cm]
-\hspace*{1.3cm}
-$[t_0]$, $[t_0,t_1]$, $\cdots$, $[t_0, \cdots, t_m]$ 
-\\[0.2cm]
-have already been removed from \texttt{PrioQueue} before $P_1$ is removed.  But then $A^*$ search would have
-already found the shortest path from \texttt{start} to \texttt{goal} and hence the path $P_1$ would never be
-removed from \texttt{PrioQueue}.   This shows that $A^*$ search can't return a path that is not a shortest path.
-\qed
+define the search problem $\mathcal{P} := \langle Q, \mathtt{next\_states}, S, G \rangle$.  The heuristic $h$
+is defined by $h(X) := 3$ and $h(s) := 0$ for all other states $s \in Q$.
+\begin{enumerate}[(a)]
+\item Show that $h$ is admissible, but not consistent.
+\item Show that the implementation of $\mathrm{A}^*$ search shown in \myFig{A-Star-Search.ipynb} returns a path
+      of length 5 when it is called with this heuristic, although the shortest path from $S$ to $G$ has length 4.
+\end{enumerate}
+\eox
 
 
 \section{Bidirectional $\mathrm{A}^*$ Search}
