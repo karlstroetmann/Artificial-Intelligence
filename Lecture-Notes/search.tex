@@ -1507,12 +1507,17 @@ In the following, we will discuss several heuristics for the sliding puzzle.
                         ]{python3}
     def manhattan(stateA, stateB):
         n = len(stateA)
+        PositionsB = {}
+        for row in range(n):
+            for col in range(n): 
+                tile = stateB[row][col]
+                PositionsB[tile] = (row, col)
         result = 0
         for rowA in range(n):
             for colA in range(n): 
                 tile = stateA[rowA][colA]
                 if tile != 0:
-                    rowB, colB = find_tile(tile, stateB)
+                    rowB, colB = PositionsB[tile]
                     result += abs(rowA - rowB) + abs(colA - colB)
         return result
     \end{minted}
@@ -1525,11 +1530,14 @@ In the following, we will discuss several heuristics for the sliding puzzle.
       \begin{enumerate}
       \item First, the size $\texttt{n}$ of the puzzle is computed by checking the number of rows of
             $\texttt{stateA}$.
-      \item Next, the \texttt{for} loops iterate over all rows and columns of $\texttt{stateA}$ that do not
+      \item Next, the dictionary $\texttt{PositionsB}$ maps every tile to its position
+            $\pair(\mathtt{row}, \mathtt{col})$ in $\texttt{stateB}$.  This way, $\texttt{stateB}$ has to be
+            searched only once, instead of once for every tile with the function \texttt{find\_tile}.
+      \item Then, the \texttt{for} loops iterate over all rows and columns of $\texttt{stateA}$ that do not
             contain a blank tile.  Remember that the blank tile is coded using the number $0$.  The tile at
             position $\pair(\mathtt{rowA}, \mathtt{colA})$ in $\texttt{stateA}$ is computed using the expression \texttt{stateA[rowA][colA]} and the
-            corresponding position $\pair(\mathtt{rowB}, \mathtt{colB})$ of this tile in state $\texttt{stateB}$ is computed using the function
-            \texttt{find\_tile}.
+            corresponding position $\pair(\mathtt{rowB}, \mathtt{colB})$ of this tile in state $\texttt{stateB}$ is looked up in
+            the dictionary $\texttt{PositionsB}$.
       \item Finally, the Manhattan distance between the two positions $\pair(\mathtt{rowA}, \mathtt{colA})$ and
             $\pair(\mathtt{rowB}, \mathtt{colB})$ is added to the $\texttt{result}$.
       \end{enumerate}
