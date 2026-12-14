@@ -549,6 +549,16 @@ The function call $\mathtt{path\_to}(\mathtt{state}, \mathtt{Parent})$ construct
 from $\texttt{start}$ to $\texttt{state}$ in reverse by looking up the parent states.  It uses the fact that
 only the start state is its own parent.
 
+You can watch breadth first search in your browser, step by step, as it looks for a path from the upper left
+corner to the lower right corner of a grid with obstacles:
+\\*[0.2cm]
+\hspace*{1.3cm}
+\href{https://karlstroetmann.github.io/Artificial-Intelligence/Search-Algorithms/}{https://karlstroetmann.github.io/Artificial-Intelligence/Search-Algorithms/}
+\\[0.2cm]
+The states in \texttt{Frontier} are shown in violet, the states in \texttt{Visited} in blue, and the path that is
+found in red.  The animation shows all the search algorithms discussed in this chapter, so you can
+compare them on the same grid.
+
 If we try breadth first search to solve the missionaries and cannibals puzzle, we obtain
 the solution shown in Figure \ref{fig:missionaries.solution}.  15 nodes had to be expanded to find
 this solution.  To keep this in perspective, we note that Figure \ref{fig:missionaries.pdf} shows
