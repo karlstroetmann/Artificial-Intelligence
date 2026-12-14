@@ -179,8 +179,8 @@ the game is drawn.  In this section we present two different implementations of 
 \item The variable $\textts{gStart}$ stores the start state, which is an empty board.
       States are represented as tuples of tuples.  If $S$ is a state and $r,c \in \{0,1,2\}$,
       then $S[r][c]$ is the mark in row $r$ and column $c$.
-      To represent states we have to use immutable data types, i.e.~tuples instead of lists, as we need to
-      store states in sets later.  The entries in the inner tuples are the characters 
+      To represent states we have to use hashable data types, i.e.~tuples instead of lists, as we need to
+      use states as keys of dictionaries later.  The entries in the inner tuples are the characters 
       ``\textts{X}'', ``\textts{O}'', and the blank character ``\textts{ }''.
       As the state  $\textts{gStart}$ is the empty board, it is represented as a tuple of three tuples
       containing three blanks each:

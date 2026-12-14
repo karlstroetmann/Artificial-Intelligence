@@ -405,9 +405,11 @@ represented as tuples of tuples.  For example, the state shown above on the left
 Here, we have represented the empty tile as $0$.
 If states are represented as tuples of tuples, given a state $s$, the expression $s[r][c]$ returns the tile in
 the row $r$ and column $c$, where the counting of rows and columns starts from $0$.
-We have to represent states as tuples of tuples rather than lists of lists since
-tuples are immutable while lists are mutable and we need to store states in sets later.  In \textsl{Python},
-sets can only store immutable objects.  However, we also have to manipulate the states.  To this end, we have
+We have to represent states as tuples of tuples rather than lists of lists since we need to store states in
+sets and use them as keys of dictionaries later.  In \textsl{Python}, this is only possible for
+\blue{hashable} objects, i.e.~objects whose hash value never changes. \index{hashable}  Lists are mutable and
+therefore not hashable, while a tuple is hashable if all of its components are hashable.  Hence, a tuple of
+tuples of numbers is hashable.  However, we also have to manipulate the states.  To this end, we have
 to first transform the states to lists of lists, which can be manipulated.  After the manipulation, these lists of
 lists have to be transformed back to tuples of tuples.
 We proceed to discuss the program shown in Figure \ref{fig:Sliding-Puzzle.ipynb} line by line.
