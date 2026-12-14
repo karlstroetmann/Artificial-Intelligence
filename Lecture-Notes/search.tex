@@ -1593,10 +1593,10 @@ We need only two functions from the module \texttt{heapq}:
         while PrioQueue:
             _, Path = heapq.heappop(PrioQueue)
             state   = Path[-1]
-            if state == goal:
-                return Path
             if state in Visited:
                 continue
+            if state == goal:
+                return Path
             for ns in next_states(state):           
                 if ns not in Visited:
                     prio = heuristic(ns, goal)
@@ -1641,6 +1641,8 @@ $\texttt{heuristic}$.  The details of the implementation are as follows:
 
       The function $\texttt{heappop}(\mathtt{PrioQueue})$ returns the smallest pair from 
       \texttt{PrioQueue} and, furthermore, this pair is removed from \texttt{PrioQueue}.
+\item If \texttt{state} has already been visited, this path is discarded and the loop goes on with the next
+      path in the priority queue.
 \item If \texttt{state} is the \texttt{goal}, a solution has been found and is returned.  
 \item Next, we inspect all neighbouring states \texttt{ns} of \texttt{state} that have not already been
       visited.  The paths leading to these nodes are pushed onto the priority queue.

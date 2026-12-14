@@ -432,13 +432,10 @@ const Search = (() => {
       const state = path[path.length - 1];
       queued[state] -= 1;
       show(state);
-      if (!aStar && state === goal) {
-        return rec.found(path, { visited });
-      }
       if (Visited[state]) {
         continue;
       }
-      if (aStar && state === goal) {
+      if (state === goal) {
         return rec.found(path, { visited });
       }
       for (const ns of next(state)) {
@@ -745,10 +742,10 @@ def combinePaths(state, ParentA, ParentB):
     while PrioQueue:
         _, Path = heapq.heappop(PrioQueue)
         state   = Path[-1]
-        if state == goal:
-            return Path
         if state in Visited:
             continue
+        if state == goal:
+            return Path
         for ns in next_states(state):
             if ns not in Visited:
                 prio = heuristic(ns, goal)
