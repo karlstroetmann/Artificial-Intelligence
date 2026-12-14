@@ -1,10 +1,9 @@
 /* Search Algorithms: an animation for the lecture on Artificial Intelligence.
 
    The animation runs the search algorithms of Chapter 2 of the lecture notes on a grid.  Every algorithm
-   follows the listing of the lecture notes; only bidirectional A* follows the notebook
-   12-Bidirectional-A-Star-Search.  While an algorithm runs, it records a trace: for every step the cells whose
-   colour changes, and the data for the description of the step.  The animation then moves forwards and
-   backwards through this trace.
+   follows the listing of the lecture notes.  While an algorithm runs, it records a trace: for every step the
+   cells whose colour changes, and the data for the description of the step.  The animation then moves forwards
+   and backwards through this trace.
 
    The object Search contains the grids, the algorithms, and the traces and does not depend on the browser, so
    that it can be tested with Node.js.  The rest of the script draws the grid and reacts to the controls.
@@ -453,8 +452,8 @@ const Search = (() => {
     return rec.end({ end: 'empty' });
   }
 
-  /* Bidirectional A*, as in the notebook 12-Bidirectional-A-Star-Search.  Iterations of the while loop in
-     which search_os returns at once, since the state has already been visited, are part of the next step. */
+  /* Bidirectional A* (Figure 2.22).  Iterations of the while loop in which search_os returns at once, since the
+     state has already been visited, are part of the next step. */
   function bidirectionalAStar(grid, next, rec) {
     const goal = goalOf(grid);
     const h = (s, t) => manhattan(grid, s, t);
@@ -845,8 +844,7 @@ def dl_search(Path, goal, next_states, limit, heuristic):
                  + 'that only remove a visited state are part of the next step.  ' + MANHATTAN,
                  'the last states of the paths in PrioQueue', 'Visited'],
       'bi-a-star': ['Every step is one iteration of the <code>while</code> loop that expands a state; iterations '
-                    + 'that only remove a visited state are part of the next step.  ' + MANHATTAN
-                    + '  The code is that of the notebook <code>12-Bidirectional-A-Star-Search</code>.',
+                    + 'that only remove a visited state are part of the next step.  ' + MANHATTAN,
                     'the last states of the paths in PrioQueueA and PrioQueueB', 'VisitedA and VisitedB'],
       'ida-star': ['Every step is one call of <code>dl_search</code> whose estimate does not exceed '
                    + '<code>limit</code>; calls that are cut off are part of the step.  Every iteration of the '

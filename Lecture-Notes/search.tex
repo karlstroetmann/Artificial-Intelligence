@@ -1849,13 +1849,13 @@ is defined by $h(X) := 3$ and $h(s) := 0$ for all other states $s \in Q$.
             b, PathB = PrioQueueB[0]
             if a <= b:
                 heapq.heappop(PrioQueueA)
-                for Result in search_os(PrioQueueA, PathA, goal,
-                                        VisitedA, VisitedB, next_states, heuristic):
+                if Result := search_os(PrioQueueA, PathA, goal,
+                                       VisitedA, VisitedB, next_states, heuristic):
                     return Result
             else:
                 heapq.heappop(PrioQueueB)
-                for Result in search_os(PrioQueueB, PathB, start,
-                                        VisitedB, VisitedA, next_states, heuristic):
+                if Result := search_os(PrioQueueB, PathB, start,
+                                       VisitedB, VisitedA, next_states, heuristic):
                     return Result[::-1]
     
     def search_os(PQ, Path, goal, VisitedA, VisitedB, next_states, heuristic):

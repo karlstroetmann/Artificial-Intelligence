@@ -48,9 +48,7 @@ same state graph as the function `next_states` in Figure 2.2 of the lecture note
 
 The object `Search` in `Search-Algorithms/search.js` contains the grids, the ten search algorithms of Chapter 2,
 and the traces of their runs; it can be tested with Node.js.  Every algorithm follows the listing of the lecture
-notes, except bidirectional A*, which follows the notebook `Python/Chapter-02/12-Bidirectional-A-Star-Search.ipynb`
-(the listing in the lecture notes calls `search_os` with `for` instead of `if`).  A search is stopped after
-100,000 steps.
+notes.  A search is stopped after 100,000 steps.
 
 The slider "Obstacles" sets the probability that a cell is an obstacle, from 0% to 60%.  `makeGrid` draws up to
 20 random grids; if the goal cannot be reached in any of them, which happens when there are many obstacles, it
