@@ -782,9 +782,11 @@ The implementation of  \texttt{search} works as follows:
       whether \texttt{ns} is in the domain of \texttt{Parent}.
 \item When the \texttt{goal} is reached,  a path leading from \texttt{start} to \texttt{goal} is returned.
 \item We have reimplemented the function \texttt{path\_to} using a \texttt{while} loop.  The reason is that 
-      the recursive implementation that we had used before is not viable when the path gets too long because
-      the recursion limit in \textsl{Python} is set to 3000 and hence the previous implementation of
-      \texttt{path\_to} does not work if the path exceeds a length of $3000$.
+      the recursive implementation that we had used before is not viable when the path gets too long:  Every
+      state on the path needs one recursive call, and \textsl{Python} stops any recursion that is deeper than
+      its \blue{recursion limit}, which is 1000 by default.  (In our notebooks, the limit is 16,384, because
+      \texttt{mypy}, which is run by the extension \texttt{nb\_mypy}, raises it.)  For the $3 \times 3$
+      sliding puzzle, the path found by depth first search has 17,509 moves, so even this limit is exceeded.
 \end{enumerate}
 When we test the implementation shown above with the $3 \times 3$ sliding puzzle, it takes 264 milliseconds 
 on my computer to find a solution.  This is an improvement compared to breadth first search.
