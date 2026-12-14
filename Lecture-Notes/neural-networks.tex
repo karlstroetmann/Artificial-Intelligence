@@ -821,7 +821,7 @@ We will use the first $50\,000$ images to train a neural network, while the last
 will be used to check the accuracy of the trained network.  As we do not use any regularization, we will not
 use the validation set.
 As a matter of convenience, the images have been
-converted into one large \href{https://docs.python.org/3.7/library/pickle.html}{pickled} \index{pickle} zip
+converted into one large \href{https://docs.python.org/3/library/pickle.html}{pickled} \index{pickle} zip
 file.  You can download this file at the following address: 
 \\[0.2cm]
 \hspace*{1.0cm}
@@ -878,7 +878,7 @@ code to load the image files.  We discuss it line by line.
 \item Since the images have been compressed as a \texttt{.gz} file, we need the module \texttt{gzip} to
       uncompress the file.
 \item The format that has been used to store the images is called
-      \href{https://docs.python.org/3.6/library/pickle.html}{pickle}.
+      \href{https://docs.python.org/3/library/pickle.html}{pickle}.
       This is a binary format that can be used to \blue{serialize} \textsl{Python} objects into binary strings.  These
       strings can then be stored as files and later be used to restore the corresponding \textsl{Python} objects.  In order
       to read pickled objects, we import the module \texttt{pickle}.
