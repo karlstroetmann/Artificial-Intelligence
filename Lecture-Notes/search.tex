@@ -1682,8 +1682,8 @@ this implementation with the implementation of best first search shown in Figure
 \ref{fig:Best-First-Search.ipynb} on page \pageref{fig:Best-First-Search.ipynb}, we realize that these figures
 differ only in line 13 where the priority of a path is computed.  With A$^*$ search, the priority of a path $P$
 ending in state $s$ is the length of the path plus the estimated distance of the state $s$ to the
-\texttt{goal}.  The fact that we have to add $1$ to $\mathtt{len}(\mathtt{Path})$ is due to the fact that
-\texttt{Path} only leads to \texttt{state} and we need the length of the path that leads to \texttt{ns}.
+\texttt{goal}.  In line 13, this path is $\texttt{Path} + [\texttt{ns}]$.  Since the length of a path is the number of its
+states minus one, the length of this path is $\mathtt{len}(\mathtt{Path})$.
 
 
 \begin{figure}[!ht]
@@ -1759,8 +1759,8 @@ The reasoning is as follows:
 $
 \begin{array}[t]{lclr}
   f(t_i) & = & g(t_i) + h(t_i)  \\[0.2cm] 
-         & = & i + h(t_i)     & \mbox{since $g(t_i) = \texttt{len}([t_0, \cdots, t_i]) = i$}  \\[0.2cm]
-         & \leq & i + (m - i) & \mbox{since $h(t_i) \leq \texttt{len}([t_i, \cdots, t_m]) = m-i$} \\[0.2cm]
+         & = & i + h(t_i)     & \mbox{since $g(t_i) = i$ is the length of the path $[t_0, \cdots, t_i]$}  \\[0.2cm]
+         & \leq & i + (m - i) & \mbox{since $h$ is admissible and $[t_i, \cdots, t_m]$ has length $m-i$} \\[0.2cm]
          & = & m                       
 \end{array}
 $
