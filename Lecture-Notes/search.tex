@@ -519,6 +519,15 @@ search problem
 \hspace*{1.3cm}
 $\langle Q, \texttt{next\_states}, \texttt{start}, \texttt{goal} \rangle$.
 \\[0.2cm]
+Otherwise, it returns \texttt{None}.  In the notebooks, the search functions are annotated with types, e.g.~the
+function \texttt{search} shown in \myFig{Breadth-First-Search.ipynb} begins with the line
+\begin{verbatim}
+def search(start: State, goal: State, next_states: NxtStFct) -> list[State] | None:
+\end{verbatim}
+where \texttt{State} is a type variable and \texttt{NxtStFct} is the type of the function
+\texttt{next\_states}.  In order to keep the listings short, the listings of the search algorithms in this
+chapter omit these annotations, as well as a final \texttt{return None}.
+
 Next, we discuss the implementation of the function \texttt{search}:
 \begin{enumerate}
 \item $\texttt{Frontier}$ is the set of all those states that have been encountered but whose
