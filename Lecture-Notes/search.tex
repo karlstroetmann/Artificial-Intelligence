@@ -1382,7 +1382,7 @@ $h(s_1) \leq 1 + h(s_2)$.
     \label{fig:demonstration-heuristic.tikz}
 \end{figure}
 
-\begin{Theorem}
+\begin{Theorem} \label{thm:consistent-admissible}
   Every consistent heuristic is an admissible heuristic.
 \end{Theorem}
 
@@ -1542,14 +1542,16 @@ In the following, we will discuss several heuristics for the sliding puzzle.
             $\pair(\mathtt{rowB}, \mathtt{colB})$ is added to the $\texttt{result}$.
       \end{enumerate}
 
-    The Manhattan heuristic is admissible.  The reason is that if $s_2 \in \mathtt{next\_states}(s_1)$,
+    The Manhattan heuristic is consistent.  First, every tile of $\texttt{goal}$ is in its final position, hence
+    $h(\mathtt{goal}) = 0$.  Second, if $s_2 \in \mathtt{next\_states}(s_1)$,
     then there can be only one tile $t$ such that the position of $t$ in $s_1$ is different from the position
     of $t$ in $s_2$.  Furthermore, this position differs by either one row or one column.  Therefore,
     \\[0.2cm]
     \hspace*{1.3cm}
     $|h(s_1) - h(s_2)| = 1$
     \\[0.2cm]
-    and hence $h(s_1) \leq 1 + h(s_2)$.  \qed
+    and hence $h(s_1) \leq 1 + h(s_2)$.  By Theorem~\ref{thm:consistent-admissible}, the Manhattan heuristic is
+    therefore admissible as well.  \qed
 \end{enumerate}
 Now we are ready to present \blue{best first search}.  This algorithm is derived from the stack-based
 version of depth first search.  However, instead of using a stack, the algorithm uses a
