@@ -1940,10 +1940,10 @@ So far, we have combined $\mathrm{A}^*$ search with bidirectional search and ach
 memory space is too limited for bidirectional $\mathrm{A}^*$ search to be possible, we can instead
 combine $\mathrm{A}^*$ search with \blue{iterative deepening}.  The resulting search technique is known as
 \href{https://en.wikipedia.org/wiki/Iterative_deepening_A*}{\color{blue}iterative deepening $\mathrm{A}^*$ search}
-and is commonly abbreviated as  \textsc{ida} search.  \index{IDA$^*$ search}
+and is commonly abbreviated as $\mathrm{IDA}^*$ search.  \index{IDA$^*$ search}
 It was invented by Richard Korf \cite{korf:1985}.
  \myFig{iterative-deepening-a-star.stlx}
-shows an implementation of \textsc{ida} search.  We proceed to discuss this program.
+shows an implementation of $\mathrm{IDA}^*$ search.  We proceed to discuss this program.
 
 \begin{figure}[!ht]
 \centering
@@ -1998,7 +1998,7 @@ shows an implementation of \textsc{ida} search.  We proceed to discuss this prog
             \hspace*{1.3cm}
             $\texttt{heuristic}(s_1, s_2)$
             \\[0.2cm]
-            computes an estimate of the distance between $s_1$ and $s_2$.  In \textsc{Ida} search it is required that this
+            computes an estimate of the distance between $s_1$ and $s_2$.  In $\mathrm{IDA}^*$ search it is required that this
             estimate is optimistic, i.e.~the \texttt{heuristic} has to be \blue{admissible}.
      \end{enumerate}
 \item The function \texttt{search} initializes \texttt{limit} to be an estimate of the distance
