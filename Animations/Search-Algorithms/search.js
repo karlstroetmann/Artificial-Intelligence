@@ -695,8 +695,7 @@ def dfs(state, goal, next_states, Path, PathSet):
             Result = dfs(ns, goal, next_states, Path + [ns], PathSet | {ns})
             if Result:
                 return Result`, ['Path', 'PathSet'], []],
-      'id': [`def search(start, goal, next_states):
-    limit = 1
+      'id': [`def search(start, goal, next_states, limit=1):
     while True:
         Path = dls(start, goal, next_states, [start], limit)
         if Path is not None:

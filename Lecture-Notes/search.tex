@@ -895,8 +895,7 @@ We proceed to discuss the details of the implementation.
 \begin{figure}[!ht]
 \centering
 \begin{python3code}
-def search(start, goal, next_states):
-    limit = 1
+def search(start, goal, next_states, limit=1):
     while True:
         Path = dls(start, goal, next_states, [start], limit)
         if Path is not None:
@@ -920,7 +919,9 @@ def dls(state, goal, next_states, Path, limit):
 \end{figure}
 
 \begin{enumerate}
-\item The function $\texttt{search}$ initializes the variable $\texttt{limit}$ to 1 and tries to find a solution
+\item The parameter $\texttt{limit}$ of the function $\texttt{search}$ is the first depth limit that is tried.
+      Unless $\texttt{search}$ is called with a fourth argument, $\texttt{limit}$ is 1.  The function
+      $\texttt{search}$ tries to find a solution
       to the search problem that has a length that is less than or equal to $\texttt{limit}$.  If a solution is
       found, it is returned.  Otherwise, the variable $\texttt{limit}$ is incremented by one and a
       new instance of depth first search is started.  This process continues until either 
@@ -938,7 +939,7 @@ def dls(state, goal, next_states, Path, limit):
 The nice thing about the program presented in this section is the fact that it uses only 136 kilobytes of
 memory.  The reason is that the $\texttt{Path}$ can never have a size that is longer than $\texttt{limit}$.
 However, when we run this program to solve the $3 \times 3$ sliding puzzle, the algorithm takes
-about 7 minutes.  There are two reasons for the long computation time:
+about $5\frac{1}{2}$ minutes.  There are two reasons for the long computation time:
 \begin{enumerate}
 \item First, it is quite wasteful to run the search for a depth limit of $1$, $2$, $3$, $\cdots$ all the way up
       to $31$.  Essentially, all the computations done with a limit less than $31$ are wasted. However,
@@ -963,10 +964,10 @@ about 7 minutes.  There are two reasons for the long computation time:
       different paths that lead from $\texttt{start}$ to $s$.  The version of iterative deepening presented in
       this section tries all of these paths and hence needs a large amount of time.
 \end{enumerate}
-To check what is really going on, we can change the initial value of $\texttt{limit}$ that is set to $1$ in
-line 2 of \myFig{Iterative-Deepening.ipynb}.  If we set this value to $30$, which is one less than the
-value that is needed, the program needs about 5 minutes to compute the solution.  However, if this value is set to
-$31$, then the program is able to find the solution in less than two minutes.  The reason is that in the case that 
+To check what is really going on, we can call $\texttt{search}$ with a fourth argument, which is the initial value of
+$\texttt{limit}$.  If this value is $30$, which is one less than the
+value that is needed, the program needs about $2\frac{1}{2}$ minutes to compute the solution.  However, if this value is
+$31$, then the program is able to find the solution in less than 3 seconds.  The reason is that in the case that 
 $\texttt{limit}$ has the value $30$, the program has to check all possible paths that have a
 length of at most $30$.  Unfortunately, none of them leads to $\texttt{goal}$, so all possible states that have a distance of
 at most $30$ from $\texttt{start}$ have to be explored. However, if $\texttt{limit}$ has the value $31$, it is sufficient to find any
