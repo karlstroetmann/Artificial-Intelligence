@@ -2290,16 +2290,17 @@ can attack by moving horizontally, vertically, or diagonally.
 \end{enumerate}
 
 \hint
-It is easiest to encode states as lists.  For example, the solution of the eight queens puzzle that is shown in
-Figure \ref{fig:queens.pdf} would be represented as the list 
+It is easiest to encode states as tuples, since states have to be hashable.  If rows and columns are counted from
+$0$, as in \textsl{Python}, the solution of the eight queens puzzle that is shown in
+Figure \ref{fig:queens.pdf} would be represented as the tuple
 \\[0.2cm]
 \hspace*{1.3cm}
-$[6, 4, 7, 1, 8, 2, 5, 3]$
+$(5, 3, 6, 0, 7, 1, 4, 2)$
 \\[0.2cm]
-because the queen in the first row is positioned in column 6, the queen in the second row is positioned in
-column 4, and so on.  The start state would then be the empty list and given a state $L$, all states from the
-set $\mathtt{nextState}(L)$ would be lists of the form $L + [c]$.  If $\#L = k$, then the state $L + [c]$ has
-$k+1$ queens, where the queen in row $k+1$ has been placed in column $c$.
+because the queen in row $0$ is positioned in column $5$, the queen in row $1$ is positioned in
+column $3$, and so on.  The start state would then be the empty tuple and given a state $S$, all states from the
+set $\mathtt{next\_states}(S)$ would be tuples of the form $S + (c,)$.  If $\mathtt{len}(S) = k$, then the state
+$S + (c,)$ has $k+1$ queens, where the queen in row $k$ has been placed in column $c$.
 A frame for solving this problem is available at
 \href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-02/14-Eight-Queens-Puzzle.ipynb}{Artificial-Intelligence/blob/master/Python/Chapter-02/14-Eight-Queens-Puzzle.ipynb}.
 
