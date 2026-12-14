@@ -472,15 +472,7 @@ if (typeof document !== 'undefined') {
       makeButton(nodes[person.id], `${person.kind} ${person.index + 1}`, () => clickPerson(person.id));
     }
     document.getElementById('reset').addEventListener('click', reset);
-    const soundButton = document.getElementById('sound');
-    const showSound = () => {
-      soundButton.textContent = Sounds.isOn() ? 'Sound: on' : 'Sound: off';
-    };
-    soundButton.addEventListener('click', () => {
-      Sounds.setOn(!Sounds.isOn());
-      showSound();
-    });
-    showSound();
+    Sound.button(document.getElementById('sound'));
     reset();
   })();
 }

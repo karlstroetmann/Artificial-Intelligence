@@ -24,6 +24,15 @@ python -m http.server 8000 --directory Animations
 
 Then the animations can be opened at `http://127.0.0.1:8000/`.
 
+## Sounds
+
+The sounds of the animations are synthesized with the Web Audio API, so there are no sound files.  The
+machinery that plays them, the button "Sound", and the motor of the boats are in `sound.js`; the other
+sounds of an animation are in its file `sounds.js`.  Every sound is a function that schedules its notes in a
+given audio context; therefore, the sounds can also be rendered with an `OfflineAudioContext`, e.g. to
+check their levels.  The button "Sound" switches the sounds of all animations off; the setting is kept in
+the `localStorage` of the browser.
+
 ## The Three Thieves Puzzle
 
 The rules of the puzzle are contained in the object `Rules` in `Three-Thieves/three-thieves.js`.  They do not
@@ -34,8 +43,3 @@ depend on the browser and can be tested with Node.js, e.g. `const Rules = requir
 The rules of the puzzle are contained in the object `Rules` in `Missionaries/missionaries.js`.  They give the
 same state graph as the function `next_states` in Figure 2.2 of the lecture notes and in the notebook
 `Python/Chapter-01/01-Missionaries.ipynb`.
-
-The sounds of the animation are synthesized with the Web Audio API in `Missionaries/sounds.js`, so there are no
-sound files.  Every sound is a function that schedules its notes in a given audio context; therefore, the sounds
-can also be rendered with an `OfflineAudioContext`, e.g. to check their levels.  The button "Sound" switches
-them off; the setting is kept in the `localStorage` of the browser.

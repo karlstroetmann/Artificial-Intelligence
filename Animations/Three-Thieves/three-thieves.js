@@ -106,6 +106,7 @@ if (typeof document !== 'undefined') {
 
     const factor = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.25 : 1;
     const TIME = { board: 450 * factor, cross: 1600 * factor, land: 500 * factor, run: 1800 * factor };
+    const PAN  = { left: -0.6, right: 0.6 };   // the place of a sound between the left and the right speaker
 
     /* The scene is 1000 units wide: the left shore ends at 320, the right shore starts at 680. */
     const SLOT_X  = [70, 160, 250];          // positions on the left shore; on the right shore, 680 is added
@@ -296,6 +297,7 @@ if (typeof document !== 'undefined') {
         }
         Rules.board(state, id);
       }
+      Sounds.load(Rules.ITEM[id].kind !== 'thief');
       say('');
       show([id], TIME.board);
     }
@@ -311,6 +313,7 @@ if (typeof document !== 'undefined') {
       for (const id of thieves) {
         nodes[id].classList.add('running');
       }
+      Sounds.escape(TIME.run / 1000 + 0.6, thieves.length, PAN[side], side === 'left' ? -1 : 1);
       show(ids, TIME.run);
       await sleep(TIME.run);
       if (run !== generation) {
@@ -340,6 +343,7 @@ if (typeof document !== 'undefined') {
       const from = state.boat;
       const passengers = Rules.onBoat(state);
       Rules.cross(state);
+      Sounds.engine(TIME.cross / 1000, PAN[from], PAN[state.boat]);
       show(passengers, TIME.cross, true);
       const behind = Rules.onShore(state, from);
       const escape = Rules.problem(behind)
@@ -366,6 +370,7 @@ if (typeof document !== 'undefined') {
         for (const t of Rules.THIEVES) {
           nodes[t.id].classList.add('cheering');
         }
+        Sounds.fanfare();
         say(`All three thieves have crossed the river with their gold in ${state.crossings} crossings. `
             + 'Well done!', 'good');
       }
@@ -376,6 +381,7 @@ if (typeof document !== 'undefined') {
 
     function reset() {
       generation += 1;
+      Sounds.silence();
       state = Rules.initialState();
       busy = false;
       over = false;
@@ -398,6 +404,7 @@ if (typeof document !== 'undefined') {
       makeButton(nodes[item.id], label, () => clickItem(item.id));
     }
     document.getElementById('reset').addEventListener('click', reset);
+    Sound.button(document.getElementById('sound'));
     reset();
   })();
 }
