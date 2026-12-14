@@ -51,3 +51,7 @@ and the traces of their runs; it can be tested with Node.js.  Every algorithm fo
 notes, except bidirectional A*, which follows the notebook `Python/Chapter-01/12-Bidirectional-A-Star-Search.ipynb`
 (the listing in the lecture notes calls `search_os` with `for` instead of `if`).  A search is stopped after
 100,000 steps.
+
+The slider "Obstacles" sets the probability that a cell is an obstacle, from 0% to 60%.  `makeGrid` draws up to
+20 random grids; if the goal cannot be reached in any of them, which happens when there are many obstacles, it
+removes the obstacles on a path from the start to the goal with as few obstacles on it as possible.

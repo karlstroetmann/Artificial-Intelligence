@@ -40,7 +40,7 @@ button:hover {
   font: inherit;
 }
 
-#speed {
+#speed, #density {
   vertical-align: middle;
 }
 
@@ -52,6 +52,12 @@ button:hover {
 #algorithm {
   font: inherit;
   padding: 0.2em 0.3em;
+}
+
+#share {
+  min-width: 2.5em;
+  color: #555;
+  font-size: 0.9em;
 }
 
 #rate {

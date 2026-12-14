@@ -23,6 +23,8 @@
     </div>
     <div class="controls">
       <label>n = <input id="size" type="number" min="1" max="99" value="15"></label>
+      <label>Obstacles <input id="density" type="range" min="0" max="60" step="5" value="30"></label>
+      <span id="share"></span>
       <button id="create" type="button" title="Create a new random grid (key c)">Create</button>
       <button id="reset" type="button" title="Create a new random grid">Reset</button>
       <button id="back" type="button" title="Undo the last step (key ←)">Back</button>
@@ -37,7 +39,8 @@
       <svg id="grid" role="img" aria-label="The grid that is searched"></svg>
       <pre id="code" class="code"></pre>
     </div>
-    <p class="hint">Keys: <kbd>c</kbd> creates a new grid, <kbd>→</kbd> does the next step, <kbd>←</kbd> undoes
+    <p class="hint">The slider “Obstacles” sets how many of the cells are obstacles; when you let it go, a new
+    grid is created.  Keys: <kbd>c</kbd> creates a new grid, <kbd>→</kbd> does the next step, <kbd>←</kbd> undoes
     the last step, and <kbd>p</kbd> starts or pauses the search.  The code of the algorithms is shown in the
     figures of the
     <a href="https://github.com/karlstroetmann/Artificial-Intelligence/releases/download/lecture-notes/artificial-intelligence.pdf">lecture notes</a>

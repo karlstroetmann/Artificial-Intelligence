@@ -554,7 +554,55 @@ const Search = (() => {
     return { steps: rec.steps, path };
   }
 
-  /* A random grid of size n in which the goal can be reached from the start. */
+  /* A path from the start to the goal with as few obstacles on it as possible; it may pass through
+     obstacles.  Stepping into an obstacle costs 1, stepping into a free cell costs 0, and the cheapest path is
+     found by a breadth first search over the costs: bucket holds the cells whose cost is d.  The neighbours
+     are tried in a random order, so that different paths are found. */
+  function clearestPath(grid, random) {
+    const { size, wall } = grid;
+    const goal   = goalOf(grid);
+    const cost   = new Float64Array(size * size).fill(Infinity);
+    const parent = new Int32Array(size * size);
+    const moves  = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    cost[START] = 0;
+    let bucket = [START];
+    for (let d = 0; cost[goal] > d; d++) {
+      const next = [];
+      while (bucket.length > 0) {
+        const s = bucket.pop();
+        if (cost[s] < d) {
+          continue;                                  // s has been reached more cheaply
+        }
+        const [x, y] = xy(grid, s);
+        for (let k = moves.length - 1; k > 0; k--) {   // shuffle the moves
+          const j = Math.floor(random() * (k + 1));
+          [moves[k], moves[j]] = [moves[j], moves[k]];
+        }
+        for (const [dx, dy] of moves) {
+          const u = x + dx;
+          const v = y + dy;
+          const t = v * size + u;
+          if (0 <= u && u < size && 0 <= v && v < size && d + wall[t] < cost[t]) {
+            cost[t] = d + wall[t];
+            parent[t] = s;
+            (wall[t] ? next : bucket).push(t);
+          }
+        }
+      }
+      bucket = next;
+    }
+    const path = [goal];
+    while (path[path.length - 1] !== START) {
+      path.push(parent[path[path.length - 1]]);
+    }
+    return path;
+  }
+
+  /* A random grid of size n in which the goal can be reached from the start.  Every cell except the start
+     and the goal is an obstacle with the probability density.  If none of the first ATTEMPTS grids is
+     solvable, which happens when there are many obstacles, the obstacles on a path with as few of them as
+     possible are removed from the last grid. */
+  const ATTEMPTS = 20;
   function makeGrid(n, density = DENSITY, random = Math.random) {
     const size = n + 1;
     for (let attempt = 1; ; attempt++) {
@@ -565,13 +613,11 @@ const Search = (() => {
       const grid = { n, size, wall };
       wall[START] = 0;
       wall[goalOf(grid)] = 0;
-      if (attempt === 1000) {          // practically never: clear the top row and the right column
-        for (let k = 0; k < size; k++) {
-          wall[k] = 0;
-          wall[k * size + n] = 0;
+      const path = clearestPath(grid, random);
+      if (path.every(i => !wall[i]) || attempt === ATTEMPTS) {
+        for (const i of path) {
+          wall[i] = 0;
         }
-      }
-      if (run(grid, 'bfs-queue').path) {
         return grid;
       }
     }
@@ -591,6 +637,8 @@ if (typeof document !== 'undefined') {
     const board    = document.getElementById('grid');
     const sizeBox  = document.getElementById('size');
     const speedBox = document.getElementById('speed');
+    const densityBox = document.getElementById('density');
+    const share    = document.getElementById('share');
     const choice   = document.getElementById('algorithm');
     const status   = document.getElementById('status');
     const legend   = document.getElementById('legend');
@@ -906,7 +954,7 @@ def dl_search(Path, goal, next_states, limit, heuristic):
         status.textContent = `Please enter a whole number n with 1 ≤ n ≤ ${MAX_N}.`;
         return;
       }
-      grid = Search.makeGrid(n);
+      grid = Search.makeGrid(n, density());
       draw();
       start();
     }
@@ -960,6 +1008,12 @@ def dl_search(Path, goal, next_states, limit, heuristic):
 
     function showRate() {
       rate.textContent = `${stepsPerSecond()} steps/s`;
+    }
+
+    const density = () => Number(densityBox.value) / 100;
+
+    function showShare() {
+      share.textContent = `${densityBox.value}%`;
     }
 
     function pause() {
@@ -1021,13 +1075,19 @@ def dl_search(Path, goal, next_states, limit, heuristic):
       choice.blur();                                 // the arrow keys should step again
     });
     speedBox.addEventListener('input', showRate);
+    densityBox.addEventListener('input', showShare);
+    densityBox.addEventListener('change', create);
 
     const KEYS = { ArrowRight: 'step', ArrowLeft: 'back', p: 'play', P: 'play', c: 'create', C: 'create' };
     document.addEventListener('keydown', event => {
       if (event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
-      if (event.target.tagName === 'INPUT' || event.target.tagName === 'SELECT') {
+      // In a text field or a list, the keys are typed.  On a slider, which keeps the focus after it has been
+      // moved, the keys keep their meaning; the arrow keys up and down still move the slider.
+      const typing = event.target.tagName === 'SELECT'
+                     || (event.target.tagName === 'INPUT' && event.target.type !== 'range');
+      if (typing) {
         if (event.target === sizeBox && event.key === 'Enter') {
           create();
         }
@@ -1041,6 +1101,7 @@ def dl_search(Path, goal, next_states, limit, heuristic):
     });
 
     showRate();
+    showShare();
     showCode(choice.value);
     create();
   })();
