@@ -710,7 +710,7 @@ implementation uses two methods from the class \texttt{deque}:
 \item Line 4 initializes the $\texttt{Frontier}$ as a double-ended queue that contains the state \texttt{start}.
 \item In line 7 we remove the oldest element in the queue $\texttt{Frontier}$, which is supposed to be at the
       left end of the queue.  This is achieved via the method \texttt{popleft}.
-\item In line 14 we add the states that have not been encountered previously at the right end of the queue
+\item In line 13 we add the states that have not been encountered previously at the right end of the queue
       \texttt{Frontier} using the method \texttt{append}.
 \end{enumerate}
 Additionally, we have used the fact that the information contained in the set $\texttt{Visited}$ is already
