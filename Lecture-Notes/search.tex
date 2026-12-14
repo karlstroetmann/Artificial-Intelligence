@@ -1632,7 +1632,7 @@ $\texttt{heuristic}$.  The details of the implementation are as follows:
       \\[0.2cm] 
       i.e.~\texttt{estimate} is the estimated distance between this \texttt{state} and \texttt{goal} and hence
       an estimate of the number of steps needed to complete \texttt{Path} into a solution.  This ensures
-      that the path whose last state is nearest to the \texttt{goal} is at the beginning of the set
+      that the path whose last state is nearest to the \texttt{goal} is at the beginning of the list
       \texttt{PrioQueue}. 
 \item As long as \texttt{PrioQueue} is not empty, we take the \texttt{Path} from the top of this
       priority queue and remove it from the queue.  This is then the path with the highest priority.
