@@ -1885,10 +1885,12 @@ search shown in \myFig{Bidirectional-BFS.ipynb} relates to breadth first search 
 The only new idea is that we alternate between the $\mathrm{A}^*$ search starting from $\texttt{start}$ and the
 $\mathrm{A}^*$ search starting from $\texttt{goal}$ depending on the estimated total distance:
 \begin{enumerate}[(a)]
-\item As long as the search starting from $\texttt{start}$ is more promising, we remove states from
-      \texttt{FrontierA}.
+\item As long as the search starting from $\texttt{start}$ is at least as promising as the search starting
+      from $\texttt{goal}$, i.e.~as long as $\texttt{a} \leq \texttt{b}$, we remove paths from
+      \texttt{PrioQueueA}.
 \item Once the total estimated distance of a path starting from $\texttt{goal}$ is less than the best total
-      estimated distance of a path starting from $\texttt{start}$, we switch and remove states from $\texttt{FrontierB}$.
+      estimated distance of a path starting from $\texttt{start}$, we switch and remove paths from
+      \texttt{PrioQueueB}.
 \end{enumerate}
 There is one more twist, as the computation of the priority is a bit more involved.  This is necessary to
 guarantee that the shortest path is computed.
