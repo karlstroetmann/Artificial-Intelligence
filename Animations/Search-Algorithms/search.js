@@ -332,10 +332,7 @@ const Search = (() => {
       clear(rec);
       rec.set(START, FRONTIER);
       rec.step({ state: START, depth: 0, limit, first: true });
-      if (limit === 1) {
-        continue;                                    // dls returns at once, since len(Path) == limit
-      }
-      const result = recursive(grid, next, rec, (ns, length) => length === limit ? 'leaf' : 'go',
+      const result = recursive(grid, next, rec, (ns, length) => length - 1 === limit ? 'leaf' : 'go',
                                (state, depth) => ({ state, depth, limit }));
       if (Array.isArray(result)) {
         return rec.found(result, { limit });
@@ -709,7 +706,7 @@ def dfs(state, goal, next_states, Path, PathSet):
 def dls(state, goal, next_states, Path, limit):
     if state == goal:
         return Path
-    if len(Path) == limit:
+    if len(Path) - 1 == limit:
         return None
     for ns in next_states(state):
         if ns not in Path:

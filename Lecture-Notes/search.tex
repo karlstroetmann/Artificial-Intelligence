@@ -795,7 +795,7 @@ have to maintain the dictionary $\texttt{Parent}$.  Fortunately, we will
 be able to get rid of the dictionary $\texttt{Parent}$ when we develop a recursive implementation of depth first
 search in the following subsection. 
 
-However, there is also bad news: the solution that is found has a length of $17,510$ steps.  As the
+However, there is also bad news: the solution that is found has a length of 17,509 steps.  As the
 shortest path from $\texttt{start}$ to $\texttt{goal}$ has only 31 steps, the solution found by depth
 first search is very far from being optimal.
 
@@ -906,7 +906,7 @@ def search(start, goal, next_states):
 def dls(state, goal, next_states, Path, limit):
     if state == goal:
         return Path
-    if len(Path) == limit:
+    if len(Path) - 1 == limit:
         return None
     for ns in next_states(state):
         if ns not in Path:
@@ -941,7 +941,7 @@ However, when we run this program to solve the $3 \times 3$ sliding puzzle, the 
 about 7 minutes.  There are two reasons for the long computation time:
 \begin{enumerate}
 \item First, it is quite wasteful to run the search for a depth limit of $1$, $2$, $3$, $\cdots$ all the way up
-      to $32$.  Essentially, all the computations done with a limit less than $32$ are wasted. However,
+      to $31$.  Essentially, all the computations done with a limit less than $31$ are wasted. However,
       this process is not as wasteful as we might first expect.  To see this, assume that the number of states
       reached is doubled\footnote{
         When we run breadth first search for the sliding puzzle, we can observe that at least at the beginning
@@ -964,13 +964,13 @@ about 7 minutes.  There are two reasons for the long computation time:
       this section tries all of these paths and hence needs a large amount of time.
 \end{enumerate}
 To check what is really going on, we can change the initial value of $\texttt{limit}$ that is set to $1$ in
-line 2 of \myFig{Iterative-Deepening.ipynb}.  If we set this value to $31$, which is one less than the
+line 2 of \myFig{Iterative-Deepening.ipynb}.  If we set this value to $30$, which is one less than the
 value that is needed, the program needs about 5 minutes to compute the solution.  However, if this value is set to
-$32$, then the program is able to find the solution in less than two minutes.  The reason is that in the case that 
-$\texttt{limit}$ has the value $31$, the program has to check all possible lists $\texttt{Path}$ that have a
-length of at most $31$.  Unfortunately, there is no such list, so all possible states that have a distance of
-at most $30$ from $\texttt{start}$ have to be explored. However, if $\texttt{limit}$ has the value $32$, it is sufficient to find any
-$\texttt{Path}$ of length $32$ that leads to the $\texttt{goal}$ and if that $\texttt{Path}$ has been found, the
+$31$, then the program is able to find the solution in less than two minutes.  The reason is that in the case that 
+$\texttt{limit}$ has the value $30$, the program has to check all possible paths that have a
+length of at most $30$.  Unfortunately, none of them leads to $\texttt{goal}$, so all possible states that have a distance of
+at most $30$ from $\texttt{start}$ have to be explored. However, if $\texttt{limit}$ has the value $31$, it is sufficient to find any
+$\texttt{Path}$ of length $31$ that leads to the $\texttt{goal}$ and if that $\texttt{Path}$ has been found, the
 program can return immediately.  The following exercise digs deeper into this observation.
 
 \exercise
