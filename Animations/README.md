@@ -28,3 +28,9 @@ Then the animations can be opened at `http://127.0.0.1:8000/`.
 
 The rules of the puzzle are contained in the object `Rules` in `Three-Thieves/three-thieves.js`.  They do not
 depend on the browser and can be tested with Node.js, e.g. `const Rules = require('./three-thieves.js')`.
+
+## The Missionaries and Cannibals Puzzle
+
+The rules of the puzzle are contained in the object `Rules` in `Missionaries/missionaries.js`.  They give the
+same state graph as the function `next_states` in Figure 2.2 of the lecture notes and in the notebook
+`Python/Chapter-01/01-Missionaries.ipynb`.
