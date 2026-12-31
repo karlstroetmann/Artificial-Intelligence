@@ -10,6 +10,7 @@ conda install -y -c conda-forge pandas scipy
 conda install -y -c conda-forge autograd memory_profiler chess
 conda install -y -c conda-forge pytorch torchvision
 pip install ply
+pip install regex
 pip install mypy
 pip install nb-mypy
 pip install z3-solver
