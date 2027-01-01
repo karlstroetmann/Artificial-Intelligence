@@ -372,11 +372,11 @@ variables in $V$ are all different.
                  xleftmargin   = 0.8cm,
                  xrightmargin  = 0.8cm,
                ]{python3}
-def allDifferent(Variables: set[str]) -> set[str]:
-    return { f'{x} != {y}' for x in Variables
-                           for y in Variables 
-                           if x < y 
-           }
+    def allDifferent(Variables: set[str]) -> set[str]:
+        return { f'{x} != {y}' for x in Variables
+                               for y in Variables 
+                               if x < y 
+               }
 \end{minted}
 For example, using the function \texttt{allDifferent}, we can express the fact that the five houses are painted
 in different colours via the formula

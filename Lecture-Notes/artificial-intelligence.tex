@@ -170,6 +170,21 @@
     xrightmargin  = 0.8cm,
 } 
 
+% The package fvextra, which is used by minted, draws the line number of a listing first and the background
+% of the line afterwards.  As our line numbers are inside of the background, they would be hidden.
+% Therefore, we draw the line number after the background.  Furthermore, the line number is shifted by 0.1cm
+% to the right, so that numbers with two digits fit into the background.  TeX4ht, which creates the EPUB,
+% needs the original order, because there the line number has to precede the line in the text.
+\makeatletter
+\ifdefined\HCode\else
+  \newcommand{\numberPatchFailed}{\PackageError{artificial-intelligence}{Cannot patch the line numbers of fvextra}{}}
+  \patchcmd{\FV@ListProcessLine@NoBreak}{\FV@LeftListNumber}{}{}{\numberPatchFailed}
+  \patchcmd{\FV@ListProcessLine@NoBreak}{\FV@RightListNumber}{\FV@RightListNumber\kern-\linewidth
+    \ifx\FV@LeftListNumber\relax\else\kern0.1cm\FV@LeftListNumber\kern-0.1cm\fi\kern\linewidth}{}{\numberPatchFailed}
+  \fvset{breaklines=false} % this is the default, but fvextra only uses the patched macro after this command
+\fi
+\makeatother
+
 \newcounter{exercise}
 
 \newcommand{\EquationSummary}[1]{%
