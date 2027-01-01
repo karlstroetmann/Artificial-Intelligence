@@ -1,0 +1,1210 @@
+\chapter{Searching for Similar Questions \label{chapter:question-search}}
+Web sites like \href{https://www.quora.com}{Quora} contain hundreds of thousands of questions.  Before you ask a new question, you want to know whether
+somebody has already asked it.  If we just search for the same words, we will miss many questions, because the same question can be asked with different
+words.  For example, the questions \textsl{``How can I learn to program?''} and \textsl{``How can I learn how to write code?''} have the same meaning,
+although the words \textsl{``program''} and \textsl{``code''} are different.
+
+In this chapter we develop a small search engine that is able to find questions with a similar meaning.  The idea is to represent every question by a
+vector, such that questions with a similar meaning have similar vectors.  These vectors are computed by a neural network.  This network is much simpler
+than the network from Chapter \ref{chapter:neural-networks}, because it has just a single layer.  It is trained with about $120\,000$ pairs of questions
+that have the same meaning.  On a personal computer, this training takes less than ten seconds.
+
+This chapter assumes that you know logistic regression from Chapter \ref{chapter:classification} and the neural network from Chapter
+\ref{chapter:neural-networks}.  Everything else is explained here.  The chapter is organized as follows.
+\begin{enumerate}
+\item We define what a \blue{search engine} for questions is.
+\item A neural network works with numbers instead of words.  Therefore, we discuss \blue{byte pair encoding}, which is an algorithm that splits a text into
+      small pieces.  These pieces are called \blue{tokens}, and every token has a number.
+\item We define how the vector of a question is computed from its tokens and how two vectors are compared.
+\item We \blue{train} the network.  To this end, we introduce the function \blue{softmax}, which turns arbitrary numbers into probabilities, and the
+      \blue{cross entropy}, which measures the quality of these probabilities.
+\item We use the trained network to \blue{search} for questions.
+\item We measure how good the search is and compare it with a search that does not use a neural network.
+\item Finally, we inspect what the network has learned about the tokens and discuss the limits of our approach.
+\end{enumerate}
+The programs that are discussed in this chapter are available as the following two notebooks:
+\\[0.2cm]
+\hspace*{1.3cm}
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-10/01-Byte-Pair-Encoding.ipynb}{Artificial-Intelligence/Python/Chapter-10/01-Byte-Pair-Encoding.ipynb},
+\\[0.2cm]
+\hspace*{1.3cm}
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-10/02-Question-Search.ipynb}{Artificial-Intelligence/Python/Chapter-10/02-Question-Search.ipynb}.
+
+\vspace*{0.3cm}
+\noindent
+\textbf{Conventions.}  In this chapter, we use the following conventions.
+\begin{enumerate}
+\item Italic letters like $v$ and $d$ denote numbers, bold letters like $\mathbf{a}$ denote vectors, and capital letters like $E$ denote matrices.  A
+      capital letter with a single index, like $E_t$, denotes a \blue{row} of a matrix.  Hence, $E_t$ is a vector and not a matrix.  Calligraphic letters like
+      $\mathcal{T}$ denote sets, lists, and tuples.  The letters $q$ and $r$ denote questions.
+\item As in \textsl{Python}, we start counting with $0$.  Hence, the first row of a matrix has the index $0$.
+\item Table \ref{tab:qs-variables} on page \pageref{tab:qs-variables} lists all variables of this chapter.  It is meant for looking up the meaning of a
+      variable later.
+\end{enumerate}
+
+\section{The Problem \label{sec:qs-problem}}
+We do not work with words but with \blue{tokens}.  For the moment, you can think of a token as a word.  In Section \ref{sec:qs-bpe} we will see what tokens
+really are.  The number of different tokens is called $v$.  The tokens are numbered from $0$ to $v-1$, and the number of a token is called its
+\blue{token ID}. \index{token ID}  The set of all token IDs is
+\\[0.2cm]
+\hspace*{1.3cm}
+$\mathcal{T} := \{0, 1, \cdots, v-1\}$.
+\\[0.2cm]
+A \blue{question} is a list $q = [t_0, t_1, \cdots, t_{k-1}]$ of token IDs.  Here, $k$ is the number of tokens of the question, and $t_i \in \mathcal{T}$ is the
+token at position $i$.  Different questions can have different lengths, but every question has at least one token.  The set of all questions is
+\\[0.2cm]
+\hspace*{1.3cm}
+$\mathcal{T}^+ := \bigl\{ [t_0, \cdots, t_{k-1}] \mid k \geq 1 \mbox{ and } t_i \in \mathcal{T} \mbox{ for all } i \in \{0, \cdots, k-1\} \bigr\}$.
+
+\begin{Definition}[Search Engine\label{def:search-engine}]
+  A \blue{search engine} \index{search engine} for questions is a triple
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  $\mathcal{S} = \langle v, \mathcal{C}, \mathtt{sim} \rangle$
+  \\[0.2cm]
+  where the components are as follows:
+  \begin{enumerate}
+  \item $v$ is a positive natural number.  It is the number of different tokens, i.e.~we have $\mathcal{T} = \{0, \cdots, v-1\}$.
+  \item $\mathcal{C} = [r_0, r_1, \cdots, r_{N-1}]$ is a list of $N$ questions, i.e.~we have $r_j \in \mathcal{T}^+$ for all $j \in \{0, \cdots, N-1\}$.  This list
+        is called the \blue{collection}. \index{collection of questions}
+  \item $\mathtt{sim}$ is a function with the signature
+        \\[0.2cm]
+        \hspace*{1.3cm}
+        $\mathtt{sim}: \mathcal{T}^+ \times \mathcal{T}^+ \rightarrow \mathbb{R}$.
+        \\[0.2cm]
+        It is called the \blue{similarity function}. \index{similarity function}
+  \end{enumerate}
+  Given a question $q \in \mathcal{T}^+$ and a number $l \in \{1, \cdots, N\}$, the \blue{result of the search} is the list of those $l$ questions $r_j$ from the
+  collection that have the biggest values $\mathtt{sim}(q, r_j)$.  This list is sorted, so that the question with the biggest value is the first
+  one.  \eoxs
+\end{Definition}
+
+\noindent
+The similarity function should have the following property:  The closer the meanings of the questions $q$ and $r$ are, the bigger is the number
+$\mathtt{sim}(q, r)$.  The collection is given and searching for the biggest values is easy.  Hence, the only difficult problem is to find a good
+similarity function.
+
+\example
+We will use the following small example in this chapter.  There are $v = 7$ tokens:
+\begin{center}
+\begin{tabular}{|r|c|c|c|c|c|c|c|}
+\hline
+token ID & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ \\
+\hline
+token    & \textsl{cook} & \textsl{fast} & \textsl{learn} & \textsl{python} & \textsl{quickly} & \textsl{rice} & \textsl{study} \\
+\hline
+\end{tabular}
+\end{center}
+In order to keep the example small, we shorten the questions, i.e.~we write \textsl{``learn python quickly''} instead of \textsl{``How can I learn Python
+quickly?''}.  The collection $\mathcal{C} = [r_0, r_1]$ consists of the following two questions:
+\\[0.2cm]
+\hspace*{1.3cm}
+\begin{tabular}[t]{lcll}
+$r_0$ & $=$ & $[6, 3, 1]$, & i.e.~\textsl{``study python fast''}, \\
+$r_1$ & $=$ & $[0, 5, 4]$, & i.e.~\textsl{``cook rice quickly''}.
+\end{tabular}
+\\[0.2cm]
+Now we search for the question $q = [2, 3, 4]$, i.e.~for \textsl{``learn python quickly''}.  A first idea is to define $\mathtt{sim}(q, r)$ as the number of
+tokens that occur both in $q$ and in $r$.  Then we have the following:
+\begin{enumerate}
+\item The questions $q$ and $r_0$ have only the token \textsl{``python''} in common.  Hence, we have $\mathtt{sim}(q, r_0) = 1$.
+\item The questions $q$ and $r_1$ have only the token \textsl{``quickly''} in common.  Hence, we have $\mathtt{sim}(q, r_1) = 1$.
+\end{enumerate}
+Therefore, this similarity function is not able to tell which question is the better answer, although $q$ and $r_0$ have the same meaning.  In order to do
+better, the function has to know that \textsl{``learn''} is similar to \textsl{``study''} and that \textsl{``quickly''} is similar to \textsl{``fast''}.  Our
+neural network will learn this from examples.  \eox
+
+\section{Byte Pair Encoding \label{sec:qs-bpe}}
+In this section we discuss how a text is split into tokens.  There are two obvious solutions, but both of them have a
+serious drawback.
+\begin{enumerate}
+\item If every \blue{word} is a token, then the number $v$ of different tokens is huge.  Furthermore, the network cannot deal
+      with words that did not occur in the texts that it has been trained with.
+\item If every \blue{character} is a token, then an English text has only a few different tokens:  The novel
+      \textsl{Moby Dick} contains just $80$ different characters.  Furthermore, every word that is composed of these
+      characters can be represented, even if it did not occur in the training data.  However, a single character has no
+      meaning of its own.  Therefore, the vector of a character would not tell us anything about the meaning of a question.
+      Besides, there are more than $100\,000$ Unicode characters.  We will discuss in
+      Section \ref{sec:qs-texts} how to deal with texts that contain arbitrary characters.
+\end{enumerate}
+\href{https://en.wikipedia.org/wiki/Byte-pair_encoding}{Byte pair encoding} \index{byte pair encoding} is a compromise:
+Frequent words are a single token, while rare words are composed of several tokens.  Its use for splitting words was
+proposed by Sennrich, Haddow, and Birch \cite{sennrich:2016}.
+
+Byte pair encoding consists of two parts.  In the first part, a list of \blue{merge rules} is learned from a collection of texts.  This is done only once.
+In the second part, these rules are used to split an arbitrary text into tokens.
+
+\subsection{Learning Merge Rules}
+We represent a word as a tuple of \blue{symbols}, where a symbol is a non-empty string.  Initially, every symbol
+is a single character.  For example, the word \textsl{``low''} is represented as the tuple
+$(\texttt{'l'}, \texttt{'o'}, \texttt{'w'})$.  A \blue{merge rule} \index{merge rule} is a pair of symbols.  For example, the merge rule
+$(\texttt{'l'}, \texttt{'o'})$ says that the two symbols \texttt{'l'} and \texttt{'o'} have to be replaced by the single symbol \texttt{'lo'} whenever
+\texttt{'l'} is immediately followed by \texttt{'o'}.  If this rule is applied to the word $(\texttt{'l'}, \texttt{'o'}, \texttt{'w'})$, the result is
+$(\texttt{'lo'}, \texttt{'w'})$.
+
+The merge rules are learned from a collection of texts, which is called the \blue{corpus}. \index{corpus}  In order to learn a merge rule, we perform the
+following three steps:
+\begin{enumerate}
+\item Count how often every pair of adjacent symbols occurs in the corpus.
+\item Choose the pair that occurs most often.  This pair is the next merge rule.
+\item Apply this rule to all words of the corpus.
+\end{enumerate}
+These steps are repeated until we have as many merge rules as we want.
+
+\example
+The following corpus is taken from the paper by Sennrich et al.~\cite{sennrich:2016}.  The word
+\textsl{``low''} occurs five times, \textsl{``lower''} occurs twice, \textsl{``newest''} occurs six times, and \textsl{``widest''} occurs three
+times.  The pair $(\texttt{'e'}, \texttt{'s'})$ occurs once in \textsl{``newest''} and once in \textsl{``widest''}.  Therefore, it
+occurs $6 + 3 = 9$ times in the corpus.  The pair $(\texttt{'s'}, \texttt{'t'})$ occurs $9$ times, too, while all other
+pairs are less frequent.  If several pairs have the highest count, we choose the pair that has been found
+first.  Hence, the first merge rule is $(\texttt{'e'}, \texttt{'s'})$.  Table \ref{tab:qs-merge-rules} shows
+the first seven merge rules and how the corpus changes when these rules are applied one after the other.  The column \textsl{count} shows how often the
+pair occurs in the corpus.  The numbers in parentheses show how often a word occurs in the corpus.  The
+symbols of a word are separated by spaces.  The column \textsl{rank} numbers the merge rules in the order in which they are found.  The rank will be needed
+in the next subsection.
+
+\begin{table}[!ht]
+  \centering
+  \begin{tabular}{|r|l|r|l|l|l|l|}
+  \hline
+  rank & merge rule & count & \textsl{low} (5) & \textsl{lower} (2) & \textsl{newest} (6) & \textsl{widest} (3) \\
+  \hline
+  \hline
+    &                                   &   & \texttt{l o w} & \texttt{l o w e r} & \texttt{n e w e s t} & \texttt{w i d e s t} \\
+  \hline
+  0 & $(\texttt{'e'}, \texttt{'s'})$    & 9 & \texttt{l o w} & \texttt{l o w e r} & \texttt{n e w es t}  & \texttt{w i d es t}  \\
+  \hline
+  1 & $(\texttt{'es'}, \texttt{'t'})$   & 9 & \texttt{l o w} & \texttt{l o w e r} & \texttt{n e w est}   & \texttt{w i d est}   \\
+  \hline
+  2 & $(\texttt{'l'}, \texttt{'o'})$    & 7 & \texttt{lo w}  & \texttt{lo w e r}  & \texttt{n e w est}   & \texttt{w i d est}   \\
+  \hline
+  3 & $(\texttt{'lo'}, \texttt{'w'})$   & 7 & \texttt{low}   & \texttt{low e r}   & \texttt{n e w est}   & \texttt{w i d est}   \\
+  \hline
+  4 & $(\texttt{'n'}, \texttt{'e'})$    & 6 & \texttt{low}   & \texttt{low e r}   & \texttt{ne w est}    & \texttt{w i d est}   \\
+  \hline
+  5 & $(\texttt{'ne'}, \texttt{'w'})$   & 6 & \texttt{low}   & \texttt{low e r}   & \texttt{new est}     & \texttt{w i d est}   \\
+  \hline
+  6 & $(\texttt{'new'}, \texttt{'est'})$ & 6 & \texttt{low}  & \texttt{low e r}   & \texttt{newest}      & \texttt{w i d est}   \\
+  \hline
+  \end{tabular}
+  \caption{Learning seven merge rules from a small corpus.}
+  \label{tab:qs-merge-rules}
+\end{table}
+
+In the end, the frequent words \textsl{``low''} and \textsl{``newest''} are single symbols, while the rare words
+\textsl{``lower''} and \textsl{``widest''} are still composed of several symbols.  \eox
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \small,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.3cm,
+              ]{python3}
+    Symbol = str
+    Word   = tuple[Symbol, ...]
+    Pair   = tuple[Symbol, Symbol]
+
+    def merge_pair(word: Word, pair: Pair) -> Word:
+        Result: list[Symbol] = []
+        i = 0
+        while i < len(word):
+            if word[i:i+2] == pair:
+                Result.append(word[i] + word[i+1])
+                i += 2
+            else:
+                Result.append(word[i])
+                i += 1
+        return tuple(Result)
+
+    WordCounts = dict[Word, int]
+
+    def count_pairs(Words: WordCounts) -> dict[Pair, int]:
+        Counts: dict[Pair, int] = {}
+        for word, n in Words.items():
+            for i in range(len(word) - 1):
+                pair         = (word[i], word[i+1])
+                Counts[pair] = Counts.get(pair, 0) + n
+        return Counts
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Merging and counting pairs of symbols.}
+\label{fig:qs-bpe-merge}
+\end{figure}
+
+\noindent
+Figure \ref{fig:qs-bpe-merge} on page \pageref{fig:qs-bpe-merge} shows the first part of the implementation.  A \texttt{Symbol} is a string, a \texttt{Word} is
+a tuple of symbols, and a \texttt{Pair} consists of two symbols.
+\begin{enumerate}
+\item The function \texttt{merge\_pair} has two arguments:  \texttt{word} is a tuple of symbols and \texttt{pair} is a merge rule.  The function
+      returns the word that results from applying this merge rule to \texttt{word}.
+      \begin{itemize}
+      \item The list \texttt{Result} collects the symbols of the new word.
+      \item The variable \texttt{i} is the index of the next symbol of \texttt{word} that has to be processed.
+      \item The expression \texttt{word[i:i+2]} is the tuple of the symbols with the indices $\texttt{i}$ and $\texttt{i}+1$.  If this tuple is
+            equal to \texttt{pair}, both symbols are replaced by a single symbol, and \texttt{i} is increased by $2$, because two symbols have been processed.
+            Otherwise, the symbol with the index \texttt{i} is copied, and \texttt{i} is increased by $1$.
+      \end{itemize}
+\item The corpus is represented by a dictionary of type \texttt{WordCounts}.  It maps every word to the number of
+      its occurrences.  Therefore, a word that occurs many times has to be processed only once.
+\item The function \texttt{count\_pairs} takes the corpus \texttt{Words} and returns the dictionary \texttt{Counts}, which maps every pair of adjacent
+      symbols to the number of its occurrences in the corpus.
+      \begin{itemize}
+      \item In the outer loop, \texttt{word} is a word of the corpus and \texttt{n} is the number of its occurrences.
+      \item In the inner loop, \texttt{i} is the index of a symbol in \texttt{word}, and \texttt{pair} consists of this symbol and the next one.
+      \item As \texttt{word} occurs \texttt{n} times, the count of \texttt{pair} is increased by \texttt{n}.  The old count is given by the expression
+            \texttt{Counts.get(pair,~0)}, which is $0$ if \texttt{pair} has not been found before.
+      \end{itemize}
+\end{enumerate}
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \small,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.3cm,
+              ]{python3}
+    def most_frequent(Counts: dict[Pair, int]) -> Pair:
+        return max(Counts, key=lambda pair: Counts[pair])
+
+    def merge_everywhere(Words: WordCounts, pair: Pair) -> WordCounts:
+        return { merge_pair(word, pair): n  for word, n in Words.items() }
+
+    def learn_rules(Words: WordCounts, k: int) -> list[Pair]:
+        Rules: list[Pair] = []
+        for _ in range(k):
+            Counts = count_pairs(Words)
+            if Counts == {}:  # every word consists of a single symbol
+                break         # so there is nothing left to merge
+            pair  = most_frequent(Counts)
+            Words = merge_everywhere(Words, pair)
+            Rules.append(pair)
+        return Rules
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Learning merge rules.}
+\label{fig:qs-bpe-learn}
+\end{figure}
+
+\noindent
+Figure \ref{fig:qs-bpe-learn} on page \pageref{fig:qs-bpe-learn} shows how the merge rules are learned.
+\begin{enumerate}
+\item The function \texttt{most\_frequent} takes the dictionary \texttt{Counts}, which has been computed by the function
+      \texttt{count\_pairs}, and returns the pair with the highest count.
+\item The function \texttt{merge\_everywhere} applies the merge rule \texttt{pair} to all words of the corpus \texttt{Words} and returns the new corpus.
+\item The function \texttt{learn\_rules} has two arguments:  \texttt{Words} is the corpus and \texttt{k} is the number of merge rules that are to be learned.
+      The list \texttt{Rules} collects these rules in the order in which they are found.  The loop performs the three steps that have been discussed above.
+      It is left early if every word consists of just a single symbol, because then there is nothing left to merge.
+\end{enumerate}
+\FloatBarrier
+
+\subsection{Splitting a Word into Tokens}
+In order to split a given word into tokens, we start with single characters and then apply the merge rules
+\blue{in the order in which they have been learned}.  The symbols that remain at the end are the tokens.
+
+\example
+The word \textsl{``lowest''} does not occur in the corpus shown above.  Using the merge rules from Table
+\ref{tab:qs-merge-rules} we get the following:
+\\[0.2cm]
+\hspace*{1.3cm}
+$\texttt{l o w e s t} \;\rightarrow\; \texttt{l o w es t} \;\rightarrow\; \texttt{l o w est} \;\rightarrow\;
+ \texttt{lo w est} \;\rightarrow\; \texttt{low est}$.
+\\[0.2cm]
+These four steps use the merge rules with the ranks $0$, $1$, $2$, and $3$.
+Hence, the unknown word \textsl{``lowest''} is composed of the two meaningful parts \textsl{``low''} and \textsl{``est''}. \eox
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \small,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.3cm,
+              ]{python3}
+    def get_pairs(word: Word) -> set[Pair]:
+        n = len(word)
+        return { (word[i], word[i+1]) for i in range(n - 1) }
+
+    RankTable = dict[Pair, int]
+
+    def compute_ranks(Rules: list[Pair]) -> RankTable:
+        return { pair: rank for rank, pair in enumerate(Rules) }
+
+    def best_pair(word: Word, Ranks: RankTable) -> Pair | None:
+        Candidates = { pair for pair in get_pairs(word) if pair in Ranks }
+        return min(Candidates, key=lambda pair: Ranks[pair], default=None)
+
+    def bpe(word: Word, Ranks: RankTable) -> Word:
+        while pair := best_pair(word, Ranks):
+            word = merge_pair(word, pair)
+        return word
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Splitting a word into tokens.}
+\label{fig:qs-bpe-apply}
+\end{figure}
+
+\noindent
+The language model \textsc{Gpt}-2 uses $50\,000$ merge rules, but only a few of them are applicable to a given word.  Therefore, it would
+be inefficient to try all rules one after the other.  The implementation that is shown in Figure
+\ref{fig:qs-bpe-apply} on page \pageref{fig:qs-bpe-apply} starts from the pairs that occur in the word.
+\begin{enumerate}
+\item The function \texttt{get\_pairs} computes the set of all pairs of adjacent symbols of \texttt{word}.  The variable \texttt{n} is the number of symbols of
+      \texttt{word}, and \texttt{i} is the index of the first symbol of a pair.
+\item The \blue{rank} of a merge rule is its index in the list of all merge rules.  The function
+      \texttt{compute\_ranks} takes the list \texttt{Rules} and returns a dictionary of type \texttt{RankTable} that maps every merge rule to its rank.
+\item The function \texttt{best\_pair} returns the pair in \texttt{word} that has to be merged next.  The argument \texttt{Ranks} is the dictionary that has
+      been computed by \texttt{compute\_ranks}.  The set \texttt{Candidates} contains those pairs of \texttt{word} that are merge rules.  As
+      the rules have to be applied in the order in which they have been learned, the function returns the candidate with the smallest rank.
+      If there is no candidate, the function returns \texttt{None}.
+\item The function \texttt{bpe} merges pairs until no merge rule is applicable.  The operator \texttt{:=} assigns
+      the result of \texttt{best\_pair} to the variable \texttt{pair}.  The loop terminates when this result is
+      \texttt{None}.
+\end{enumerate}
+\FloatBarrier
+
+\subsection{From Words to Texts \label{sec:qs-texts}}
+Two problems remain to be solved before byte pair encoding can be applied to an arbitrary text.
+\begin{enumerate}
+\item There are more than $100\,000$ different
+      \href{https://en.wikipedia.org/wiki/Unicode}{Unicode} characters.  If every character were a symbol of its own, our
+      vocabulary would either be huge or it would be incomplete.  Therefore, the text is encoded in
+      \href{https://en.wikipedia.org/wiki/UTF-8}{\textsc{Utf}-8} first.  In this encoding, every character is
+      represented by one to four bytes.  As there are only $256$ different bytes, $256$ initial symbols are
+      sufficient to represent every text.  This explains the name \textsl{byte} pair encoding.
+\item The text has to be split into words.  This is done with the help of a regular expression.  Every space is
+      attached to the beginning of the word that follows it.  Hence, the text \textsl{``the whale''} is split into the
+      words \texttt{'the'} and \texttt{'\textvisiblespace whale'}, where the symbol \texttt{\textvisiblespace} denotes a
+      space.  This way, the spaces do not need any tokens of their own and the original text can be reconstructed
+      from its tokens.
+\end{enumerate}
+The details are explained in the notebook
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-10/01-Byte-Pair-Encoding.ipynb}{01-Byte-Pair-Encoding.ipynb}.
+
+The vocabulary consists of all symbols that can occur as tokens.  These are the $256$ symbols
+that represent single bytes and one symbol for every merge rule.  We learn $2\,000$ merge rules from
+the questions that are used for the training of our network.  These questions are described in Section \ref{sec:qs-data}.  Therefore, the number of different tokens is
+\\[0.2cm]
+\hspace*{1.3cm}
+$v = 256 + 2\,000 = 2\,256$.
+\\[0.2cm]
+The first five merge rules are
+\\[0.2cm]
+\hspace*{1.3cm}
+$(\texttt{'\textvisiblespace'}, \texttt{'i'})$, \quad
+$(\texttt{'\textvisiblespace'}, \texttt{'t'})$, \quad
+$(\texttt{'\textvisiblespace'}, \texttt{'w'})$, \quad
+$(\texttt{'\textvisiblespace'}, \texttt{'a'})$, \quad
+$(\texttt{'a'}, \texttt{'t'})$.
+\\[0.2cm]
+Most of the words that are used in many questions are a single token.  For example, the question \textsl{``how can i learn programming quickly?''} is split into the following seven tokens:
+\\[0.2cm]
+\hspace*{1.3cm}
+\texttt{'\textvisiblespace how'}, \texttt{'\textvisiblespace can'}, \texttt{'\textvisiblespace i'}, \texttt{'\textvisiblespace learn'},
+\texttt{'\textvisiblespace programming'}, \texttt{'\textvisiblespace quickly'}, \texttt{'?'}
+\\[0.2cm]
+We convert all questions to lower case and put a space in front of the first word.  This way, a word is represented by the same token at the beginning and in the middle of a question.  Rare words consist of several tokens:  The word
+\textsl{``repair''} is split into \texttt{'\textvisiblespace rep'} and \texttt{'air'}.  In the following sections, we will use complete words as tokens in our examples, because this is easier to
+read.
+
+\exercise
+In the following corpus, the word \textsl{``hat''} occurs six times, \textsl{``that''} occurs five times, \textsl{``the''} occurs nine times,
+and \textsl{``then''} occurs four times.
+\begin{enumerate}[(a)]
+\item Compute the first four merge rules by hand.
+\item Use these merge rules to split the words \textsl{``heat''} and \textsl{``bath''} into tokens.
+\item The rule $(\texttt{'a'}, \texttt{'t'})$ is one of the rules that you should have found in part (a).  Why is this rule
+      not applied when the word \textsl{``bath''} is split?  \eox
+\end{enumerate}
+
+\section{From Questions to Vectors \label{sec:qs-vectors}}
+In this section, we define the similarity function that is computed by our neural network.  We proceed in three steps:  First, every token gets a vector.
+Then we combine the vectors of the tokens of a question into a single vector.  Finally, we compare the vectors of two questions.
+
+\subsection{The Vector of a Token \label{sec:qs-token}}
+Token IDs are just numbers without any meaning.  In our example, the tokens \textsl{``rice''} and \textsl{``study''} have the adjacent IDs $5$ and $6$, but this does not
+tell us that they are similar.  Therefore, every token $t \in \mathcal{T}$ is represented by a vector of $d$ real numbers.  This vector is called the
+\href{https://en.wikipedia.org/wiki/Word_embedding}{embedding} \index{embedding} of the token.  The number $d$ is called the \blue{dimension of the embedding}.
+\index{dimension of the embedding}  It is chosen before the training starts.  We will use $d = 128$.  The vectors of all tokens are the rows of a matrix
+\\[0.2cm]
+\hspace*{1.3cm}
+$E \in \mathbb{R}^{v \times d}$.
+\\[0.2cm]
+The letter $E$ is the first letter of the word \textsl{embedding}.  This matrix has one row for each of the $v$ tokens.  The row $E_t \in \mathbb{R}^d$ is the vector of
+the token $t$.
+
+Where do these numbers come from?  They are the weights of our neural network, and they are the only weights that this network has.  Hence, they are
+\blue{learned}:  Before the training starts, the matrix $E$ is filled with small random numbers, and during the training, these numbers are changed by gradient
+descent.  This is explained in Section \ref{sec:qs-training}.
+
+\example
+We continue the example with $v = 7$ tokens.  In order to be able to calculate by hand, we choose $d = 2$.  Furthermore, we do not use learned numbers but
+choose numbers that are easy to understand:  The first component of a vector tells us how much the token has to do with \blue{programming}, and the second component
+tells us how much it has to do with \blue{cooking}.
+\begin{center}
+\begin{tabular}{|r|l|c|c|}
+\hline
+$t$ & token            & programming & cooking \\
+\hline
+\hline
+$0$ & \textsl{cook}    & $0$ & $4$ \\
+\hline
+$1$ & \textsl{fast}    & $1$ & $2$ \\
+\hline
+$2$ & \textsl{learn}   & $3$ & $0$ \\
+\hline
+$3$ & \textsl{python}  & $5$ & $0$ \\
+\hline
+$4$ & \textsl{quickly} & $1$ & $1$ \\
+\hline
+$5$ & \textsl{rice}    & $1$ & $4$ \\
+\hline
+$6$ & \textsl{study}   & $3$ & $1$ \\
+\hline
+\end{tabular}
+\end{center}
+The numbers in this table are the matrix $E$.  For example, the vector of the token \textsl{``python''} is $E_3 = (5, 0)$.  In a network that has been trained, it is
+usually not possible to say what a single component means.  \eox
+
+\subsection{The Vector of a Question \label{sec:qs-embed}}
+A question consists of several tokens, and the number of tokens is different for different questions.  However, we want to represent every question by a
+\textbf{single} vector, and this vector should always have the same number of components.  The simplest solution is to compute the \blue{average} of the vectors
+of the tokens.  Afterwards, we divide this average by its length.  The reason for this second step is explained in the next subsection.
+
+The \blue{length} of a vector $\mathbf{x} \in \mathbb{R}^d$ is defined as $\|\mathbf{x}\| := \sqrt{\mathbf{x} \cdot \mathbf{x}}$.
+
+\begin{Definition}[\texttt{embed}\label{def:qs-embed}]
+  Let $E \in \mathbb{R}^{v \times d}$ be the matrix of the vectors of the tokens.  The function
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  $\mathtt{embed}: \mathcal{T}^+ \rightarrow \mathbb{R}^d$
+  \\[0.2cm]
+  maps a question $q = [t_0, \cdots, t_{k-1}]$ to a vector with $d$ components.  It is defined as
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  \colorbox{red}{\framebox{\colorbox{orange}{
+  $\ds \mathtt{embed}(q) := \frac{\mathbf{a}}{\|\mathbf{a}\|}$ \quad where \quad
+  $\ds \mathbf{a} := \frac{1}{k} \cdot \sum\limits_{i=0}^{k-1} E_{t_i}$.}}}
+  \\[0.2cm]
+  The vector $\mathbf{a} \in \mathbb{R}^d$ is the average of the vectors of the tokens of $q$.  If $\mathbf{a}$ is the zero vector, then we define
+  $\mathtt{embed}(q) := \mathbf{a}$.  \eoxs
+\end{Definition}
+
+\noindent
+If $\mathbf{a}$ is not the zero vector, then the vector $\mathtt{embed}(q)$ has the length $1$.  As the components of $E$ are learned real numbers, it practically never
+happens that $\mathbf{a}$ is the zero vector.
+
+\example
+The question $q = [2, 3, 4]$, i.e.~\textsl{``learn python quickly''}, has $k = 3$ tokens.  We have
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \mathbf{a} = \frac{1}{3} \cdot (E_2 + E_3 + E_4) = \frac{1}{3} \cdot \bigl((3, 0) + (5, 0) + (1, 1)\bigr) = \frac{1}{3} \cdot (9, 1) \approx (3, 0.333)$.
+\\[0.2cm]
+The length of this vector is $\|\mathbf{a}\| \approx \sqrt{3^2 + 0.333^2} \approx 3.018$.  Therefore, we have
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \mathtt{embed}(q) \approx \Bigl(\frac{3}{3.018}, \frac{0.333}{3.018}\Bigr) \approx (0.994, 0.110)$.
+\\[0.2cm]
+Similarly, we get the following vectors for the two questions of the collection:
+\\[0.2cm]
+\hspace*{1.3cm}
+\begin{tabular}[t]{ll}
+\textsl{``study python fast''}: & $\mathtt{embed}(r_0) \approx (0.949, 0.316)$, \\
+\textsl{``cook rice quickly''}: & $\mathtt{embed}(r_1) \approx (0.217, 0.976)$.
+\end{tabular}
+\\[0.2cm]
+Figure \ref{fig:qs-vectors} on page \pageref{fig:qs-vectors} shows these three vectors.  All of them have the length $1$.  The vectors of the two questions about programming point
+nearly in the same direction.  \eox
+
+\begin{figure}[!ht]
+\centering
+\definecolor{curveblue}{HTML}{257DE0}
+\definecolor{curveorange}{HTML}{F47230}
+\begin{tikzpicture}[x=5cm, y=5cm]
+  \draw[->] (0, 0) -- (1.15, 0) node[right] {programming};
+  \draw[->] (0, 0) -- (0, 1.12) node[above] {cooking};
+  \draw[gray!60] (1, 0) arc[start angle=0, end angle=90, radius=5cm];
+  \draw (1, 0.01) -- (1, -0.01) node[below, font=\small] {$1$};
+  \draw (0.01, 1) -- (-0.01, 1) node[left, font=\small] {$1$};
+  \node[below left, font=\small] at (0, 0) {$0$};
+  \draw[->, curveblue, line width=1.4pt] (0, 0) -- (0.994, 0.110);
+  \draw[->, curveblue, line width=1.4pt] (0, 0) -- (0.949, 0.316);
+  \draw[->, curveorange, line width=1.4pt, dashed] (0, 0) -- (0.217, 0.976);
+  \node[right] at (1.01, 0.115) {$\mathtt{embed}(q)$, \textsl{``learn python quickly''}};
+  \node[right] at (0.965, 0.325) {$\mathtt{embed}(r_0)$, \textsl{``study python fast''}};
+  \node[right] at (0.235, 1.01) {$\mathtt{embed}(r_1)$, \textsl{``cook rice quickly''}};
+\end{tikzpicture}
+\caption{The vectors of three questions.}
+\label{fig:qs-vectors}
+\end{figure}
+
+\noindent
+\textbf{Why is this a neural network?}  The computation of the vector $\mathbf{a}$ can be written as a layer of a neural network.  The input of this layer is a vector
+$\mathbf{x} \in \mathbb{R}^v$ that has one component for every token:  The component $x_t$ is the number of times that the token $t$ occurs in the question, divided by $k$.  Then we have
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \mathbf{a} = \sum\limits_{t=0}^{v-1} x_t \cdot E_t$, \quad and therefore \quad
+$\ds a_j = \sum\limits_{t=0}^{v-1} x_t \cdot E_{t,j}$ \quad for all $j \in \{0, \cdots, d-1\}$.
+\\[0.2cm]
+This is a layer with $d$ neurons.  The neuron with the index $j$ has the weight $E_{t,j}$ for the input $x_t$.  In contrast to the neurons in Chapter
+\ref{chapter:neural-networks}, these neurons have neither a bias nor an activation function.  As most of the $v$ components of $\mathbf{x}$ are $0$, our program does not compute
+the vector $\mathbf{x}$, but adds the rows of $E$ directly.
+
+For example, the question $[2, 3, 4]$ has the input vector $\mathbf{x} = \bigl(0, 0, \frac{1}{3}, \frac{1}{3}, \frac{1}{3}, 0, 0\bigr)$.
+
+\subsection{The Similarity of Two Questions \label{sec:qs-sim}}
+Two questions are similar if their vectors point in nearly the same direction.  The angle $\varphi$ between two vectors $\mathbf{x}$ and $\mathbf{y}$ satisfies the equation
+\\[0.2cm]
+\hspace*{1.3cm}
+$\mathbf{x} \cdot \mathbf{y} = \|\mathbf{x}\| \cdot \|\mathbf{y}\| \cdot \cos(\varphi)$.
+\\[0.2cm]
+If both vectors have the length $1$, then the dot product $\mathbf{x} \cdot \mathbf{y}$ is equal to $\cos(\varphi)$.  This is the reason why the function
+\texttt{embed} divides the vector $\mathbf{a}$ by its length:  Now the similarity can be computed as a dot product.
+
+\begin{Definition}[Similarity\label{def:qs-sim}]
+  The function $\mathtt{sim}: \mathcal{T}^+ \times \mathcal{T}^+ \rightarrow [-1, 1]$ is defined as
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  \colorbox{red}{\framebox{\colorbox{orange}{
+  $\mathtt{sim}(q, r) := \mathtt{embed}(q) \cdot \mathtt{embed}(r)$.}}}
+  \\[0.2cm]
+  This number is known as the \href{https://en.wikipedia.org/wiki/Cosine_similarity}{cosine similarity} \index{cosine similarity} of the average vectors of $q$ and $r$.  \eoxs
+\end{Definition}
+
+\noindent
+If both vectors point in the same direction, the similarity is $1$.  If they are orthogonal, it is $0$, and if they point in opposite directions, it is $-1$.
+
+\example
+We search for the question $q$, i.e.~\textsl{``learn python quickly''}, in our small collection.  We have
+\\[0.2cm]
+\hspace*{1.3cm}
+$
+\begin{array}{lclcl}
+  \mathtt{sim}(q, r_0) & \approx & 0.994 \cdot 0.949 + 0.110 \cdot 0.316 & \approx & 0.978, \\
+  \mathtt{sim}(q, r_1) & \approx & 0.994 \cdot 0.217 + 0.110 \cdot 0.976 & \approx & 0.323.
+\end{array}
+$
+\\[0.2cm]
+Hence, the first result of the search is $r_0$, i.e.~the question \textsl{``study python fast''}.  This is the correct answer.  Remember that counting the
+common tokens was not sufficient to find this answer.  \eox
+
+\subsection{Implementation}
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \footnotesize,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.0cm,
+              ]{python3}
+    Tokens    = list[int]
+    TokenPair = tuple[Tokens, Tokens]
+
+    def encode_question(question: str) -> Tokens:
+        return encode(normalize(question), Ranks, Vocab)
+
+    def embed(E: Tensor, Questions: list[Tokens]) -> Tensor:
+        IDs     = torch.tensor([ t for question in Questions for t in question ])
+        Lengths = torch.tensor([ len(question) for question in Questions ])
+        Starts  = Lengths.cumsum(dim=0) - Lengths
+        A       = F.embedding_bag(IDs, E, Starts, mode='mean')
+        return F.normalize(A, dim=1)
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Computing the vectors of questions.}
+\label{fig:qs-embed}
+\end{figure}
+
+\noindent
+Figure \ref{fig:qs-embed} on page \pageref{fig:qs-embed} shows the implementation of the function \texttt{embed}.  We use the library
+\href{https://pytorch.org}{PyTorch}, which calls vectors and matrices \blue{tensors}.  The type \texttt{Tokens} is the type of a question, i.e.~a list of token IDs.  The type
+\texttt{TokenPair} is the type of a pair of questions.  It is used later.
+
+The function \texttt{encode\_question} takes a question that is given as a string and transforms it into a list of token IDs.  The function \texttt{normalize}, which is not shown here, converts the question to
+lower case and puts a space in front of every word.  The function \texttt{encode} performs byte pair encoding.  Its arguments \texttt{Ranks} and \texttt{Vocab} are the ranks of the merge rules and a
+dictionary that maps every token to its token ID.
+
+In contrast to the mathematical definition, the function \texttt{embed} takes a list of questions as its second argument and computes the vectors of all these
+questions at once, because this is faster.  It returns a matrix:  The row with the index $i$ is the vector of the question \texttt{Questions[i]}.
+\begin{enumerate}
+\item The questions have different lengths.  Therefore, they cannot be the rows of a matrix.  Instead, the tokens of all questions are written one after the other into a
+      single vector \texttt{IDs}.
+\item The vector \texttt{Lengths} contains the number of tokens of every question.
+\item The vector \texttt{Starts} contains for every question the index in \texttt{IDs} where its tokens start.  This is the sum of the lengths of all \textbf{previous} questions.  The method
+      \texttt{cumsum} adds all lengths up to and \textbf{including} the current question.  Therefore, the length of the current question has to be subtracted.  For
+      example, if the lengths are $3$, $5$, and $2$, then \texttt{cumsum} yields $3$, $8$, and $10$, and the questions start at the indices $0$, $3$, and $8$.
+\item The function \texttt{F.embedding\_bag} computes the average of those rows of \texttt{E} that belong to the tokens of a question.  The row of the matrix \texttt{A} with the index $i$ is
+      the vector $\mathbf{a}$ for the question \texttt{Questions[i]}.
+\item The function \texttt{F.normalize} divides every row of \texttt{A} by its length.
+\end{enumerate}
+\FloatBarrier
+
+\section{Training \label{sec:qs-training}}
+Now we have to find a matrix $E$ such that questions with the same meaning have similar vectors.  In this section, we explain where the training data come from and which
+function is minimized during the training.
+
+\subsection{The Data \label{sec:qs-data}}
+We use the data set \textsl{Quora Question Pairs}. \index{Quora Question Pairs}  It contains about $400\,000$ pairs of questions that have been asked on Quora.  For every pair,
+a human being has decided whether both questions have the same meaning.  The data set may only be used for non-commercial purposes.  The notebook downloads it from Quora.  We
+prepare the data as follows:
+\begin{enumerate}
+\item All letters are converted to lower case.  Afterwards, there are $537\,151$ different questions.  The number of pairs of different questions that have the same meaning is $149\,231$.
+\item We randomly choose $10\%$ of all questions.  These $53\,715$ questions are the collection $\mathcal{C}$ that is used for searching in the Sections \ref{sec:qs-search} and
+      \ref{sec:qs-quality}.
+\item The \blue{training pairs} are those pairs of questions with the same meaning where \textbf{none} of the two questions is a member of the collection.  There are $120\,811$ training pairs.
+\item The \blue{test pairs} are those pairs of questions with the same meaning where \textbf{both} questions are members of the collection.  There are $1\,544$ test pairs.  They are
+      used in Section \ref{sec:qs-quality}.
+\end{enumerate}
+Hence, during the training the network never sees a question from the collection.  This is important, because we want to know whether the network is able to deal with new questions.
+
+\subsection{The Task \label{sec:qs-task}}
+What should the network learn?  It is not sufficient to demand that the questions of every training pair have the similarity $1$:  This could be achieved by assigning the same vector
+to every token.  Then \textbf{all} questions would have the similarity $1$, and the search would be useless.  Therefore, we also have to demand that questions with different
+meanings are \textbf{not} similar.  This leads to the following task.
+
+We randomly choose $b$ training pairs
+\\[0.2cm]
+\hspace*{1.3cm}
+$(q_0, r_0), (q_1, r_1), \cdots, (q_{b-1}, r_{b-1})$.
+\\[0.2cm]
+These pairs are called a \blue{batch}, \index{batch} and the number $b$ is called the \blue{batch size}.  It is chosen before the training starts.  We will use $b = 512$.  Now the
+questions $r_0, \cdots, r_{b-1}$ serve as a small collection:  For every $i \in \{0, \cdots, b-1\}$, the network has to search for the question $q_i$ in this collection.  The
+correct answer is $r_i$.  For all $i, j \in \{0, \cdots, b-1\}$ we define
+\\[0.2cm]
+\hspace*{1.3cm}
+$S_{i,j} := \mathtt{sim}(q_i, r_j)$.
+\\[0.2cm]
+These numbers form a matrix $S \in \mathbb{R}^{b \times b}$.  The row $S_i$ contains the similarities of $q_i$ and all questions of the small collection.  The training should make
+the number $S_{i,i}$ bigger than all other numbers in this row.
+
+\example
+For $b = 2$, we choose the following two pairs:
+\\[0.2cm]
+\hspace*{1.3cm}
+\begin{tabular}[t]{ll}
+$q_0 = [2, 3, 4]$, i.e.~\textsl{``learn python quickly''}, & $r_0 = [6, 3, 1]$, i.e.~\textsl{``study python fast''}, \\
+$q_1 = [0, 5, 4]$, i.e.~\textsl{``cook rice quickly''},    & $r_1 = [0, 5, 1]$, i.e.~\textsl{``cook rice fast''}.
+\end{tabular}
+\\[0.2cm]
+Note that \textsl{``cook rice quickly''} is now called $q_1$.  The new question has the vector $\mathtt{embed}(r_1) \approx (0.196, 0.981)$.  With the matrix $E$ from Section \ref{sec:qs-token} we get
+\\[0.2cm]
+\hspace*{1.3cm}
+$S \approx \left(
+\begin{array}{cc}
+  0.978 & 0.303 \\
+  0.514 & 1.000
+\end{array}\right)$.
+\\[0.2cm]
+In both rows, the number on the diagonal is the biggest number.  Hence, the correct answer is found for both questions.  \eox
+
+\remark
+It can happen that a batch contains a question $r_j$ that has the same meaning as $q_i$ although $i \not= j$.  In this case, the task is not completely fair.  As there are more than
+$120\,000$ training pairs, this happens rarely, and we ignore it.  \eox
+
+\subsection{The Function \texttt{softmax} \label{sec:qs-softmax}}
+We want to measure how well the network solves its task.  To this end, we turn the numbers of the row $S_i$ into probabilities:  The more similar $q_i$ and $r_j$ are, the bigger should
+be the probability that $r_j$ is the correct answer.  In Chapter \ref{chapter:classification}, we had to solve a similar problem for the case that there are only two classes:  Logistic
+regression uses the sigmoid function to turn an arbitrary number into a probability.  Now we generalize this idea.  Assume that we have $n$ arbitrary numbers $z_0, \cdots, z_{n-1}$.  We want to
+turn them into $n$ probabilities, such that a bigger number yields a bigger probability.  This is done in two steps:
+\begin{enumerate}
+\item We replace every number $z_i$ by $\exp(z_i)$.  The result is positive, even if $z_i$ is negative.
+\item We divide every number $\exp(z_i)$ by the sum of all these numbers.  After this division, the numbers add up to $1$.
+\end{enumerate}
+
+\begin{Definition}[Softmax\label{def:qs-softmax}]
+  For every positive natural number $n$, the function $\mathtt{softmax}: \mathbb{R}^n \rightarrow [0,1]^n$ \index{softmax} takes a vector
+  $\mathbf{z} = (z_0, \cdots, z_{n-1})$ as input.  Its output is a vector with $n$ components.  The component with the index $i$ is defined as
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  $\ds \mathtt{softmax}(\mathbf{z})_i := \frac{\exp(z_i)}{\sum\limits_{j=0}^{n-1} \exp(z_j)}$
+  \quad for all $i \in \{0, \cdots, n-1\}$.  \eoxs
+\end{Definition}
+
+\example
+For $n = 3$ and $\mathbf{z} = (2, 1, 0)$ we have
+\\[0.2cm]
+\hspace*{1.3cm}
+$\exp(2) \approx 7.39$, \quad $\exp(1) \approx 2.72$, \quad and \quad $\exp(0) = 1$.
+\\[0.2cm]
+The sum of these numbers is $11.11$.  Therefore, we have
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \mathtt{softmax}(2, 1, 0) \approx \Bigl(\frac{7.39}{11.11}, \frac{2.72}{11.11}, \frac{1.00}{11.11}\Bigr)
+ \approx (0.67, 0.24, 0.09)$.  \eox
+
+\remark
+If there are only two numbers, i.e.~if $n = 2$, then we have
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \mathtt{softmax}(z_0, z_1)_1 = \frac{\exp(z_1)}{\exp(z_0) + \exp(z_1)} = \frac{1}{1 + \exp\bigl(-(z_1 - z_0)\bigr)}
+ = S(z_1 - z_0)$,
+\\[0.2cm]
+where $S$ is the sigmoid function from Definition \ref{def:sigmoid}.  Hence, the function \texttt{softmax} is a generalization of the sigmoid function.  \eox
+
+\subsection{The Loss \label{sec:qs-loss}}
+We could apply the function \texttt{softmax} to the rows of the matrix $S$.  However, there is a problem:  The similarities are numbers between $-1$ and $1$.  Even if the network
+solved its task perfectly, i.e.~if we had $S_{i,i} = 1$ and $S_{i,j} = -1$ for all $j \not= i$, the probability of the correct answer would only be
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \frac{\exp(1)}{\exp(1) + 511 \cdot \exp(-1)} \approx 0.014$
+\\[0.2cm]
+for $b = 512$.  Therefore, we multiply all similarities by a number $c > 0$ first.  This number is called the \blue{scaling factor}. \index{scaling factor}  It is chosen before the
+training starts.  We will use $c = 20$.  Then the same calculation
+yields a probability that differs from $1$ by less than $10^{-14}$.  Hence, we define
+\\[0.2cm]
+\hspace*{1.3cm}
+$p_{i,j} := \mathtt{softmax}(c \cdot S_i)_j$ \quad for all $i, j \in \{0, \cdots, b-1\}$.
+\\[0.2cm]
+The number $p_{i,j}$ is the probability that the network assigns to the statement that $r_j$ is the correct answer for the question $q_i$.  The prediction for the question $q_i$ is good if $p_{i,i}$ is close to
+$1$.
+
+We proceed as in the case of logistic regression.  There, the \blue{likelihood} of the training data is the product of the probabilities of the correct classes, and the
+\blue{log-likelihood} is the logarithm of this product.  Here, the log-likelihood is
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \ln\biggl(\prod\limits_{i=0}^{b-1} p_{i,i}\biggr) = \sum\limits_{i=0}^{b-1} \ln(p_{i,i})$.
+\\[0.2cm]
+In Chapter \ref{chapter:classification} we have maximized the log-likelihood.  When neural networks are trained, it is customary to minimize a function that is called the \blue{loss}.
+\index{loss}  Therefore, we change the sign.  Furthermore, we divide by $b$, so that the result does not depend on the batch size.  Hence, the loss $L$ is the following number:
+\\[0.2cm]
+\hspace*{1.3cm}
+\colorbox{red}{\framebox{\colorbox{orange}{
+$\ds L := - \frac{1}{b} \cdot \sum\limits_{i=0}^{b-1} \ln(p_{i,i})$.}}}
+\\[0.2cm]
+This function is called the \href{https://en.wikipedia.org/wiki/Cross-entropy}{cross entropy}. \index{cross entropy}  If a prediction is perfect, i.e.~if $p_{i,i} = 1$, then it
+contributes $-\ln(1) = 0$ to the loss.  The smaller $p_{i,i}$ is, the bigger $-\ln(p_{i,i})$ gets.
+
+\example
+We continue the example with $b = 2$.
+\begin{enumerate}
+\item For $c = 1$, we have $p_{0,0} = \mathtt{softmax}(0.978, 0.303)_0 \approx 0.663$ and $p_{1,1} = \mathtt{softmax}(0.514, 1.000)_1 \approx 0.619$.  The loss is
+      \\[0.2cm]
+      \hspace*{1.3cm}
+      $\ds L \approx -\frac{1}{2} \cdot \bigl(\ln(0.663) + \ln(0.619)\bigr) \approx 0.45$.
+\item For $c = 20$, we have $c \cdot S_0 \approx (19.56, 6.06)$.  Now $p_{0,0}$ and $p_{1,1}$ are both bigger than $0.9999$, and the loss is nearly $0$.  \eox
+\end{enumerate}
+
+\noindent
+\textbf{What is a good loss?}  If the network just guessed, it would assign the same probability $\frac{1}{b}$ to each of the $b$ questions.  Then the loss would be
+$-\ln\bigl(\frac{1}{b}\bigr) = \ln(b)$.  For $b = 512$, this is $\ln(512) \approx 6.24$.  Therefore, a useful network has to have a smaller loss.
+
+\subsection{Why Does the Training Work? \label{sec:qs-gradient}}
+The loss $L$ depends on the similarities $S_{i,j}$.  Its partial derivatives are
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \frac{\partial L}{\partial S_{i,j}} = \left\{
+\begin{array}{ll}
+  \ds \frac{c}{b} \cdot (p_{i,i} - 1) & \mbox{if $i = j$,}      \\[0.3cm]
+  \ds \frac{c}{b} \cdot p_{i,j}       & \mbox{if $i \not= j$.}
+\end{array}\right.
+$
+\\[0.2cm]
+The proof of this equation is an exercise.  Gradient descent changes the matrix $E$ in such a way that the loss gets smaller.  The equation tells us in which direction the similarities have to be changed in order to achieve this:
+\begin{enumerate}
+\item As $p_{i,i} - 1$ is negative, the similarity of $q_i$ and the correct answer $r_i$ should get \textbf{bigger}.  Hence, the vectors of both questions are moved towards each other.
+\item As $p_{i,j}$ is positive, the similarity of $q_i$ and every wrong answer $r_j$ should get \textbf{smaller}.  This effect is strong if $p_{i,j}$ is big, i.e.~if the
+      network nearly mistakes $r_j$ for the correct answer.
+\end{enumerate}
+The vector of a question can only be moved by changing the vectors of its tokens.  Assume that many training pairs are like \textsl{``learn python quickly''} and \textsl{``study python fast''}.  In order to move
+the vectors of these questions towards each other, the vectors of \textsl{``quickly''} and \textsl{``fast''} are moved towards each other, too.  This way, the network learns that both tokens have a similar
+meaning, although nobody has told it so.
+
+\subsection{Implementation}
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \footnotesize,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.0cm,
+              ]{python3}
+    def batch_loss(E: Tensor, Batch: list[TokenPair], c: float) -> Tensor:
+        Q = embed(E, [ q for q, _ in Batch ])
+        R = embed(E, [ r for _, r in Batch ])
+        S = Q @ R.T
+        return F.cross_entropy(c * S, torch.arange(len(Batch)))
+
+    def train(E: Tensor, Pairs: list[TokenPair], b: int, c: float, alpha: float,
+              steps: int) -> None:
+        for step in range(1, steps + 1):
+            loss     = batch_loss(E, random.sample(Pairs, b), c)
+            gradient = torch.autograd.grad(loss, E)[0]
+            with torch.no_grad():
+                E -= alpha * gradient
+            if step % 100 == 0:
+                print(f'{step:>4} steps: loss {loss.item():.3f}')
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Training the network.}
+\label{fig:qs-train}
+\end{figure}
+
+\noindent
+Figure \ref{fig:qs-train} on page \pageref{fig:qs-train} shows the implementation of the training.
+\begin{enumerate}
+\item The function \texttt{batch\_loss} computes the loss $L$.  The argument \texttt{E} is the matrix $E$, \texttt{Batch} is the list of the pairs $(q_i, r_i)$, and \texttt{c} is the scaling
+      factor.
+      \begin{itemize}
+      \item The rows of the matrix \texttt{Q} are the vectors $\mathtt{embed}(q_i)$, and the rows of the matrix \texttt{R} are the vectors $\mathtt{embed}(r_i)$.
+      \item The component of the matrix product $Q \cdot R^\top$ with the indices $i$ and $j$ is the dot product of the row $Q_i$ and the row $R_j$.  This is the number $S_{i,j}$.  Hence, \texttt{S} is the matrix $S$.
+      \item The function \texttt{F.cross\_entropy} first applies the function \texttt{softmax} to every row of the matrix $c \cdot S$ and then computes the cross entropy.  Its second argument
+            contains for every row the index of the correct answer.  For the row with the index $i$, this is the number $i$.  Therefore, the second argument is the vector $(0, 1, \cdots, b-1)$.
+      \end{itemize}
+\item The function \texttt{train} performs stochastic gradient descent, which has been discussed in Chapter \ref{chapter:neural-networks}.  The argument \texttt{E} is the matrix that
+      is changed, \texttt{Pairs} is the list of the training pairs, \texttt{b} is the batch size, \texttt{c} is the scaling factor, \texttt{alpha} is the learning rate $\alpha$, and
+      \texttt{steps} is the number of steps.  In every step, the following happens:
+      \begin{itemize}
+      \item The function \texttt{random.sample} chooses a random batch, and \texttt{loss} is the loss of this batch.
+      \item The function \texttt{torch.autograd.grad} computes the gradient of the loss with respect to the matrix $E$ via reverse mode automatic differentiation, which has been discussed in Chapter
+            \ref{chapter:automatic-differentiation}.  The result is a tuple with just one component.  The variable \texttt{gradient} is a matrix that has the same size as $E$.
+      \item Finally, the gradient is multiplied by the learning rate $\alpha$ and subtracted from $E$.  The statement
+            \texttt{with torch.no\_grad()} tells PyTorch that this assignment is not a part of the function that has to be differentiated.
+      \end{itemize}
+\end{enumerate}
+\FloatBarrier
+
+\noindent
+We train the network for $1\,000$ steps with $b = 512$, $c = 20$, and $\alpha = 10$.  This learning rate is much bigger than usual.  The reason is that the components of the gradient are very small.  Before the training, the loss is
+about $1.13$.  This is already much smaller than $\ln(512) \approx 6.24$, because questions with the same meaning often have some tokens in common.  After the training, the
+loss is about $0.23$.  The training takes about seven seconds on an Apple M1 Max.  A graphics processor is not needed.
+
+The matrix $E$ has $v \cdot d = 2\,256 \cdot 128 = 288\,768$ components.  This is the number of weights that are learned.
+
+\section{Searching \label{sec:qs-search}}
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \footnotesize,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.0cm,
+              ]{python3}
+    ScoreFunction = Callable[[Tokens], Tensor]
+
+    def vector_scores(E: Tensor) -> ScoreFunction:
+        E = E.detach()
+        C = embed(E, CollectionTokens)
+        def scores(q: Tokens) -> Tensor:
+            return C @ embed(E, [q])[0]
+        return scores
+
+    def search(question: str, scores: ScoreFunction, l: int) -> list[tuple[float, str]]:
+        Values, Indices = torch.topk(scores(encode_question(question)), l)
+        return [ (round(s, 2), Collection[i]) for s, i in zip(Values.tolist(), Indices.tolist()) ]
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Searching for a question.}
+\label{fig:qs-search}
+\end{figure}
+
+\noindent
+Figure \ref{fig:qs-search} on page \pageref{fig:qs-search} shows how the search is implemented.
+\begin{enumerate}
+\item A \texttt{ScoreFunction} is a function that takes a question $q$ and returns a vector with $N$ components, where $N$ is the number of questions in the collection.  The component with the index $j$ is the similarity of $q$ and $r_j$.
+\item The function \texttt{vector\_scores} takes the matrix $E$ and returns the function \texttt{scores}, which computes these similarities using the vectors of the questions.
+      \begin{itemize}
+      \item The method \texttt{detach} tells PyTorch that we do not need any gradients now.
+      \item The variable \texttt{CollectionTokens} is the collection, i.e.~the list $[r_0, \cdots, r_{N-1}]$.  The rows of the matrix \texttt{C} are the vectors of these questions.  This matrix is computed only once.
+      \item The expression \texttt{embed(E, [q])} is a matrix with a single row.  This row is the vector of the question \texttt{q}.  The product of \texttt{C} and this vector contains the dot
+            product of every row of \texttt{C} with this vector.  These are the similarities.
+      \end{itemize}
+\item The function \texttt{search} takes a question, a function \texttt{scores}, and the number \texttt{l} of results.
+      \begin{itemize}
+      \item The function \texttt{encode\_question} transforms the question into a list of token IDs.
+      \item The function \texttt{torch.topk} returns the \texttt{l} biggest similarities and their indices.
+      \item The list \texttt{Collection} contains the questions of the collection as strings.  The function returns a list of pairs.  Every pair consists of a similarity and a question.
+      \end{itemize}
+\end{enumerate}
+
+\begin{table}[!ht]
+  \centering
+  \begin{tabular}{|r|l|}
+  \hline
+  similarity & question \\
+  \hline
+  \hline
+  \multicolumn{2}{|l|}{\blue{How can I lose weight quickly?}} \\
+  \hline
+  $0.84$ & \textsl{how do i loose weight fast?} \\
+  $0.83$ & \textsl{how do i lose weight fast at home?} \\
+  $0.81$ & \textsl{how can i lose weight quickly in 2 weeks?} \\
+  \hline
+  \hline
+  \multicolumn{2}{|l|}{\blue{How can I learn to program?}} \\
+  \hline
+  $0.77$ & \textsl{how can i learn how to write code?} \\
+  $0.72$ & \textsl{what is the the best way to learn programming?} \\
+  $0.70$ & \textsl{what websites are good to learn programming on?} \\
+  \hline
+  \hline
+  \multicolumn{2}{|l|}{\blue{How do I prepare for a job interview?}} \\
+  \hline
+  $0.88$ & \textsl{what is the best way to prepare for job interviews?} \\
+  $0.77$ & \textsl{how do i crack interview?} \\
+  $0.73$ & \textsl{how should you talk in a job interview?} \\
+  \hline
+  \hline
+  \multicolumn{2}{|l|}{\blue{How do I repair a broken heart?}} \\
+  \hline
+  $0.59$ & \textsl{how should i treat a broken toenail?} \\
+  $0.55$ & \textsl{what should you do if you have a broken rib?} \\
+  $0.52$ & \textsl{what is the price i have to pay for repairing a broken iphone 6 screen? \ldots} \\
+  \hline
+  \end{tabular}
+  \caption{The first three results for four questions.}
+  \label{tab:qs-results}
+\end{table}
+
+\noindent
+Table \ref{tab:qs-results} on page \pageref{tab:qs-results} shows the results for four questions that we have made up.
+\begin{enumerate}
+\item The first three questions are answered well.  The network knows that \textsl{``quickly''} and \textsl{``fast''} have a similar meaning and that learning to program is the same as learning to write code.  It even deals with the
+      misspelled word \textsl{``loose''}.
+\item The results for the last question are funny but wrong.  The low similarities show that the network has not found a good answer.  There is a better answer in the collection, namely \textsl{``what's the best way to deal
+      with heartbreak?''}.  The word \textsl{``heart''} is not a token of its own but is composed of the tokens \texttt{'\textvisiblespace hear'} and \texttt{'t'}, and the network
+      does not know what these two tokens mean when they occur together.
+\end{enumerate}
+\FloatBarrier
+
+\section{How Good Is the Search? \label{sec:qs-quality}}
+A few examples do not tell us how good the search is.  Therefore, we use the test pairs from Section \ref{sec:qs-data}.  If $(q, r)$ is a test pair, then the search for $q$
+should find $r$, and the search for $r$ should find $q$.
+
+\subsection{The Hit Rate}
+Let $\mathcal{Q}$ be the set of all questions that occur in a test pair.  This set has $2\,532$ elements.  For a question $q \in \mathcal{Q}$, a question $r$ is called a \blue{correct answer} if $(q, r)$ or $(r, q)$
+is a test pair.  When we search for $q$, the question $q$ itself is ignored, because it is also a member of the collection.
+
+\begin{Definition}[Hit Rate\label{def:qs-hit-rate}]
+  Let $l$ be a positive natural number.  The \blue{hit rate} \index{hit rate} for the number $l$ is defined as
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  $\ds \mathtt{hit\_rate}(l) := \frac{\mathtt{card}\bigl(\{ q \in \mathcal{Q} \mid \mbox{at least one of the first $l$ results for $q$ is a correct answer} \}\bigr)}{\mathtt{card}(\mathcal{Q})}$.
+  \\[0.2cm]
+  Here, $\mathtt{card}(M)$ denotes the number of elements of the set $M$.  \eoxs
+\end{Definition}
+
+\noindent
+For example, a hit rate of $0.75$ for $l = 1$ says that the first result is a correct answer for three out of four questions.
+
+\subsection{Searching for Common Tokens}
+Is a neural network really necessary?  In order to answer this question, we need something to compare it with.  Therefore, we discuss a search that does not use a neural network but only checks which
+tokens two questions have in common.
+
+Some tokens are more important than others:  If two questions have the token \textsl{``the''} in common, this does not mean much, but if they have the token \textsl{``python''} in common, they probably discuss
+the same topic.  Therefore, every token gets a weight.  For every token $t$ that occurs in the collection, let $n_t$ be the number of questions of the collection that contain $t$, and let $N$ be the number of all questions of the
+collection.  Then the \href{https://en.wikipedia.org/wiki/Tf-idf}{inverse document frequency} \index{inverse document frequency} of $t$ is defined as
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \mathtt{idf}(t) := \ln\Bigl(\frac{N}{n_t}\Bigr)$.
+\\[0.2cm]
+The rarer a token is, the bigger is its weight.  If a token occurs in every question, its weight is $\ln(1) = 0$.
+
+Now we regard the questions $q$ and $r$ as sets of tokens.  Their similarity is the weight of the common tokens divided by the weight of all tokens:
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \mathtt{common}(q, r) := \frac{\sum\limits_{t \in q \cap r} \mathtt{idf}(t)}{\sum\limits_{t \in q \cup r} \mathtt{idf}(t)}$.
+\\[0.2cm]
+Tokens that do not occur in the collection are ignored.  The result is a number between $0$ and $1$.  If both questions consist of the same tokens, it is $1$, and if they have no token in common, it is $0$.  The function \texttt{common} is used as the
+similarity function of a second search engine.  Its implementation is shown in the notebook.
+
+\subsection{Comparison}
+\begin{table}[!ht]
+  \centering
+  \begin{tabular}{|l|r|r||r|r|}
+  \hline
+                                    & \multicolumn{2}{c||}{all $2\,532$ questions} & \multicolumn{2}{c|}{$131$ difficult questions} \\
+  \cline{2-5}
+  similarity function               & $l = 1$    & $l = 5$    & $l = 1$    & $l = 5$    \\
+  \hline
+  \hline
+  \texttt{sim} before the training  & $56.4\%$ & $74.2\%$ & $0.8\%$ & $6.9\%$ \\
+  \hline
+  \texttt{common}                   & $72.5\%$ & $90.4\%$ & $9.9\%$ & $36.6\%$ \\
+  \hline
+  \texttt{sim} after the training   & $76.7\%$ & $93.5\%$ & $25.2\%$ & $56.5\%$ \\
+  \hline
+  \end{tabular}
+  \caption{The hit rates of three similarity functions.}
+  \label{tab:qs-hit-rates}
+\end{table}
+
+\noindent
+The columns \textsl{all questions} of Table \ref{tab:qs-hit-rates} on page \pageref{tab:qs-hit-rates} show the hit rates for all questions from the set $\mathcal{Q}$.
+\begin{enumerate}
+\item The training is necessary:  Without it, the hit rates of the neural network are much lower.
+\item After the training, the neural network is better than the function \texttt{common}, but the difference is small.  The reason is that questions with the same meaning often have many words in common.  In this case, no neural network is
+      needed.
+\end{enumerate}
+The neural network should be useful if two questions have the same meaning but use different words.  In order to check this, we define the \blue{overlap} of two questions, which are regarded as sets of tokens, as
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \mathtt{overlap}(q, r) := \frac{\mathtt{card}(q \cap r)}{\mathtt{card}(q \cup r)}$.
+\\[0.2cm]
+We call a question $q \in \mathcal{Q}$ \blue{difficult} if $\mathtt{overlap}(q, r) < 0.25$ for every correct answer $r$.  There are $131$ difficult questions.  The last two columns of Table \ref{tab:qs-hit-rates} show the
+hit rates for these questions.  All hit rates are much lower, but the advantage of the neural network is bigger.
+
+\remark
+In reality, the search is better than these numbers suggest.  Some of the questions that are found have the same meaning as $q$, although the pair is not part of the data set.  These results are counted as wrong answers.  \eox
+\FloatBarrier
+
+\section{Similar Tokens \label{sec:qs-similar}}
+Finally, we inspect what the network has learned.  Before the training, the rows of the matrix $E$ were random.  Now we want to know which tokens have similar vectors.  The similarity of two tokens $t$ and $u$ is measured by the cosine similarity of their
+vectors:
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \frac{E_t \cdot E_u}{\|E_t\| \cdot \|E_u\|}$.
+\\[0.2cm]
+Table \ref{tab:qs-similar} on page \pageref{tab:qs-similar} shows the five most similar tokens for some tokens.
+
+\begin{table}[!ht]
+  \centering
+  \begin{tabular}{|l|l|}
+  \hline
+  token & most similar tokens \\
+  \hline
+  \hline
+  \texttt{'\textvisiblespace quickly'} & \texttt{'\textvisiblespace faster'}, \texttt{'\textvisiblespace fast'}, \texttt{'\textvisiblespace quick'}, \texttt{'\textvisiblespace ?'}, \texttt{'\textvisiblespace short'} \\
+  \hline
+  \texttt{'\textvisiblespace best'} & \texttt{'\textvisiblespace good'}, \texttt{'\textvisiblespace greatest'}, \texttt{'\textvisiblespace interesting'}, \texttt{'\textvisiblespace easiest'}, \texttt{'\textvisiblespace favorite'} \\
+  \hline
+  \texttt{'\textvisiblespace learn'} & \texttt{'\textvisiblespace learning'}, \texttt{'\textvisiblespace started'}, \texttt{'ources'}, \texttt{'\textvisiblespace know'}, \texttt{'\textvisiblespace effective'} \\
+  \hline
+  \texttt{'\textvisiblespace book'} & \texttt{'\textvisiblespace books'}, \texttt{'\textvisiblespace novel'}, \texttt{'\textvisiblespace read'}, \texttt{'thing'}, \texttt{'\textvisiblespace beginners'} \\
+  \hline
+  \texttt{'\textvisiblespace phone'} & \texttt{'ones'}, \texttt{'\textvisiblespace mobile'}, \texttt{'\textvisiblespace ph'}, \texttt{'\textvisiblespace smartphone'}, \texttt{'1'} \\
+  \hline
+  \texttt{'\textvisiblespace girl'} & \texttt{'\textvisiblespace girls'}, \texttt{'\textvisiblespace girlfriend'}, \texttt{'\textvisiblespace women'}, \texttt{'\textvisiblespace dark'}, \texttt{'rus'} \\
+  \hline
+  \end{tabular}
+  \caption{Tokens with similar vectors.}
+  \label{tab:qs-similar}
+\end{table}
+
+\noindent
+Nobody has told the network what these tokens mean.  It has discovered these similarities, because they are useful for finding questions with the same meaning.  However, the result is not perfect:  Some tokens are only parts of words, and for other tokens the similarity is hard to explain.
+\FloatBarrier
+
+\section{Limits and Outlook \label{sec:qs-outlook}}
+Our search engine is simple, and this simplicity has its price.
+\begin{enumerate}
+\item \textbf{The order of the tokens is ignored.}  The average of some vectors does not depend on the order of these vectors.  Hence, the questions \textsl{``Is a cat smarter than a dog?''} and \textsl{``Is a dog smarter than
+      a cat?''} have the similarity $1$, although their meaning is different.
+\item \textbf{Every token has only one vector.}  The word \textsl{``python''} can denote a programming language or a snake, but the vector of this word is the same in both cases.
+\item \textbf{The network only knows similar questions.}  It has not been trained to find a text that \textbf{answers} a question.
+\end{enumerate}
+The search engines that are used in practice are based on the same idea:  A text is represented by a vector, and the similarity of two texts is the cosine similarity of their vectors.  Our method of computing the vector of a text as the average of the vectors of its parts and of
+training these vectors with pairs of texts that have the same meaning is due to Wieting et al.~\cite{wieting:2016}.  The idea of using the other pairs of a batch as wrong answers has been used by Henderson et al.~\cite{henderson:2017}.  Modern
+systems replace the average by a much bigger neural network that takes the order of the tokens into account.  Such systems are also used together with chatbots:  Before the chatbot answers a
+question, a search engine finds texts that are related to the question, and the chatbot uses these texts for its answer.  This method is called
+\href{https://en.wikipedia.org/wiki/Retrieval-augmented_generation}{retrieval-augmented generation}. \index{retrieval-augmented generation}
+
+\begin{table}[!ht]
+  \centering
+  \small
+  \begin{tabular}{|l|l|l|l|}
+  \hline
+  variable & meaning & value or type & section \\
+  \hline
+  \hline
+  \multicolumn{4}{|l|}{\blue{chosen before the training}} \\
+  \hline
+  $v$            & number of different tokens                                     & $2\,256$                       & \ref{sec:qs-problem}  \\
+  $d$            & dimension of the embedding                                     & $128$                          & \ref{sec:qs-token}    \\
+  $b$            & batch size, i.e.~number of pairs in a batch                    & $512$                          & \ref{sec:qs-task}     \\
+  $c$            & scaling factor for the similarities                            & $20$                           & \ref{sec:qs-loss}     \\
+  $\alpha$       & learning rate                                                  & $10$                           & \ref{sec:qs-training} \\
+  \hline
+  \hline
+  \multicolumn{4}{|l|}{\blue{learned during the training}} \\
+  \hline
+  $E$            & the row $E_t$ is the vector of the token $t$                   & element of $\mathbb{R}^{v \times d}$ & \ref{sec:qs-token}    \\
+  \hline
+  \hline
+  \multicolumn{4}{|l|}{\blue{given by the data}} \\
+  \hline
+  $\mathcal{C}$  & collection, i.e.~the list of the questions that are searched   & list of $N$ questions          & \ref{sec:qs-problem}  \\
+  $N$            & number of questions in the collection                          & $53\,715$                      & \ref{sec:qs-problem}  \\
+  $q$, $r$       & questions                                                      & elements of $\mathcal{T}^+$    & \ref{sec:qs-problem}  \\
+  $\mathcal{Q}$  & set of the questions that are used to compute the hit rates    & set of $2\,532$ questions      & \ref{sec:qs-quality}  \\
+  $k$            & number of tokens of a question                                 & number                         & \ref{sec:qs-problem}  \\
+  $t_i$          & token at position $i$ of a question                            & element of $\mathcal{T}$       & \ref{sec:qs-problem}  \\
+  $(q_i, r_i)$   & pair of a batch, both questions have the same meaning          & element of $\mathcal{T}^+ \times \mathcal{T}^+$ & \ref{sec:qs-task} \\
+  \hline
+  \hline
+  \multicolumn{4}{|l|}{\blue{computed}} \\
+  \hline
+  $\mathbf{a}$   & average of the vectors of the tokens of a question             & element of $\mathbb{R}^d$      & \ref{sec:qs-embed}    \\
+  $S_{i,j}$      & similarity of $q_i$ and $r_j$                                  & element of $[-1, 1]$           & \ref{sec:qs-task}     \\
+  $p_{i,j}$      & probability that $r_j$ is the correct answer for $q_i$         & element of $[0, 1]$            & \ref{sec:qs-loss}     \\
+  $L$            & loss of a batch                                                & number                         & \ref{sec:qs-loss}     \\
+  \hline
+  \hline
+  \multicolumn{4}{|l|}{\blue{chosen for every search}} \\
+  \hline
+  $l$            & number of results                                              & element of $\{1, \cdots, N\}$  & \ref{sec:qs-problem}  \\
+  \hline
+  \end{tabular}
+  \caption{The variables of this chapter.}
+  \label{tab:qs-variables}
+\end{table}
+
+\exercise
+Let $\mathbf{z} = (z_0, \cdots, z_{n-1}) \in \mathbb{R}^n$ and define $\mathbf{p} := \mathtt{softmax}(\mathbf{z})$.
+\begin{enumerate}[(a)]
+\item Prove that the probabilities do not change if the same number is added to all components of $\mathbf{z}$.
+\item Let $i \in \{0, \cdots, n-1\}$ be the index of the correct answer and define $L(\mathbf{z}) := -\ln(p_i)$.  Prove that for every $j \in \{0, \cdots, n-1\}$ we have
+      \\[0.2cm]
+      \hspace*{1.3cm}
+      $\ds \frac{\partial L}{\partial z_j} = \left\{
+      \begin{array}{ll}
+        p_i - 1 & \mbox{if $j = i$,} \\
+        p_j     & \mbox{if $j \not= i$.}
+      \end{array}\right.
+      $
+\item Use part (b) to prove the formula for the partial derivatives of the loss from Section \ref{sec:qs-gradient}.  \eox
+\end{enumerate}
+
+\exercise
+Use the matrix $E$ from Section \ref{sec:qs-token} and compute by hand which of the questions \textsl{``study python fast''} and \textsl{``cook rice quickly''} is more similar to the question
+\textsl{``learn fast''}.  \eox
+
+\exercise
+Modify the notebook
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-10/02-Question-Search.ipynb}{02-Question-Search.ipynb}
+as follows and compare the hit rates with the hit rates shown in Table \ref{tab:qs-hit-rates}.
+\begin{enumerate}[(a)]
+\item Use the scaling factor $c = 1$ instead of $c = 20$.  Explain the result.
+\item Use the batch size $b = 16$ and the learning rate $\alpha = 1$.  Why is the task that the network has to solve during the training easier in this case, and why
+      are the hit rates worse nevertheless?  \eox
+\end{enumerate}
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "artificial-intelligence"
+%%% End:

@@ -1,2 +1,4 @@
 # The merge rules of GPT-2 are downloaded by the notebook 01-Byte-Pair-Encoding.
 gpt2_model/
+# The questions are downloaded by the notebook 02-Question-Search.  They may only be used for non-commercial purposes.
+quora_duplicate_questions.tsv
