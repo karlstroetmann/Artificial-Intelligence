@@ -511,8 +511,10 @@ network.  Hence, they are changed during the training.  Nobody tells the model w
 like, but we will see in Section \ref{sec:lm-results} that tokens that are used in a similar way end up with similar vectors.
 
 The order of the tokens is important:  The sentences \textsl{the whale killed the captain} and \textsl{the captain killed the
-whale} consist of the same words but have a different meaning.  We will see in the next section that attention does not know the
-order of the previous tokens.  Therefore, we use a second matrix
+whale} consist of the same words but have a different meaning.  However, the vector $E_t$ of a token $t$ is the same at every
+position.  In the next section, the vectors of the previous tokens will be combined by computing weighted averages, where the
+weights depend on these vectors but not on their positions.  As a sum does not depend on the order of its summands, the
+information about the order would be lost.  Therefore, we use a second matrix
 \\[0.2cm]
 \hspace*{1.3cm}
 $P \in \mathbb{R}^{n \times d}$
