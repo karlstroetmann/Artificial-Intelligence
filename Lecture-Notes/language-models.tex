@@ -411,7 +411,7 @@ this section, we generalize this idea to $v$ different classes, where every toke
 
 \subsection{The Function \texttt{softmax}}
 \begin{Definition}[Softmax]
-  The function $\texttt{softmax}: \mathbb{R}^v \rightarrow \mathbb{R}^v$ \index{softmax} is defined as
+  The function $\texttt{softmax}: \mathbb{R}^v \rightarrow [0,1]^v$ \index{softmax} is defined as
   \\[0.2cm]
   \hspace*{1.3cm}
   $\ds \texttt{softmax}(\mathbf{z})_i := \frac{\exp(z_i)}{\sum\limits_{j=0}^{v-1} \exp(z_j)}$
