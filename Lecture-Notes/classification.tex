@@ -347,15 +347,15 @@ Next, let us discuss the implementation of gradient ascent.
       \texttt{xOld} and \texttt{fOld}.  This is needed since we need to ensure that the values of
       $f(\mathbf{x}_n)$ are increasing.  If the value $f(\mathbf{x}_{n+1})$ is not bigger than
       $f(\mathbf{x}_n)$, we revert to the old values.
-\item Next, we compute $\mathbf{x}_{n+1}$ in line 8 using the formula
+\item Next, we compute $\mathbf{x}_{n+1}$ in line 7 using the formula
       \\[0.2cm]
       \hspace*{1.3cm}
       $\mathbf{x}_{n+1} := \mathbf{x}_n + \alpha \cdot \nabla f(\mathbf{x}_n)$.
-\item The corresponding value $f(\mathbf{x}_{n+1})$ is computed in line 9.
+\item The corresponding value $f(\mathbf{x}_{n+1})$ is computed in line 8.
 \item If we are unlucky, $f(\mathbf{x}_{n+1})$ is smaller than $f(\mathbf{x}_{n})$ instead of bigger.  This might happen if the learning
       rate $\alpha$ is too large.  Hence, in this case we decrease the value of $\alpha$, discard 
       both $\mathbf{x}_{n+1}$ and $f(\mathbf{x}_{n+1})$ and start over again via the \texttt{continue}
-      statement in line 13.
+      statement in line 12.
 \item Otherwise, if  $f(\mathbf{x}_{n+1})$ is indeed bigger than $f(\mathbf{x}_{n})$, the vector
   $\mathbf{x}_{n+1}$ is a better approximation of the maximum than the vector $\mathbf{x}_n$.  
       In this case, in order to increase the speed of the convergence of our algorithm, we will then increase the learning rate
@@ -867,14 +867,14 @@ subtle points that might easily be overlooked otherwise, we proceed to discuss t
       functions \texttt{log} and \texttt{exp} for computing the logarithm and the exponential of a number or
       a vector.  Furthermore, we need this module because the gradient of the log-likelihood is a vector and for
       efficiency reasons this vector should be stored as a NumPy array.
-\item Line 3 implements the sigmoid function
+\item Line 4 starts the implementation of the sigmoid function
 
       \hspace*{1.3cm}
       $\ds S(x) = \frac{1}{1 + \exp(-x)}$.
       \\[0.2cm]
       Since we are using NumPy to compute the exponential function, the parameter $t$ that is used in our
       implementation can also be a vector.
-\item Line 7 starts the implementation of the natural logarithm of the sigmoid function, i.e.~we implement
+\item Line 8 starts the implementation of the natural logarithm of the sigmoid function, i.e.~we implement
       \\[0.2cm]
       \hspace*{1.3cm}
       $\ds L(x) = \ln\bigl(S(x)\bigr) = \ln\left(\frac{1}{1 + \exp(-x)}\right) =- \ln\bigl(1 + \exp(-x)\bigr)$.
@@ -981,7 +981,7 @@ subtle points that might easily be overlooked otherwise, we proceed to discuss t
 \begin{minted}[ frame         = lines, 
                 framesep      = 0.3cm,
                 bgcolor       = sepia,
-                firstnumber   = 1,
+                firstnumber   = last,
                 numbers       = left,
                 numbersep     = -0.2cm,
                 xleftmargin   = 0.8cm,
@@ -1327,7 +1327,7 @@ performs logistic regression.
 \end{figure}
 
 \begin{enumerate}
-\item The first three lines import the modules needed for this task.
+\item The first four lines import the modules needed for this task.
 \item As we want to split our data into a \blue{training set} and a \blue{test set}, we import the function
       \texttt{train\_test\_split} from \texttt{sklearn.model\_selection}.
 \item Line 6 reads the data from the file ``\texttt{fake-data.csv}''.
@@ -1388,7 +1388,7 @@ of higher degree.  This script is a continuation of the script shown in Figure \
 
 \begin{minted}[ frame         = lines, 
                 framesep      = 0.3cm, 
-                firstnumber   = 1,
+                firstnumber   = last,
                 numbers       = left,
                 numbersep     = -0.2cm,
                 xleftmargin   = 0.8cm,
@@ -2592,14 +2592,14 @@ The optimization process involves the following mathematical details:
       In the literature $K$ is called the \blue{Gram matrix}\index{Gram matrix}.
       Pre-computing $K$ is essential for performance, as these values are used $n^2$ times in every step of the
       optimization. 
-\item Lines 17--18 define the function to minimize.
+\item Lines 15--17 define the function to minimize.
       The mathematical goal is to \blue{maximize} $\mathcal{L}(\alpha)$.
       However, standard numerical solvers like \texttt{minimize} are designed to find the \blue{minimum}. Therefore, we minimize the \blue{negative} of the dual objective:
     \\[0.2cm]
     \hspace*{1.3cm}
     $\ds \text{minimize } J(\alpha) = \frac{1}{2} \cdot \sum_{i,j} \alpha_i \cdot\alpha_j \cdot y_i \cdot y_j \cdot K_{ij} - \sum_i \alpha_i$.
     
-    \item \textbf{Box Constraints}: Lines 21--22 implement the Soft Margin constraints derived earlier.
+    \item \textbf{Box Constraints}: Lines 18--19 implement the Soft Margin constraints derived earlier.
     \begin{itemize}
         \item The equality constraint \texttt{np.dot(alpha, y)} corresponds to $\sum \alpha_i \cdot y_i = 0$.
         \item The bounds \texttt{(0, self.C)} correspond to $0 \leq \alpha_i \leq C$.

@@ -1816,7 +1816,7 @@ proceed to discuss this program line by line.
 \item In line \texttt{18} we choose a random variable \texttt{x} from this list as the variable to be
       reassigned.  However, this is only done ten out of eleven times.  In order to avoid running into an
       infinite loop where we keep changing the same variables, every $11^\textrm{th}$ iteration chooses
-      \texttt{x} randomly.  This is controlled by the  test \texttt{iteration \% 11 == 0} in line 16.
+      \texttt{x} randomly.  This is controlled by the  test \texttt{iteration \% 11 == 0} in line 14.
 \item Line \texttt{22} computes a list \texttt{Conflicts} that this time contains pairs of the form $(n, v)$ where $n$ 
       is the number of conflicts that the variable \texttt{x} would cause if we assigned the value $v$ to
       \texttt{x}.
@@ -2301,7 +2301,7 @@ The purpose of the function \texttt{solve} is to find a solution of the given \t
 If successful, it returns a dictionary that maps every variable name to the corresponding value of the solution
 that has been found.
 \begin{enumerate}
-\item In line 1 we define the dictionary \texttt{Environment}, which will serve as the local environment for
+\item In line 2 we define the dictionary \texttt{Environment}, which will serve as the local environment for
       the functions \texttt{exec} and \texttt{eval} below.
 \item We import everything from the package \texttt{z3} into this environment in line 3.
 \item Then we declare that the strings from the set \texttt{Variables} represent \texttt{Z3} bit-vector
