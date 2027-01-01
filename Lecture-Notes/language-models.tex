@@ -84,9 +84,9 @@ either \textsl{Peleg} or \textsl{Ahab} with a probability of about $50\%$.  Both
 \textsl{Moby Dick}.  \eox
 
 \remark
-The function \texttt{predict} can be applied to lists of any length $k \leq n$.  During the training,
-the model only processes lists of length $n$.  We will see later that such a list provides a training example for
-every length $k \in \{1, \cdots, n\}$.  \eox
+The function \texttt{predict} can be applied to lists of any length $k \leq n$.  The model that we develop in this
+chapter has the context length $n = 128$.  During the training, this model only processes lists of length $n$.  We will
+see later that such a list provides a training example for every length $k \in \{1, \cdots, n\}$.  \eox
 
 \noindent
 At first sight, predicting the next token does not seem to be very useful.  However, a language model is able to write
