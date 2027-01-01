@@ -1,0 +1,1257 @@
+\chapter{Language Models \label{chapter:language-models}}
+Chatbots like \href{https://chatgpt.com}{ChatGPT}, \href{https://claude.ai}{Claude}, and
+\href{https://gemini.google.com}{Gemini} are based on
+\href{https://en.wikipedia.org/wiki/Large_language_model}{large language models}.  In this chapter we discuss how
+such a model works.  To this end, we develop a small language model that has the same architecture as
+\href{https://en.wikipedia.org/wiki/GPT-2}{\textsc{Gpt}-2} \cite{radford:2019}.  The name \textsc{Gpt} is an
+abbreviation of \blue{generative pre-trained transformer}.  \index{GPT}  The
+\href{https://en.wikipedia.org/wiki/Transformer_(deep_learning)}{transformer} \index{transformer} is an
+architecture for neural networks that has been introduced by Vaswani et al.~\cite{vaswani:2017}.  While
+the training of \textsc{Gpt}-2 is not feasible on a personal computer, our model can be trained in a few minutes.
+The only text that it ever sees is the novel
+\href{https://en.wikipedia.org/wiki/Moby-Dick}{\textsl{Moby Dick}} by Herman Melville.  Therefore, it is neither
+able to answer questions nor does it know any facts, but it learns to imitate the style of this novel.
+
+We proceed to give an overview of the content of this chapter.
+\begin{enumerate}
+\item We start with the definition of a \blue{language model} and show that writing a text can be reduced to
+      predicting the next word again and again.
+\item A neural network works with numbers instead of words.  Therefore, we discuss \blue{byte pair encoding}, which is
+      an algorithm that splits a text into small pieces, which are called \blue{tokens}.
+\item We introduce the function \blue{softmax}, which turns arbitrary numbers into probabilities, and the
+      \blue{cross entropy}, which measures the quality of a prediction.
+\item We represent tokens as \blue{vectors}.
+\item We discuss \blue{attention}, which is the most important component of a transformer.
+\item We assemble the complete model.
+\item We \blue{train} the model using stochastic gradient descent.
+\item We use the model to \blue{generate} text and inspect what it has learned.
+\item Finally, we discuss how our model differs from \textsc{Gpt}-2 and how a language model is turned into a
+      chatbot.
+\end{enumerate}
+The programs that are discussed in this chapter are available as the following two notebooks:
+\\[0.2cm]
+\hspace*{1.3cm}
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-10/01-Byte-Pair-Encoding.ipynb}{Artificial-Intelligence/Python/Chapter-10/01-Byte-Pair-Encoding.ipynb},
+\\[0.2cm]
+\hspace*{1.3cm}
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-10/02-Small-GPT.ipynb}{Artificial-Intelligence/Python/Chapter-10/02-Small-GPT.ipynb}.
+\\[0.2cm]
+These notebooks explain every function in detail.  A book that develops a language model
+step by step and in much more depth has been written by Sebastian Raschka \cite{raschka:2024}.
+
+\section{Predicting the Next Token}
+Before a text is processed by a language model, it is split into small pieces that are called
+\blue{tokens}. \index{token}  For now, we can think of a token as a word or a punctuation symbol.  We assume that
+there are $v$ different tokens and that these tokens are numbered.  Hence, every token is represented by a number
+from the set $\{0, \cdots, v-1\}$.  This number is called its \blue{token ID}. \index{token ID}
+
+\begin{Definition}[Language Model]
+  Assume that $v$ is the number of different tokens and that $n \in \mathbb{N}$.
+  A \blue{language model} \index{language model} with \blue{context length} \index{context length} $n$ is a
+  function that takes a non-empty list $[t_0, t_1, \cdots, t_{k-1}]$ of at most $n$ token IDs and returns a vector
+  $\mathbf{p} \in \mathbb{R}^v$ such that
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  $\ds p_i \geq 0$ \quad for all $i \in \{0, \cdots, v-1\}$ \quad and \quad $\ds\sum\limits_{i=0}^{v-1} p_i = 1$.
+  \\[0.2cm]
+  The number $p_i$ is interpreted as the \blue{conditional probability} that the token $i$ comes next,
+  provided the text starts with the tokens $t_0, t_1, \cdots, t_{k-1}$, i.e.~we have
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  $p_i = P(t_k = i \;|\; t_0, t_1, \cdots, t_{k-1})$.  \eoxs
+\end{Definition}
+
+\example
+Given the text \textsl{the White}, the model that we develop in this chapter predicts that the next word is
+\textsl{Whale} with a probability of about $67\%$.  Given the text \textsl{Captain}, it predicts that the next word is
+either \textsl{Peleg} or \textsl{Ahab} with a probability of about $50\%$.  Both of them are captains in the novel
+\textsl{Moby Dick}.  \eox
+
+\noindent
+At first sight, predicting the next token does not seem to be very useful.  However, a language model is able to write
+a text of arbitrary length.  Given the beginning $[t_0, \cdots, t_{k-1}]$ of a text, we repeat the following steps:
+\begin{enumerate}
+\item Use the language model to compute the vector $\mathbf{p}$ of the probabilities of the next token.
+\item Randomly choose the next token $t_k$, where the token $i$ is chosen with the probability $p_i$.
+\item Append $t_k$ to the list of tokens and increment $k$.  If the list has more than $n$ tokens, the model only
+      gets the last $n$ of them.
+\end{enumerate}
+This is all that a language model does when it writes a text.  In particular, the model does not store a plan for the
+rest of the text.  Whatever is needed to continue the text is computed from the previous tokens in every step.
+
+The question is how the probabilities can be computed.  The most obvious idea is to count:  If we want to know how
+a given list of tokens continues, we search for all occurrences of this list in a big collection of texts and count
+which tokens come next.  This idea only works if the list is very short.  Our model uses $v = 2\,256$ different
+tokens.  Hence, the number of different lists of only ten tokens is
+\\[0.2cm]
+\hspace*{1.3cm}
+$2\,256^{10} \approx 3.4 \cdot 10^{33}$.
+\\[0.2cm]
+Therefore, nearly every list of ten tokens that we encounter in a new text has never been written before, and there is
+nothing to count.  A language model has to be able to \blue{generalize}, i.e.~it has to make use of the fact that
+the given text is \blue{similar} to other texts that it has seen before.  This is the reason that language models are
+implemented as neural networks.
+
+\section{Byte Pair Encoding}
+In this section we discuss how a text is split into tokens.  There are two obvious solutions, but both of them have a
+serious drawback.
+\begin{enumerate}
+\item If every \blue{word} is a token, then the number of different tokens is huge.  Furthermore, the model cannot deal
+      with words that did not occur in the training data.
+\item If every \blue{character} is a token, then there are only a few different tokens and there are no unknown words.
+      However, a text consists of many more characters than words.  As the context length of a language model is
+      limited, the model would only be able to look at a short piece of text.
+\end{enumerate}
+\href{https://en.wikipedia.org/wiki/Byte-pair_encoding}{Byte pair encoding} \index{byte pair encoding} is a compromise:
+Frequent words are a single token, while rare words are composed of several tokens.  Its use for splitting words was
+proposed by Sennrich, Haddow, and Birch \cite{sennrich:2016}.
+
+\subsection{Learning Merge Rules}
+We represent a word as a tuple of \blue{symbols}, where a symbol is a non-empty string.  Initially, every symbol
+is a single character.  For example, the word \textsl{low} is represented as the tuple
+$(\texttt{'l'}, \texttt{'o'}, \texttt{'w'})$.  A \blue{merge rule} \index{merge rule} is a pair $(x, y)$ of
+symbols.  This rule is applied to a word by replacing all adjacent occurrences of $x$ and $y$ by the
+single symbol $xy$.  The merge rules are learned from a collection of texts, which is called the
+\blue{corpus}. \index{corpus}  In order to learn $k$ merge rules, the following steps are repeated $k$ times:
+\begin{enumerate}
+\item Count how often every pair of adjacent symbols occurs in the corpus.
+\item Choose the pair that occurs most often.  This pair is the next merge rule.
+\item Apply this rule to all words of the corpus.
+\end{enumerate}
+
+\example
+The following corpus is taken from the paper by Sennrich et al.~\cite{sennrich:2016}.  The word
+\textsl{low} occurs five times, \textsl{lower} occurs twice, \textsl{newest} occurs six times, and \textsl{widest} occurs three
+times.  The pair $(\texttt{'e'}, \texttt{'s'})$ occurs once in \textsl{newest} and once in \textsl{widest}.  Therefore, it
+occurs $6 + 3 = 9$ times in the corpus.  The pair $(\texttt{'s'}, \texttt{'t'})$ occurs $9$ times, too, while all other
+pairs are less frequent.  If several pairs have the highest count, we choose the pair that has been found
+first.  Hence, the first merge rule is $(\texttt{'e'}, \texttt{'s'})$.  Table \ref{tab:merge-rules} shows
+the first seven merge rules and how the corpus changes when these rules are applied one after the other.  The
+symbols of a word are separated by spaces.
+
+\begin{table}[!ht]
+  \centering
+  \begin{tabular}{|r|l|r|l|l|l|l|}
+  \hline
+  rank & merge rule & count & \textsl{low} (5) & \textsl{lower} (2) & \textsl{newest} (6) & \textsl{widest} (3) \\
+  \hline
+  \hline
+    &                                   &   & \texttt{l o w} & \texttt{l o w e r} & \texttt{n e w e s t} & \texttt{w i d e s t} \\
+  \hline
+  0 & $(\texttt{'e'}, \texttt{'s'})$    & 9 & \texttt{l o w} & \texttt{l o w e r} & \texttt{n e w es t}  & \texttt{w i d es t}  \\
+  \hline
+  1 & $(\texttt{'es'}, \texttt{'t'})$   & 9 & \texttt{l o w} & \texttt{l o w e r} & \texttt{n e w est}   & \texttt{w i d est}   \\
+  \hline
+  2 & $(\texttt{'l'}, \texttt{'o'})$    & 7 & \texttt{lo w}  & \texttt{lo w e r}  & \texttt{n e w est}   & \texttt{w i d est}   \\
+  \hline
+  3 & $(\texttt{'lo'}, \texttt{'w'})$   & 7 & \texttt{low}   & \texttt{low e r}   & \texttt{n e w est}   & \texttt{w i d est}   \\
+  \hline
+  4 & $(\texttt{'n'}, \texttt{'e'})$    & 6 & \texttt{low}   & \texttt{low e r}   & \texttt{ne w est}    & \texttt{w i d est}   \\
+  \hline
+  5 & $(\texttt{'ne'}, \texttt{'w'})$   & 6 & \texttt{low}   & \texttt{low e r}   & \texttt{new est}     & \texttt{w i d est}   \\
+  \hline
+  6 & $(\texttt{'new'}, \texttt{'est'})$ & 6 & \texttt{low}  & \texttt{low e r}   & \texttt{newest}      & \texttt{w i d est}   \\
+  \hline
+  \end{tabular}
+  \caption{Learning seven merge rules from a small corpus.}
+  \label{tab:merge-rules}
+\end{table}
+
+In the end, the frequent words \textsl{low} and \textsl{newest} are single symbols, while the rare words
+\textsl{lower} and \textsl{widest} are still composed of several symbols.  \eox
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \small,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.3cm,
+              ]{python3}
+    Symbol = str
+    Word   = tuple[Symbol, ...]
+    Pair   = tuple[Symbol, Symbol]
+
+    def merge_pair(word: Word, pair: Pair) -> Word:
+        Result: list[Symbol] = []
+        i = 0
+        while i < len(word):
+            if word[i:i+2] == pair:
+                Result.append(word[i] + word[i+1])
+                i += 2
+            else:
+                Result.append(word[i])
+                i += 1
+        return tuple(Result)
+
+    WordCounts = dict[Word, int]
+
+    def count_pairs(Words: WordCounts) -> dict[Pair, int]:
+        Counts: dict[Pair, int] = {}
+        for word, n in Words.items():
+            for i in range(len(word) - 1):
+                pair         = (word[i], word[i+1])
+                Counts[pair] = Counts.get(pair, 0) + n
+        return Counts
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Merging and counting pairs of symbols.}
+\label{fig:bpe-merge}
+\end{figure}
+
+\noindent
+Figure \ref{fig:bpe-merge} on page \pageref{fig:bpe-merge} shows the first part of the implementation.
+\begin{enumerate}
+\item The function \texttt{merge\_pair} applies the merge rule \texttt{pair} to a word.  The variable \texttt{i} is
+      the index of the next symbol that has to be processed.  If the symbols at the positions $\texttt{i}$ and
+      $\texttt{i}+1$ are the given pair, they are replaced by a single symbol and both of them are skipped.
+      Otherwise, the symbol at position \texttt{i} is copied.
+\item The corpus is represented by a dictionary of type \texttt{WordCounts} that maps every word to the number of
+      its occurrences.  Therefore, a word that occurs many times has to be processed only once.
+\item The function \texttt{count\_pairs} computes how often every pair of adjacent symbols occurs in the corpus.
+      If a word occurs \texttt{n} times, every pair in this word is counted \texttt{n} times.
+\end{enumerate}
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \small,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.3cm,
+              ]{python3}
+    def most_frequent(Counts: dict[Pair, int]) -> Pair:
+        return max(Counts, key=lambda pair: Counts[pair])
+
+    def merge_everywhere(Words: WordCounts, pair: Pair) -> WordCounts:
+        return { merge_pair(word, pair): n  for word, n in Words.items() }
+
+    def learn_rules(Words: WordCounts, k: int) -> list[Pair]:
+        Rules: list[Pair] = []
+        for _ in range(k):
+            Counts = count_pairs(Words)
+            if Counts == {}:  # every word consists of a single symbol
+                break         # so there is nothing left to merge
+            pair  = most_frequent(Counts)
+            Words = merge_everywhere(Words, pair)
+            Rules.append(pair)
+        return Rules
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Learning merge rules.}
+\label{fig:bpe-learn}
+\end{figure}
+
+\noindent
+Figure \ref{fig:bpe-learn} on page \pageref{fig:bpe-learn} shows how the merge rules are learned.
+\begin{enumerate}
+\item The function \texttt{most\_frequent} returns the pair with the highest count.
+\item The function \texttt{merge\_everywhere} applies a merge rule to all words of the corpus.
+\item The function \texttt{learn\_rules} performs the three steps that have been discussed above.  The loop is left
+      if every word consists of just a single symbol, because then there is nothing left to merge.
+\end{enumerate}
+\FloatBarrier
+
+\subsection{Splitting a Word into Tokens}
+In order to split a given word into tokens, we start with single characters and then apply the merge rules
+\blue{in the order in which they have been learned}.  The symbols that remain at the end are the tokens.
+
+\example
+The word \textsl{lowest} does not occur in the corpus shown above.  Using the merge rules from Table
+\ref{tab:merge-rules} we get the following:
+\\[0.2cm]
+\hspace*{1.3cm}
+$\texttt{l o w e s t} \;\rightarrow\; \texttt{l o w es t} \;\rightarrow\; \texttt{l o w est} \;\rightarrow\;
+ \texttt{lo w est} \;\rightarrow\; \texttt{low est}$.
+\\[0.2cm]
+Hence, the unknown word \textsl{lowest} is composed of the two meaningful parts \textsl{low} and \textsl{est}. \eox
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \small,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.3cm,
+              ]{python3}
+    def get_pairs(word: Word) -> set[Pair]:
+        n = len(word)
+        return { (word[i], word[i+1]) for i in range(n - 1) }
+
+    RankTable = dict[Pair, int]
+
+    def compute_ranks(Rules: list[Pair]) -> RankTable:
+        return { pair: rank for rank, pair in enumerate(Rules) }
+
+    def best_pair(word: Word, Ranks: RankTable) -> Pair | None:
+        Candidates = { pair for pair in get_pairs(word) if pair in Ranks }
+        return min(Candidates, key=lambda pair: Ranks[pair], default=None)
+
+    def bpe(word: Word, Ranks: RankTable) -> Word:
+        while pair := best_pair(word, Ranks):
+            word = merge_pair(word, pair)
+        return word
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Splitting a word into tokens.}
+\label{fig:bpe-apply}
+\end{figure}
+
+\noindent
+\textsc{Gpt}-2 has $50\,000$ merge rules, but only a few of them are applicable to a given word.  Therefore, it would
+be inefficient to try all rules one after the other.  The implementation that is shown in Figure
+\ref{fig:bpe-apply} on page \pageref{fig:bpe-apply} starts from the pairs that occur in the word.
+\begin{enumerate}
+\item The function \texttt{get\_pairs} computes the set of all pairs of adjacent symbols of a word.
+\item The \blue{rank} of a merge rule is its position in the list of all merge rules.  The function
+      \texttt{compute\_ranks} returns a dictionary that maps every merge rule to its rank.
+\item The function \texttt{best\_pair} returns the pair in \texttt{word} that has to be merged next.  This is the
+      pair with the smallest rank.  If no merge rule is applicable, the function returns \texttt{None}.
+\item The function \texttt{bpe} merges pairs until no merge rule is applicable.  The operator \texttt{:=} assigns
+      the result of \texttt{best\_pair} to the variable \texttt{pair}.  The loop terminates when this result is
+      \texttt{None}.
+\end{enumerate}
+\FloatBarrier
+
+\subsection{From Words to Texts}
+Two problems remain to be solved before byte pair encoding can be applied to an arbitrary text.
+\begin{enumerate}
+\item There are more than $100\,000$ different
+      \href{https://en.wikipedia.org/wiki/Unicode}{Unicode} characters.  If every character were a symbol of its own, our
+      vocabulary would either be huge or it would be incomplete.  Therefore, the text is encoded in
+      \href{https://en.wikipedia.org/wiki/UTF-8}{\textsc{Utf}-8} first.  In this encoding, every character is
+      represented by one to four bytes.  As there are only $256$ different bytes, $256$ initial symbols are
+      sufficient to represent every text.  This explains the name \textsl{byte} pair encoding.
+\item The text has to be split into words.  This is done with the help of a regular expression.  Every space is
+      attached to the beginning of the word that follows it.  Hence, the text \textsl{the whale} is split into the
+      words \texttt{'the'} and \texttt{'\textvisiblespace whale'}, where the symbol \texttt{\textvisiblespace} denotes a
+      space.  This way, the spaces do not need any tokens of their own and the original text can be reconstructed
+      from its tokens.
+\end{enumerate}
+The details are explained in the notebook
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-10/01-Byte-Pair-Encoding.ipynb}{01-Byte-Pair-Encoding.ipynb}.
+
+The \blue{vocabulary} \index{vocabulary} is the set of all symbols that can occur as tokens.  It contains the $256$ symbols
+that represent single bytes and one symbol for every merge rule.  If we learn $2\,000$ merge rules from
+the novel \textsl{Moby Dick}, the vocabulary has the size
+\\[0.2cm]
+\hspace*{1.3cm}
+$v = 256 + 2\,000 = 2\,256$.
+\\[0.2cm]
+The first five merge rules are
+\\[0.2cm]
+\hspace*{1.3cm}
+$(\texttt{'\textvisiblespace'}, \texttt{'t'})$, \quad
+$(\texttt{'h'}, \texttt{'e'})$, \quad
+$(\texttt{'\textvisiblespace'}, \texttt{'a'})$, \quad
+$(\texttt{'i'}, \texttt{'n'})$, \quad
+$(\texttt{'\textvisiblespace t'}, \texttt{'he'})$.
+\\[0.2cm]
+Hence, after only five steps the frequent word \texttt{'\textvisiblespace the'} is a single token.  The
+longest token of the vocabulary is \texttt{'\textvisiblespace harpooneers'}.  This reveals that the merge rules have been
+learned from a novel about whaling.  The first sentence of the novel, \textsl{Call me Ishmael.}, is split into eight tokens:
+\\[0.2cm]
+\hspace*{1.3cm}
+\texttt{'C'}, \texttt{'all'}, \texttt{'\textvisiblespace me'}, \texttt{'\textvisiblespace I'}, \texttt{'sh'},
+\texttt{'ma'}, \texttt{'el'}, \texttt{'.'}
+\\[0.2cm]
+The complete novel consists of $390\,438$ tokens.
+
+\exercise
+In the following corpus, the word \textsl{hat} occurs six times, \textsl{that} occurs five times, \textsl{the} occurs nine times,
+and \textsl{then} occurs four times.
+\begin{enumerate}[(a)]
+\item Compute the first four merge rules by hand.
+\item Use these merge rules to split the words \textsl{heat} and \textsl{bath} into tokens.
+\item The rule $(\texttt{'a'}, \texttt{'t'})$ is one of the rules that you should have found in part (a).  Why is this rule
+      not applied when the word \textsl{bath} is split?  \eox
+\end{enumerate}
+
+\section{Softmax and Cross Entropy}
+A neural network computes arbitrary real numbers, but a language model has to compute probabilities.  In Chapter
+\ref{chapter:classification} we have solved this problem for the case that there are only two classes:  Logistic
+regression uses the sigmoid function to transform an arbitrary number into a probability.  In
+this section, we generalize this idea to $v$ different classes, where every token is a class of its own.
+
+\subsection{The Function \texttt{softmax}}
+\begin{Definition}[Softmax]
+  The function $\texttt{softmax}: \mathbb{R}^v \rightarrow \mathbb{R}^v$ \index{softmax} is defined as
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  $\ds \texttt{softmax}(\mathbf{z})_i := \frac{\exp(z_i)}{\sum\limits_{j=0}^{v-1} \exp(z_j)}$
+  \quad for all $i \in \{0, \cdots, v-1\}$.
+  \\[0.2cm]
+  The components of the vector $\mathbf{z}$ are called \blue{logits}. \index{logits}  \eoxs
+\end{Definition}
+
+\noindent
+As the exponential function is positive, all components of the vector $\texttt{softmax}(\mathbf{z})$ are positive.
+Furthermore, these components add up to $1$.  Since the exponential function is increasing, a bigger logit yields a
+bigger probability.
+
+\example
+For $\mathbf{z} = (2, 1, 0)^\top$ the denominator is $\mathrm{e}^2 + \mathrm{e}^1 + \mathrm{e}^0 \approx 11.11$.  Therefore, we have
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \texttt{softmax}(\mathbf{z}) \approx \Bigl(\frac{7.39}{11.11}, \frac{2.72}{11.11}, \frac{1.00}{11.11}\Bigr)^\top
+ \approx (0.67, 0.24, 0.09)^\top$.  \eox
+
+\noindent
+If there are only two classes, i.e.~if $v = 2$, then we have
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \texttt{softmax}(\mathbf{z})_1 = \frac{\exp(z_1)}{\exp(z_0) + \exp(z_1)} = \frac{1}{1 + \exp\bigl(-(z_1 - z_0)\bigr)}
+ = S(z_1 - z_0)$,
+\\[0.2cm]
+where $S$ is the sigmoid function from Definition \ref{def:sigmoid}.  Hence, the function \texttt{softmax} is a
+generalization of the sigmoid function.  The inverse of the sigmoid function is the logit function.
+This is the reason that the numbers $z_i$ are called logits.
+
+\subsection{The Cross Entropy}
+In order to train a model, we have to measure the quality of its predictions.  Assume that we are given $N$ training
+examples.  The $k$-th training example consists of a list of tokens and the token $y_k$ that comes next.
+Let $p_k$ be the probability that the model has assigned to the correct token $y_k$.  As in the case of logistic regression, the
+\blue{likelihood} of the training data is the product of these probabilities and the \blue{log-likelihood} is
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \ell\ell = \ln\biggl(\prod\limits_{k=1}^N p_k\biggr) = \sum\limits_{k=1}^N \ln(p_k)$.
+\\[0.2cm]
+In Chapter \ref{chapter:classification} we have maximized the log-likelihood.  When neural networks are
+trained, it is customary to minimize a function that is called the \blue{loss}. \index{loss}  Therefore, we change the
+sign.  Furthermore, we divide by $N$ so that the result does not depend on the number of training examples:
+\\[0.2cm]
+\hspace*{1.3cm}
+\colorbox{red}{\framebox{\colorbox{orange}{
+$\ds L := - \frac{1}{N} \cdot \sum\limits_{k=1}^N \ln(p_k)$.}}}
+\\[0.2cm]
+This function is called the \href{https://en.wikipedia.org/wiki/Cross-entropy}{cross entropy}. \index{cross entropy}
+If a prediction is perfect, i.e.~if $p_k = 1$, then this prediction contributes $-\ln(1) = 0$ to the
+loss.  The smaller $p_k$ is, the bigger $-\ln(p_k)$ gets.
+
+In order to interpret the loss, we need something to compare it with.
+\begin{enumerate}
+\item If a model knows nothing at all, it assigns the same probability $\frac{1}{v}$ to every token.  Then the loss is
+      \\[0.2cm]
+      \hspace*{1.3cm}
+      $\ds -\ln\Bigl(\frac{1}{v}\Bigr) = \ln(v) = \ln(2\,256) \approx 7.72$.
+\item We can do better by counting how often every token occurs in the training data.  If we always use these relative
+      frequencies as probabilities, the loss is about $6.39$.  This model does not take the previous
+      tokens into account.  Therefore, a useful model has to have a smaller loss.
+\end{enumerate}
+The number $\exp(L)$ is easier to interpret than the loss itself.  It is called the
+\href{https://en.wikipedia.org/wiki/Perplexity}{perplexity}. \index{perplexity}  A model that has to choose between $k$ tokens that
+are equally likely has the loss $\ln(k)$ and hence the perplexity $k$.  For the two models
+discussed above, the perplexity is $2\,256$ and about $594$, respectively.
+
+\exercise
+Assume that $\mathbf{z} \in \mathbb{R}^v$ and define $\mathbf{p} := \texttt{softmax}(\mathbf{z})$.
+\begin{enumerate}[(a)]
+\item Prove that the probabilities do not change if the same number $c$ is added to all logits.
+\item Assume that $y$ is the correct token and define $L(\mathbf{z}) := -\ln(p_y)$.  Prove that
+      \\[0.2cm]
+      \hspace*{1.3cm}
+      $\ds \frac{\partial L}{\partial z_i} = \left\{
+      \begin{array}{ll}
+        p_i - 1 & \mbox{if $i = y$,} \\
+        p_i     & \mbox{if $i \not= y$.}
+      \end{array}\right.
+      $
+\item How do the logits change if a step of gradient descent is performed with respect to $\mathbf{z}$?  When is
+      this change small?  \eox
+\end{enumerate}
+
+\section{Tokens as Vectors}
+Token IDs are just numbers without any meaning.  For example, the fact that two tokens have adjacent IDs does not tell us
+that these tokens are similar.  Therefore, every token is represented by a vector of $d$ real numbers.  This vector is
+called the \href{https://en.wikipedia.org/wiki/Word_embedding}{embedding} \index{embedding} of the token.  The
+vectors of all tokens are stored in a matrix
+\\[0.2cm]
+\hspace*{1.3cm}
+$E \in \mathbb{R}^{v \times d}$
+\\[0.2cm]
+that has one row for every token.  The vector of the token $t$ is the row with the index $t$, which is written as $E_t$.  Initially,
+the matrix $E$ is filled with random numbers.  These numbers are parameters of the model, just like the weights of a neural
+network.  Hence, they are changed during the training.  Nobody tells the model what these vectors should look
+like, but we will see in Section \ref{sec:lm-results} that tokens that are used in a similar way end up with similar vectors.
+
+The order of the tokens is important:  The sentences \textsl{the whale killed the captain} and \textsl{the captain killed the
+whale} consist of the same words but have a different meaning.  We will see in the next section that attention does not know the
+order of the previous tokens.  Therefore, we use a second matrix
+\\[0.2cm]
+\hspace*{1.3cm}
+$P \in \mathbb{R}^{n \times d}$
+\\[0.2cm]
+that has one row for each of the $n$ positions.  This matrix is learned during the training, too.  Given a list
+$[t_0, \cdots, t_{k-1}]$ of tokens, the token at position $i$ is represented by the sum of both vectors:
+\\[0.2cm]
+\hspace*{1.3cm}
+\colorbox{red}{\framebox{\colorbox{orange}{
+$\ds \mathbf{x}_i := E_{t_i} + P_i$ \quad for all $i \in \{0, \cdots, k-1\}$.}}}
+\\[0.2cm]
+These vectors are the rows of a matrix $X \in \mathbb{R}^{k \times d}$.
+
+\remark
+In Chapter \ref{chapter:neural-networks}, the input of a layer was a column vector $\mathbf{x}$ that was multiplied with a weight
+matrix from the left.  In this chapter, a layer processes all positions at the same time, and every position is
+a \blue{row} of the matrix $X$.  Therefore, the matrix $X$ is multiplied with a weight matrix from the \blue{right}.
+The library \href{https://pytorch.org}{PyTorch}, \index{PyTorch} which we use for the implementation, follows the same convention.  \eox
+
+\section{Attention}
+So far, the vector of a token does not depend on the text in which this token occurs.  However, consider the
+following text:
+\\[0.2cm]
+\hspace*{1.3cm}
+\textsl{The old captain had only one leg.  He was looking for the whale.}
+\\[0.2cm]
+In order to predict how this text continues, it is important to know that \textsl{He} refers to the captain.  Hence, the
+vector at the position of \textsl{He} has to collect information from previous positions.  This is the
+task of \href{https://en.wikipedia.org/wiki/Attention_(machine_learning)}{attention}. \index{attention}
+
+\subsection{Queries, Keys, and Values}
+For every position $i$, attention computes a new vector $\mathbf{y}_i$ that is a weighted average of vectors from the
+positions $0, \cdots, i$.  The weights are not fixed but depend on the tokens.  To this end, three vectors are computed for
+every position $i$:
+\begin{enumerate}
+\item The \blue{query} \index{query} $\mathbf{q}_i$ describes the information that position $i$ is looking for.
+\item The \blue{key} \index{key} $\mathbf{k}_i$ describes the information that position $i$ has to offer.
+\item The \blue{value} \index{value} $\mathbf{v}_i$ is the information that position $i$ passes on.
+\end{enumerate}
+The queries and the keys have the same dimension, which is denoted as $d_k$.
+If the query $\mathbf{q}_i$ matches the key $\mathbf{k}_j$, i.e.~if both vectors point in a similar direction, then the dot product
+$\mathbf{q}_i \cdot \mathbf{k}_j$ is big and position $i$ pays much attention to position $j$.
+
+\begin{Definition}[Attention]
+  Assume that $\mathbf{q}_i, \mathbf{k}_i, \mathbf{v}_i \in \mathbb{R}^{d_k}$ for all $i \in \{0, \cdots, k-1\}$.  The
+  \blue{scores} $s_{i,j}$, the \blue{attention weights} \index{attention weights} $w_{i,j}$, and the results $\mathbf{y}_i$ are
+  defined as follows:
+  \\[0.2cm]
+  \hspace*{1.3cm}
+  $\ds s_{i,j} := \left\{
+  \begin{array}{ll}
+    \ds\frac{\mathbf{q}_i \cdot \mathbf{k}_j}{\sqrt{d_k}} & \mbox{if $j \leq i$,} \\[0.4cm]
+    -\infty                                              & \mbox{if $j > i$,}
+  \end{array}\right.
+  $
+  \qquad
+  $\ds w_{i,j} := \texttt{softmax}(s_{i,0}, \cdots, s_{i,k-1})_j$,
+  \qquad
+  $\ds \mathbf{y}_i := \sum\limits_{j=0}^{k-1} w_{i,j} \cdot \mathbf{v}_j$.
+  \\[0.2cm]
+  Here, we define $\exp(-\infty) := 0$.  \eoxs
+\end{Definition}
+
+\noindent
+This definition has three important properties.
+\begin{enumerate}
+\item The weights are positive for $j \leq i$ and we have $w_{i,j} = 0$ for $j > i$.  Furthermore, for every position $i$ the
+      weights add up to $1$.  Hence, $\mathbf{y}_i$ is indeed a weighted average of the vectors $\mathbf{v}_0, \cdots, \mathbf{v}_i$.
+\item No information flows from the future to the past, because $\mathbf{y}_i$ does not depend on the positions $j > i$.  This is
+      necessary, because the model is trained to predict the token at position $i+1$ from the tokens at the
+      positions $0, \cdots, i$.  If position $i$ were able to see the following tokens, the model
+      could just copy the correct answer.  Attention with this property is called \blue{causal}. \index{causal attention}
+\item The vector $\mathbf{y}_i$ is a sum over all $j \leq i$.  If two of the previous positions exchange both their keys and their
+      values, only the order of the summands changes and the result is the same.  Hence, attention does not know
+      in which order the previous tokens occur.  This is the reason that we need the position vectors.
+\end{enumerate}
+
+\remark
+The division by $\sqrt{d_k}$ can be explained as follows:  Assume that the components of $\mathbf{q}_i$ and $\mathbf{k}_j$ are
+independent random numbers that have the mean $0$ and the variance $1$.  Then the product of two of these numbers has the mean $0$
+and the variance $1$, too.  As the dot product is the sum of $d_k$ such products, it has the variance $d_k$ and
+therefore the standard deviation $\sqrt{d_k}$.  Without the division, the scores would get very big if $d_k$ is big.  Then the function
+\texttt{softmax} would assign nearly all of the weight to a single position and the gradient would nearly vanish.  \eox
+
+\example
+Assume that there are three positions, that $d_k = 2$, and that the queries, keys, and values are
+\\[0.2cm]
+\hspace*{1.3cm}
+$\mathbf{q}_0 = \mathbf{k}_0 = \left(\begin{array}{c} 1 \\ 0 \end{array}\right)$, \quad
+$\mathbf{q}_1 = \mathbf{k}_1 = \left(\begin{array}{c} 0 \\ 1 \end{array}\right)$, \quad
+$\mathbf{q}_2 = \mathbf{k}_2 = \left(\begin{array}{c} 1 \\ 0 \end{array}\right)$,
+\\[0.2cm]
+\hspace*{1.3cm}
+$\mathbf{v}_0 = \left(\begin{array}{c} 1 \\ 0 \end{array}\right)$, \quad
+$\mathbf{v}_1 = \left(\begin{array}{c} 0 \\ 1 \end{array}\right)$, \quad
+$\mathbf{v}_2 = \left(\begin{array}{c} 1 \\ 1 \end{array}\right)$.
+\\[0.2cm]
+All dot products $\mathbf{q}_i \cdot \mathbf{k}_j$ are either $0$ or $1$.  Hence, the scores that are different from
+$-\infty$ are either $0$ or $1/\sqrt{2}$.  As we have $\exp(0) = 1$ and $\exp\bigl(1/\sqrt{2}\bigr) \approx 2.03$, the
+weights are as follows:
+\begin{enumerate}
+\item Position $0$ can only pay attention to itself.  Therefore, $w_{0,0} = 1$.
+\item For position $1$ we have $\ds w_{1,0} \approx \frac{1}{1 + 2.03} \approx 0.33$ \quad and \quad
+      $\ds w_{1,1} \approx \frac{2.03}{1 + 2.03} \approx 0.67$.
+\item For position $2$ we have $\ds w_{2,0} = w_{2,2} \approx \frac{2.03}{2 \cdot 2.03 + 1} \approx 0.40$ \quad and \quad
+      $\ds w_{2,1} \approx \frac{1}{2 \cdot 2.03 + 1} \approx 0.20$.
+\end{enumerate}
+Therefore, the result at position $2$ is
+\\[0.2cm]
+\hspace*{1.3cm}
+$\mathbf{y}_2 \approx 0.40 \cdot \mathbf{v}_0 + 0.20 \cdot \mathbf{v}_1 + 0.40 \cdot \mathbf{v}_2
+ = \left(\begin{array}{c} 0.80 \\ 0.60 \end{array}\right)$.  \eox
+
+\subsection{Attention Heads}
+It remains to define how the queries, keys, and values are computed.  They are linear functions of the vectors $\mathbf{x}_i$.
+As these vectors are the rows of the matrix $X \in \mathbb{R}^{k \times d}$, we can compute the queries, keys, and values of all
+positions at once:
+\\[0.2cm]
+\hspace*{1.3cm}
+$Q := X \cdot W_Q$, \quad $K := X \cdot W_K$, \quad and \quad $V := X \cdot W_V$ \quad where \quad
+$W_Q, W_K, W_V \in \mathbb{R}^{d \times d_k}$.
+\\[0.2cm]
+The matrices $W_Q$, $W_K$, and $W_V$ are parameters that are learned during the training.  Hence, the model learns on its own
+what information it should look for.  The dot products of all queries and all keys can be computed by a
+single matrix multiplication, because we have
+\\[0.2cm]
+\hspace*{1.3cm}
+$\bigl(Q \cdot K^\top\bigr)_{i,j} = \mathbf{q}_i \cdot \mathbf{k}_j$.
+\\[0.2cm]
+If we define the matrix $M \in \mathbb{R}^{k \times k}$ by $M_{i,j} := 0$ for $j \leq i$ and $M_{i,j} := -\infty$ for $j > i$,
+and if the function \texttt{softmax} is applied to every row of a matrix, attention can be written as a single equation:
+\\[0.2cm]
+\hspace*{1.3cm}
+\colorbox{red}{\framebox{\colorbox{orange}{
+$\ds Y = \texttt{softmax}\biggl(\frac{Q \cdot K^\top}{\sqrt{d_k}} + M\biggr) \cdot V$.}}}
+\\[0.2cm]
+A component that performs this computation is called an \blue{attention head}. \index{attention head}
+
+A single head can only look for one kind of information.  However, in order to predict the next token it might be useful to know
+the subject of the sentence, the previous adjective, and whether a quotation mark is still open.  Therefore, we use $h$ heads
+that work independently of each other.  Every head has its own matrices $W_Q$, $W_K$, and $W_V$ and computes vectors of dimension
+$d_k := d / h$.  The results of all heads are concatenated, which yields vectors of dimension $d$ again.  Finally, these
+vectors are transformed by a linear function that combines the results of the different heads.  This is known as
+\blue{multi-head attention}. \index{multi-head attention}
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \footnotesize,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.0cm,
+              ]{python3}
+    def attention_weights(Q: Tensor, K: Tensor) -> Tensor:
+        n, d_k = Q.shape[-2:]
+        Scores = Q @ K.transpose(-2, -1) / math.sqrt(d_k)
+        Future = torch.ones(n, n, dtype=torch.bool, device=Q.device).triu(diagonal=1)
+        return F.softmax(Scores.masked_fill(Future, -math.inf), dim=-1)
+
+    class Head(nn.Module):
+        def __init__(self, d: int, d_k: int) -> None:
+            super().__init__()
+            self.query = nn.Linear(d, d_k, bias=False)
+            self.key   = nn.Linear(d, d_k, bias=False)
+            self.value = nn.Linear(d, d_k, bias=False)
+
+        def forward(self, X: Tensor) -> Tensor:
+            W = attention_weights(self.query(X), self.key(X))
+            V: Tensor = self.value(X)
+            return W @ V
+
+    class MultiHead(nn.Module):
+        def __init__(self, d: int, h: int) -> None:
+            super().__init__()
+            self.heads   = nn.ModuleList([ Head(d, d // h) for _ in range(h) ])
+            self.combine = nn.Linear(d, d)
+
+        def forward(self, X: Tensor) -> Tensor:
+            Y: Tensor = self.combine(torch.cat([ head(X) for head in self.heads ], dim=-1))
+            return Y
+\end{minted}
+\vspace*{-0.3cm}
+\caption{The implementation of attention.}
+\label{fig:attention}
+\end{figure}
+
+\noindent
+Figure \ref{fig:attention} on page \pageref{fig:attention} shows the implementation.  In PyTorch, a component of a neural network is
+a class that is derived from \texttt{nn.Module}.  The constructor creates the parameters of the component, while the method
+\texttt{forward} defines the computation.  If \texttt{head} is an object of class \texttt{Head}, then the expression
+\texttt{head(X)} calls the method \texttt{forward}.  We do not have to implement backpropagation, because PyTorch computes all
+gradients via automatic differentiation, which has been discussed in Chapter \ref{chapter:automatic-differentiation}.
+\begin{enumerate}
+\item The function \texttt{attention\_weights} computes the matrix of the weights $w_{i,j}$.  The operator \texttt{@} denotes
+      matrix multiplication and \texttt{K.transpose(-2,~-1)} is the matrix $K^\top$.  The function \texttt{triu} returns
+      the upper triangle of a matrix.  Hence, the matrix \texttt{Future} is \texttt{True} at those positions $(i, j)$ where
+      $j > i$.  The scores at these positions are replaced by $-\infty$.
+\item An object of class \texttt{Head} is an attention head.  An object of class \texttt{nn.Linear} that is
+      created with the argument \texttt{bias=False} represents the multiplication with a matrix.
+\item An object of class \texttt{MultiHead} contains \texttt{h} attention heads.  The function \texttt{torch.cat} concatenates the
+      results of these heads.
+\end{enumerate}
+\FloatBarrier
+
+\exercise
+Assume that $d_k = 4$ and that the query of position $2$, the keys, and the values are given as follows:
+\\[0.2cm]
+\hspace*{1.3cm}
+$\mathbf{q}_2 = \left(\begin{array}{c} 2 \\ 2 \\ 0 \\ 0 \end{array}\right)$, \quad
+$\mathbf{k}_0 = \left(\begin{array}{c} 1 \\ 1 \\ 0 \\ 0 \end{array}\right)$, \quad
+$\mathbf{k}_1 = \left(\begin{array}{c} 0 \\ 0 \\ 1 \\ 1 \end{array}\right)$, \quad
+$\mathbf{k}_2 = \left(\begin{array}{c} 1 \\ 0 \\ 1 \\ 0 \end{array}\right)$,
+\\[0.2cm]
+\hspace*{1.3cm}
+$\mathbf{v}_0 = \left(\begin{array}{c} 1 \\ 0 \\ 0 \\ 0 \end{array}\right)$, \quad
+$\mathbf{v}_1 = \left(\begin{array}{c} 0 \\ 1 \\ 0 \\ 0 \end{array}\right)$, \quad
+$\mathbf{v}_2 = \left(\begin{array}{c} 2 \\ 2 \\ 0 \\ 0 \end{array}\right)$.
+\begin{enumerate}[(a)]
+\item Compute the attention weights $w_{2,0}$, $w_{2,1}$, and $w_{2,2}$ and the vector $\mathbf{y}_2$.
+\item Assume that the tokens at the positions $0$ and $1$ are exchanged, so that $\mathbf{k}_0$ and $\mathbf{k}_1$ as well as $\mathbf{v}_0$
+      and $\mathbf{v}_1$ are exchanged.  How do the attention weights and the vector $\mathbf{y}_2$ change?  \eox
+\end{enumerate}
+
+\section{The Architecture of GPT}
+In this section, we combine attention with some other components and assemble the complete model.
+
+\subsection{Blocks}
+Attention transports information from one position to another, but it only computes weighted averages.  In order to process the
+information that has been collected, attention is followed by a feed-forward neural network that has one hidden layer.
+This network is applied to the vector $\mathbf{x}$ of every position separately.  It computes the function
+\\[0.2cm]
+\hspace*{1.3cm}
+$\texttt{FF}(\mathbf{x}) := W_2 \cdot g(W_1 \cdot \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$ \quad where \quad
+$W_1 \in \mathbb{R}^{4 \cdot d \times d}$ \quad and \quad $W_2 \in \mathbb{R}^{d \times 4 \cdot d}$.
+\\[0.2cm]
+The activation function $g$ is applied to every component.  Like \textsc{Gpt}-2, we use the function
+\\[0.2cm]
+\hspace*{1.3cm}
+$\texttt{GELU}(x) := x \cdot \Phi(x)$, \index{GELU}
+\\[0.2cm]
+where $\Phi$ is the cumulative distribution function of the standard normal distribution.  If $x$ is a big positive number, then
+$\texttt{GELU}(x)$ is nearly $x$, while for negative numbers of big absolute value it is nearly $0$.  Hence, this function is a smooth version
+of the function \texttt{ReLU}.
+
+Attention followed by a feed-forward network is called a \blue{block}. \index{block}  Our model contains several blocks.  A neural
+network that has many layers is hard to train.  The following three techniques help to solve this problem.
+\begin{enumerate}
+\item \blue{Residual connections}: \index{residual connection}  Instead of replacing $X$ by $f(X)$, we compute $X + f(X)$.  Hence,
+      a component only has to compute a correction of its input.  Furthermore, the derivative of $x + f(x)$ is $1 + f'(x)$.
+      Therefore, the gradient does not vanish even if the derivative of $f$ is very small.
+\item \blue{Layer normalization}: \index{layer normalization}  Before a component is applied, every vector $\mathbf{x}$ is transformed so
+      that the mean of its components is $0$ and their variance is $1$.  If $\mu$ is the mean and $\sigma$ is the standard deviation of
+      the components of $\mathbf{x}$, we compute
+      \\[0.2cm]
+      \hspace*{1.3cm}
+      $\ds \texttt{norm}(\mathbf{x})_i := \gamma_i \cdot \frac{x_i - \mu}{\sigma} + \beta_i$.
+      \\[0.2cm]
+      The numbers $\gamma_i$ and $\beta_i$ are parameters that are learned.  Initially, we have $\gamma_i = 1$ and $\beta_i = 0$.  This
+      transformation prevents the numbers from getting too big or too small.
+\item \blue{Dropout}: \index{dropout}  During the training, every number is replaced by $0$ with a given probability $p$.
+      Therefore, the model cannot rely on a single number and it is more difficult to learn the training data by heart.  After the
+      training, dropout is switched off.
+\end{enumerate}
+Altogether, a block performs the following two assignments:
+\\[0.2cm]
+\hspace*{1.3cm}
+$
+\begin{array}{lcl}
+  X & := & X + \texttt{dropout}\Bigl(\texttt{attention}\bigl(\texttt{norm}_1(X)\bigr)\Bigr), \\[0.2cm]
+  X & := & X + \texttt{dropout}\Bigl(\texttt{FF}\bigl(\texttt{norm}_2(X)\bigr)\Bigr).
+\end{array}
+$
+\\[0.2cm]
+The right part of Figure \ref{fig:gpt-architecture} on page \pageref{fig:gpt-architecture} shows a block, where dropout has been
+omitted.  Figure \ref{fig:block} on page \pageref{fig:block} shows the implementation.  The class
+\texttt{nn.Sequential} applies several components one after the other.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[box/.style={draw, thick, rounded corners=2pt, minimum width=4.4cm, minimum height=0.75cm, fill=sepia},
+                    emph/.style={draw=blue, thick, rounded corners=2pt, minimum width=4.4cm, minimum height=0.75cm, fill=blue!10},
+                    plus/.style={draw, thick, circle, inner sep=1.5pt, fill=white}]
+  % the complete model
+  \node        (ids)    at (0, 0)    {token IDs $t_0, \cdots, t_{k-1}$};
+  \node[box]   (embed)  at (0, 1.4)  {$\mathbf{x}_i = E_{t_i} + P_i$};
+  \node[emph]  (block1) at (0, 2.8)  {block $1$};
+  \node        (dots)   at (0, 4.0)  {$\vdots$};
+  \node[emph]  (blockm) at (0, 5.1)  {block $m$};
+  \node[box]   (norm)   at (0, 6.5)  {normalization};
+  \node[box]   (out)    at (0, 7.9)  {$Z = X \cdot E^\top$};
+  \node        (logits) at (0, 9.2)  {logits for the next token};
+  \draw[->, thick] (ids)    -- (embed);
+  \draw[->, thick] (embed)  -- (block1);
+  \draw[->, thick] (block1) -- (dots);
+  \draw[->, thick] (dots)   -- (blockm);
+  \draw[->, thick] (blockm) -- (norm);
+  \draw[->, thick] (norm)   -- (out);
+  \draw[->, thick] (out)    -- (logits);
+  % a single block
+  \draw[blue, thick, rounded corners=4pt, fill=blue!4] (5.1, 0.85) rectangle (11.7, 8.35);
+  \node[blue]  at (10.7, 8.0)  {block};
+  \node        (in)    at (8, 0)    {$X$};
+  \node[box]   (n1)    at (8, 2.2)  {$\texttt{norm}_1$};
+  \node[box]   (att)   at (8, 3.3)  {multi-head attention};
+  \node[plus]  (p1)    at (8, 4.25) {$+$};
+  \node[box]   (n2)    at (8, 5.7)  {$\texttt{norm}_2$};
+  \node[box]   (ff)    at (8, 6.8)  {feed-forward network};
+  \node[plus]  (p2)    at (8, 7.75) {$+$};
+  \node        (res)   at (8, 9.2)  {$X$};
+  \draw[->, thick] (in)  -- (n1);
+  \draw[->, thick] (n1)  -- (att);
+  \draw[->, thick] (att) -- (p1);
+  \draw[->, thick] (p1)  -- (n2);
+  \draw[->, thick] (n2)  -- (ff);
+  \draw[->, thick] (ff)  -- (p2);
+  \draw[->, thick] (p2)  -- (res);
+  \draw[->, thick, rounded corners=4pt] (8, 1.35) -- (5.45, 1.35) -- (5.45, 4.25) -- (p1);
+  \draw[->, thick, rounded corners=4pt] (8, 4.95) -- (5.45, 4.95) -- (5.45, 7.75) -- (p2);
+\end{tikzpicture}
+\caption{The architecture of \textsc{Gpt} (left) and the structure of a block (right).}
+\label{fig:gpt-architecture}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \small,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.3cm,
+              ]{python3}
+    def feed_forward(d: int) -> nn.Module:
+        return nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+
+    class Block(nn.Module):
+        def __init__(self, d: int, h: int, p: float) -> None:
+            super().__init__()
+            self.norm1     = nn.LayerNorm(d)
+            self.attention = MultiHead(d, h)
+            self.norm2     = nn.LayerNorm(d)
+            self.network   = feed_forward(d)
+            self.dropout   = nn.Dropout(p)
+
+        def forward(self, X: Tensor) -> Tensor:
+            X = X + self.dropout(self.attention(self.norm1(X)))
+            X = X + self.dropout(self.network(self.norm2(X)))
+            return X
+\end{minted}
+\vspace*{-0.3cm}
+\caption{The implementation of a block.}
+\label{fig:block}
+\end{figure}
+\FloatBarrier
+
+\subsection{The Complete Model}
+The left part of Figure \ref{fig:gpt-architecture} shows the complete model.  Given a list $[t_0, \cdots, t_{k-1}]$ of token IDs, the
+model performs the following steps:
+\begin{enumerate}
+\item Every token is replaced by the sum of its token vector and its position vector.
+\item The resulting matrix $X$ is processed by $m$ blocks, one after the other.
+\item The vectors are normalized.
+\item The logits are computed as $Z := X \cdot E^\top$.
+\end{enumerate}
+The last step deserves an explanation.  We have $Z_{i,j} = \mathbf{x}_i \cdot E_j$, i.e.~the logit of the token $j$ at the position $i$ is
+the dot product of the vector $\mathbf{x}_i$ and the vector of the token $j$.  Hence, the model transforms the vector at position $i$ until it
+points in the direction of the vectors of those tokens that are likely to come next.  Note that the matrix $E$ is used
+both at the beginning and at the end of the computation.
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \small,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.3cm,
+              ]{python3}
+    class GPT(nn.Module):
+        def __init__(self, v: int, n: int, d: int, h: int, m: int, p: float) -> None:
+            super().__init__()
+            self.n         = n
+            self.tokens    = nn.Embedding(v, d)
+            self.positions = nn.Embedding(n, d)
+            self.dropout   = nn.Dropout(p)
+            self.blocks    = nn.Sequential(*[ Block(d, h, p) for _ in range(m) ])
+            self.norm      = nn.LayerNorm(d)
+            nn.init.normal_(self.tokens.weight,    std=0.02)
+            nn.init.normal_(self.positions.weight, std=0.02)
+
+        def forward(self, IDs: Tensor) -> Tensor:
+            Positions = torch.arange(IDs.shape[-1], device=IDs.device)
+            X         = self.dropout(self.tokens(IDs) + self.positions(Positions))
+            X         = self.norm(self.blocks(X))
+            Z: Tensor = X @ self.tokens.weight.T
+            return Z
+\end{minted}
+\vspace*{-0.3cm}
+\caption{The implementation of the complete model.}
+\label{fig:gpt}
+\end{figure}
+
+Figure \ref{fig:gpt} on page \pageref{fig:gpt} shows the implementation.  The arguments of the constructor are the
+number \texttt{v} of different tokens, the context length \texttt{n}, the dimension \texttt{d} of the vectors, the number \texttt{h} of
+attention heads per block, the number \texttt{m} of blocks, and the probability \texttt{p} that is used for dropout.  Initially, the
+matrices $E$ and $P$ contain random numbers with mean $0$ and standard deviation $0.02$.  As these numbers are small, all logits are close to $0$ at
+the beginning.  Hence, the untrained model assigns nearly the same probability to every token and its loss is close to $\ln(v)$.
+
+Next, we compute the number of parameters of this model.
+\begin{enumerate}
+\item The matrices $E$ and $P$ contain $(v + n) \cdot d$ parameters.
+\item In every block, the matrices $W_Q$, $W_K$, and $W_V$ of a single head contain $3 \cdot d \cdot d_k$ parameters.  As we have
+      $h \cdot d_k = d$, all heads together have $3 \cdot d^2$ parameters.  The linear function that combines the heads has
+      $d^2 + d$ parameters.
+\item The feed-forward network has $8 \cdot d^2 + 5 \cdot d$ parameters:  The matrices $W_1$ and $W_2$ contain
+      $4 \cdot d^2$ parameters each, while the vectors $\mathbf{b}_1$ and $\mathbf{b}_2$ have the dimensions $4 \cdot d$ and $d$.
+\item Every normalization has $2 \cdot d$ parameters.  There are two normalizations in every block and one at the end.
+\end{enumerate}
+Altogether, a block has $12 \cdot d^2 + 10 \cdot d$ parameters and the number of parameters of the model is
+\\[0.2cm]
+\hspace*{1.3cm}
+\colorbox{red}{\framebox{\colorbox{orange}{
+$(v + n) \cdot d + m \cdot (12 \cdot d^2 + 10 \cdot d) + 2 \cdot d$.}}}
+\\[0.2cm]
+Note that the number of heads does not matter.  We use a model with the parameters
+\\[0.2cm]
+\hspace*{1.3cm}
+$v = 2\,256$, \quad $n = 128$, \quad $d = 192$, \quad $h = 6$, \quad and \quad $m = 4$.
+\\[0.2cm]
+This model has $2\,235\,264$ parameters.
+\FloatBarrier
+
+\section{Training}
+In this section, we train our model with the novel \textsl{Moby Dick}.  The first $90\%$ of the novel are used as training data.  These
+are $351\,394$ tokens.  The remaining $10\%$ are the \blue{validation data}, \index{validation data} which are only used to check
+the quality of the model.  This is necessary, because our model has more than six times as many parameters as there are tokens in the training
+data.  Hence, it could just learn the training data by heart.
+
+A sequence of $n+1$ consecutive tokens $t_0, t_1, \cdots, t_n$ provides $n$ training examples at once:  For every position
+$i \in \{0, \cdots, n-1\}$, the model has to predict the token $t_{i+1}$ from the tokens $t_0, \cdots, t_i$.  For example,
+the text \textsl{Call me Ishmael.} provides the following training examples:
+\\[0.2cm]
+\hspace*{1.3cm}
+$
+\begin{array}{lcl}
+  \texttt{'C'}                                                   & \rightarrow & \texttt{'all'}                  \\
+  \texttt{'C'}, \texttt{'all'}                                   & \rightarrow & \texttt{'\textvisiblespace me'} \\
+  \texttt{'C'}, \texttt{'all'}, \texttt{'\textvisiblespace me'}  & \rightarrow & \texttt{'\textvisiblespace I'}  \\
+  \texttt{'C'}, \texttt{'all'}, \texttt{'\textvisiblespace me'}, \texttt{'\textvisiblespace I'} & \rightarrow & \texttt{'sh'} \\
+  \multicolumn{1}{c}{\vdots} & & \multicolumn{1}{c}{\vdots}
+\end{array}
+$
+\\[0.2cm]
+As attention is causal, the model computes the predictions for all $n$ positions at the same time.
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \footnotesize,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.0cm,
+              ]{python3}
+    def get_batch(Data: Tensor, b: int, n: int) -> tuple[Tensor, Tensor]:
+        Starts    = torch.randint(len(Data) - n, (b, 1), device=device)
+        Positions = Starts + torch.arange(n, device=device)
+        return Data[Positions], Data[Positions + 1]
+
+    def cross_entropy(Z: Tensor, Y: Tensor) -> Tensor:
+        return F.cross_entropy(Z.flatten(0, 1), Y.flatten())
+
+    def batch_loss(model: GPT, Data: Tensor, b: int) -> Tensor:
+        X, Y = get_batch(Data, b, model.n)
+        return cross_entropy(model(X), Y)
+
+    def train(model: GPT, Train: Tensor, Valid: Tensor, b: int, steps: int) -> list[Measurement]:
+        optimizer = torch.optim.AdamW(model.parameters(), lr=0.001)
+        History: list[Measurement] = []
+        start = time.time()
+        for step in range(1, steps + 1):
+            loss = batch_loss(model, Train, b)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            if step % 500 == 0:
+                train_loss = estimate_loss(model, Train, b, 50)
+                valid_loss = estimate_loss(model, Valid, b, 50)
+                History.append((step, train_loss, valid_loss))
+                print(f'{step:>5} steps, {time.time() - start:>4.0f} seconds: '
+                      f'training loss {train_loss:.2f}, validation loss {valid_loss:.2f}')
+        model.eval()
+        return History
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Training the model.}
+\label{fig:lm-train}
+\end{figure}
+
+\noindent
+We use stochastic gradient descent, which has been discussed in Chapter \ref{chapter:neural-networks}.  Hence, every step uses only a small
+random part of the training data, which is called a \blue{batch}. \index{batch}  Figure \ref{fig:lm-train} on page
+\pageref{fig:lm-train} shows the implementation.
+\begin{enumerate}
+\item The function \texttt{get\_batch} randomly chooses \texttt{b} sequences of length \texttt{n}.  It returns two matrices.  Every
+      row of the first matrix contains the tokens $t_0, \cdots, t_{n-1}$ of a sequence, while the corresponding row of the second matrix
+      contains the tokens $t_1, \cdots, t_n$ that have to be predicted.
+\item The function \texttt{cross\_entropy} computes the loss.  The function \texttt{F.cross\_entropy} from the PyTorch library first applies
+      the function \texttt{softmax} to the logits and then computes the average of the numbers $-\ln(p_k)$.
+\item The function \texttt{batch\_loss} computes the loss of the model for a random batch.
+\item The function \texttt{train} performs the given number of steps.  In every step, the loss of a random batch is computed.  The method
+      \texttt{backward} computes the gradient of the loss with respect to all parameters via reverse mode automatic differentiation, and
+      the method \texttt{step} changes the parameters.  Before that, the method \texttt{zero\_grad} deletes the gradient of the previous step.
+
+      Instead of plain gradient descent, we use a variant that is called \texttt{AdamW}. \index{AdamW}  This algorithm adapts the size of the
+      steps to every single parameter.
+
+      Every 500 steps, both the loss for the training data and the loss for the validation data are estimated.  The function
+      \texttt{estimate\_loss}, which is not shown here, switches off dropout and computes the average loss of 50 random batches.
+\end{enumerate}
+\FloatBarrier
+
+\begin{figure}[!ht]
+\centering
+\epsfig{file=Figures/small-gpt-loss.pdf, scale=0.75}
+\caption{The loss during the training.}
+\label{fig:small-gpt-loss}
+\end{figure}
+
+\noindent
+We train the model for $3\,000$ steps with batches of $32$ sequences.  On the graphics processor of an Apple M1 Max, this takes less than five minutes.
+Figure \ref{fig:small-gpt-loss} on page \pageref{fig:small-gpt-loss} shows how the loss changes during the training.  The dashed line is the loss of
+the model that only uses the frequencies of the tokens.
+\begin{enumerate}
+\item After only $500$ steps, the loss is much smaller than the loss of this simple model.  Therefore, our model makes use of the previous tokens.
+\item The loss for the training data keeps decreasing until it reaches $3.50$.  In contrast, the loss for the validation data
+      hardly changes after $2\,000$ steps, and in the end it is $4.34$.  From then on, the model mainly learns the training data by heart, i.e.~we
+      observe \blue{overfitting}. \index{overfitting}  If we continued the training, the loss for the validation data would even increase again.
+\item The perplexity for the validation data has decreased from about $2\,256$ to $\exp(4.34) \approx 77$.
+\end{enumerate}
+In order to train a better model, we would need more text.
+
+\section{Results \label{sec:lm-results}}
+In this section, we use the trained model to generate text.  Afterwards, we inspect the vectors that it has learned.  Your
+results will differ slightly from the results shown here, because the computations on a graphics processor are not exactly
+reproducible.
+
+\subsection{Generating Text}
+We have already seen that a text is generated by predicting the next token again and again.  It is useful to have a parameter that controls how
+adventurous the model is.  This parameter is a positive number $T$, which is called the \blue{temperature}. \index{temperature}  The logits
+are divided by the temperature before the function \texttt{softmax} is applied:
+\\[0.2cm]
+\hspace*{1.3cm}
+\colorbox{red}{\framebox{\colorbox{orange}{
+$\ds \mathbf{p} := \texttt{softmax}\Bigl(\frac{1}{T} \cdot \mathbf{z}\Bigr)$.}}}
+\begin{enumerate}
+\item If $T = 1$, the probabilities are not changed.
+\item If $T < 1$, the differences between the logits are increased.  Hence, tokens that are likely get even more likely.
+\item If $T > 1$, the differences between the logits are decreased.  Hence, unlikely tokens are chosen more often.
+\end{enumerate}
+
+\begin{figure}[!ht]
+\centering
+\begin{minted}[ frame         = lines,
+                framesep      = 0.3cm,
+                firstnumber   = 1,
+                fontsize      = \small,
+                bgcolor       = sepia,
+                numbers       = left,
+                numbersep     = -0.2cm,
+                xleftmargin   = 0.3cm,
+                xrightmargin  = 0.3cm,
+              ]{python3}
+    def predict(model: GPT, IDs: list[int], temperature: float) -> Tensor:
+        with torch.no_grad():
+            Z = model(torch.tensor(IDs[-model.n:], device=device))
+        return F.softmax(Z[-1] / temperature, dim=0)
+
+    def generate(model: GPT, text: str, k: int, temperature: float) -> str:
+        IDs = encode(text, Ranks, Vocab)
+        for _ in range(k):
+            P    = predict(model, IDs, temperature)
+            IDs += [ int(torch.multinomial(P, 1)) ]
+        return decode(IDs, Vocab)
+\end{minted}
+\vspace*{-0.3cm}
+\caption{Generating text.}
+\label{fig:lm-generate}
+\end{figure}
+
+\noindent
+Figure \ref{fig:lm-generate} on page \pageref{fig:lm-generate} shows the implementation.
+\begin{enumerate}
+\item The function \texttt{predict} computes the probabilities of the next token.  As the model cannot process more than \texttt{model.n} tokens, only
+      the last \texttt{model.n} tokens are used.  The model computes the logits for every position, but we only need the logits for the
+      last position, which are given as \texttt{Z[-1]}.
+\item The function \texttt{generate} extends the given text by \texttt{k} tokens.  The function \texttt{torch.multinomial} randomly
+      chooses the index of the next token according to the probabilities \texttt{P}.  The functions \texttt{encode} and \texttt{decode} convert a
+      text into a list of token IDs and vice versa.
+\end{enumerate}
+\FloatBarrier
+
+\noindent
+Starting with the words \textsl{The captain} and using the temperature $T = 0.8$, the model has written the following text:
+\begin{verbatim}
+    The captain's way--that
+    in account of the beginning and bone fetry, was soon staming to
+    them that he had struck, they had no smaller on board to sea-before you.
+
+    "I don't you think Captain Peleg."
+
+    "Though the resting of the Pequod?"
+
+    "Is to getting the Phyle, that I'll be tell you what, Queequeg?" And
+    I did not know that the book-arryed whale-masts at such a unsuried
+    those grounds, when an entersmannerly the whale waits
+\end{verbatim}
+This text resembles \textsl{Moby Dick}:  It uses the vocabulary, the punctuation, and the line breaks of the novel.  Quotation marks
+that have been opened are closed again, and Captain Peleg and Queequeg are characters of the novel.  However, the text does not make any sense and some of the words do not exist, since
+they are composed of tokens that do not belong together.  For the temperature $T = 0.2$, the text gets monotonous:
+\begin{verbatim}
+    The captain's
+    wand-turch of the Pequod's deck; and the Pequod was standing in the
+    boat's deck, and the Pequod's mates were standing in the Pequod's boats,
+    and standing close to the ship's deck, and the Pequod's crew, and the
+    harpooneer was standing in the Pequod's boats, and the Pequod's boats
+    boat's boats were standing
+\end{verbatim}
+If the temperature is $T = 1.5$, the text contains a lot of words that do not exist, e.g.~\textsl{respiding} or \textsl{lifeiquhed}.
+
+\subsection{Similar Tokens}
+Finally, we inspect the vectors of the tokens, i.e.~the rows of the matrix $E$.  The similarity of two vectors
+$\mathbf{x}$ and $\mathbf{y}$ is measured by the cosine of the angle between them, which is known as the
+\href{https://en.wikipedia.org/wiki/Cosine_similarity}{cosine similarity}: \index{cosine similarity}
+\\[0.2cm]
+\hspace*{1.3cm}
+$\ds \cos(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{x}\| \cdot \|\mathbf{y}\|}$.
+\\[0.2cm]
+Table \ref{tab:similar-tokens} on page \pageref{tab:similar-tokens} shows those tokens whose vectors are most similar to the vectors of some given tokens.
+
+\begin{table}[!ht]
+  \centering
+  \begin{tabular}{|l|l|}
+  \hline
+  token & most similar tokens \\
+  \hline
+  \hline
+  \textsl{he} & \textsl{we}, \textsl{I}, \textsl{it}, \textsl{she}, \textsl{they}, \textsl{there} \\
+  \hline
+  \textsl{two} & \textsl{three}, \textsl{four}, \textsl{ten}, \textsl{other}, \textsl{several}, \textsl{five} \\
+  \hline
+  \textsl{said} & \textsl{says}, \textsl{cried}, \textsl{told}, \textsl{saying}, \textsl{heard}, \textsl{thought} \\
+  \hline
+  \textsl{ship} & \textsl{Pequod}, \textsl{whale}, \textsl{boat}, \textsl{vessel}, \textsl{night}, \textsl{man} \\
+  \hline
+  \textsl{his} & \textsl{the}, \textsl{its}, \textsl{their}, \textsl{my}, \textsl{a}, \textsl{our} \\
+  \hline
+  \textsl{could} & \textsl{did}, \textsl{would}, \textsl{should}, \textsl{might}, \textsl{can}, \textsl{will} \\
+  \hline
+  \textsl{upon} & \textsl{from}, \textsl{on}, \textsl{by}, \textsl{between}, \textsl{against}, \textsl{at} \\
+  \hline
+  \end{tabular}
+  \caption{Tokens with similar vectors.}
+  \label{tab:similar-tokens}
+\end{table}
+
+\noindent
+This result is remarkable:  Pronouns are similar to pronouns, numbers are similar to numbers, and auxiliary verbs are similar to auxiliary verbs.  The word
+\textsl{his} is similar to \textsl{the} and \textsl{its}, because all of these words can be used in front of a noun.
+Nobody has told the model anything about grammar.  It has discovered these similarities on its own, because they are useful for predicting the next token.
+
+\begin{figure}[!ht]
+\centering
+\epsfig{file=Figures/small-gpt-tokens.pdf, scale=0.65}
+\caption{A map of some tokens.}
+\label{fig:small-gpt-tokens}
+\end{figure}
+
+Figure \ref{fig:small-gpt-tokens} on page \pageref{fig:small-gpt-tokens} shows a map of some tokens.  As the vectors have $192$ components, they have been
+projected onto a plane.  This plane has been chosen so that as much as possible of the differences between these vectors is
+preserved.  This method is known as \href{https://en.wikipedia.org/wiki/Principal_component_analysis}{principal component analysis}.
+\index{principal component analysis}  The pronouns, the numbers, and the verbs form three separate groups.
+\FloatBarrier
+
+\exercise
+Modify the notebook
+\href{https://github.com/karlstroetmann/Artificial-Intelligence/blob/master/Python/Chapter-10/02-Small-GPT.ipynb}{02-Small-GPT.ipynb}
+so that the position vectors are not used and train this model.
+\begin{enumerate}[(a)]
+\item Compare the loss for the validation data with the result shown in Figure \ref{fig:small-gpt-loss}.
+\item If the model had only a single block, then the prediction for the last position would not depend on the order of the previous tokens.
+      Explain why the order does have an influence if there are several blocks.
+
+      \textbf{Hint}: Which positions can be seen by the position $j$ in the first block?  \eox
+\end{enumerate}
+
+\section{From Our Model to ChatGPT}
+Table \ref{tab:gpt-comparison} on page \pageref{tab:gpt-comparison} compares our model with the smallest version of \textsc{Gpt}-2, which was published by
+OpenAI in 2019 \cite{radford:2019}.
+
+\begin{table}[!ht]
+  \centering
+  \begin{tabular}{|l|r|r|}
+  \hline
+                                & our model         & \textsc{Gpt}-2     \\
+  \hline
+  \hline
+  number of different tokens $v$ & $2\,256$         & $50\,257$          \\
+  \hline
+  context length $n$             & $128$            & $1\,024$           \\
+  \hline
+  dimension $d$ of the vectors   & $192$            & $768$              \\
+  \hline
+  attention heads $h$ per block  & $6$              & $12$               \\
+  \hline
+  blocks $m$                     & $4$              & $12$               \\
+  \hline
+  number of parameters           & $2.2$ million    & $124$ million      \\
+  \hline
+  size of the training data      & $1.2$ MB          & $40$ GB            \\
+  \hline
+  \end{tabular}
+  \caption{Comparison of our model with \textsc{Gpt}-2.}
+  \label{tab:gpt-comparison}
+\end{table}
+
+\noindent
+Apart from minor details, the program that we have developed in this chapter is the program that is needed for \textsc{Gpt}-2.  Hence, the difference between
+a model that writes nonsense and a model that writes meaningful sentences is not the algorithm but rather the size of the model and the amount of text that has
+been used for the training.  This development has continued:  \textsc{Gpt}-3, which was published in 2020, already has $175$ billion parameters
+\cite{brown:2020}.
+
+However, a language model is not yet a chatbot.  It only continues a text.  If the text is a question, then a list of further questions might be a
+plausible continuation.  Ouyang et al.~\cite{ouyang:2022} describe how a language model is turned into an assistant that answers questions and
+follows instructions.  After the \blue{pre-training}, \index{pre-training} which is the training that we have discussed in this chapter, the
+training is continued in three steps:
+\begin{enumerate}
+\item People write examples of instructions together with good answers.  The model is trained to predict the tokens of these answers.  This step is known
+      as \blue{supervised fine-tuning}. \index{fine-tuning}
+\item The model generates several answers to the same question, and people rank these answers.  These rankings are used to train a second model, which
+      is called the \blue{reward model}. \index{reward model}  It predicts how much people like a given answer.
+\item The language model is trained to generate answers that the reward model likes.  This step is known as
+      \href{https://en.wikipedia.org/wiki/Reinforcement_learning_from_human_feedback}{reinforcement learning from human feedback}.
+      \index{reinforcement learning from human feedback}
+\end{enumerate}
+The result is still a language model, i.e.~it still computes the probabilities of the next token.  In particular, it generates answers that are
+\blue{plausible}, but there is no guarantee that these answers are \blue{true}.  Therefore, the answers of a chatbot have to be checked.
+
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "artificial-intelligence"
+%%% End:
