@@ -952,7 +952,9 @@ $
 \end{array}
 $
 \\[0.2cm]
-As attention is causal, the model computes the predictions for all $n$ positions at the same time.
+These examples have different lengths, but the model does not process them one by one.  It reads the whole sequence
+$t_0, \cdots, t_{n-1}$ at once and computes the predictions for all $n$ positions at the same time.  As attention is causal, the
+prediction at position $i$ only uses the tokens $t_0, \cdots, t_i$.
 
 \begin{figure}[!ht]
 \centering
