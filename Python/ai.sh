@@ -13,6 +13,7 @@ pip install ply
 pip install regex
 pip install mypy
 pip install nb-mypy
+pip install --upgrade mypy
 pip install z3-solver
 pip install nbimporter
 pip install git+https://github.com/reclinarka/problem_visuals
