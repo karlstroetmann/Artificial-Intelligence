@@ -98,9 +98,12 @@ serious drawback.
 \begin{enumerate}
 \item If every \blue{word} is a token, then the number of different tokens is huge.  Furthermore, the model cannot deal
       with words that did not occur in the training data.
-\item If every \blue{character} is a token, then there are only a few different tokens and there are no unknown words.
-      However, a text consists of many more characters than words.  As the context length of a language model is
-      limited, the model would only be able to look at a short piece of text.
+\item If every \blue{character} is a token, then an English text has only a few different tokens:  The novel
+      \textsl{Moby Dick} contains just $80$ different characters.  Furthermore, every word that is composed of these
+      characters can be represented, even if it did not occur in the training data.  However, a text consists of many
+      more characters than words.  As the context length of a language model is limited, the model would only be able
+      to look at a short piece of text.  Besides, there are more than $100\,000$ Unicode characters.  We will discuss in
+      Section \ref{sec:lm-texts} how to deal with texts that contain arbitrary characters.
 \end{enumerate}
 \href{https://en.wikipedia.org/wiki/Byte-pair_encoding}{Byte pair encoding} \index{byte pair encoding} is a compromise:
 Frequent words are a single token, while rare words are composed of several tokens.  Its use for splitting words was
@@ -325,7 +328,7 @@ be inefficient to try all rules one after the other.  The implementation that is
 \end{enumerate}
 \FloatBarrier
 
-\subsection{From Words to Texts}
+\subsection{From Words to Texts \label{sec:lm-texts}}
 Two problems remain to be solved before byte pair encoding can be applied to an arbitrary text.
 \begin{enumerate}
 \item There are more than $100\,000$ different
