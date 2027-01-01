@@ -46,19 +46,35 @@ there are $v$ different tokens and that these tokens are numbered.  Hence, every
 from the set $\{0, \cdots, v-1\}$.  This number is called its \blue{token ID}. \index{token ID}
 
 \begin{Definition}[Language Model]
-  Assume that $v$ is the number of different tokens and that $n \in \mathbb{N}$.
-  A \blue{language model} \index{language model} with \blue{context length} \index{context length} $n$ is a
-  function that takes a non-empty list $[t_0, t_1, \cdots, t_{k-1}]$ of at most $n$ token IDs and returns a vector
-  $\mathbf{p} \in \mathbb{R}^v$ such that
+  A \blue{language model} \index{language model} is a triple of the form
   \\[0.2cm]
   \hspace*{1.3cm}
-  $\ds p_i \geq 0$ \quad for all $i \in \{0, \cdots, v-1\}$ \quad and \quad $\ds\sum\limits_{i=0}^{v-1} p_i = 1$.
+  $\mathcal{L} = \langle \mathcal{T}, n, \mathtt{predict} \rangle$
   \\[0.2cm]
-  The number $p_i$ is interpreted as the \blue{conditional probability} that the token $i$ comes next,
-  provided the text starts with the tokens $t_0, t_1, \cdots, t_{k-1}$, i.e.~we have
-  \\[0.2cm]
-  \hspace*{1.3cm}
-  $p_i = P(t_k = i \;|\; t_0, t_1, \cdots, t_{k-1})$.  \eoxs
+  where
+  \begin{enumerate}
+  \item $\mathcal{T} = \{0, \cdots, v-1\}$ is the set of token IDs, where $v$ is the number of different tokens.
+  \item $n \in \mathbb{N}$ is the \blue{context length}. \index{context length}  This is the maximal number of tokens
+        that the model can use for a prediction.  We assume $n \geq 1$.
+  \item \texttt{predict} is a function that takes a non-empty list of at most $n$ token IDs as input and returns a
+        vector of $v$ probabilities, i.e.~we have
+        \\[0.2cm]
+        \hspace*{1.3cm}
+        $\ds \mathtt{predict}: \bigcup\limits_{k=1}^{n} \mathcal{T}^k \rightarrow [0,1]^v$,
+        \\[0.2cm]
+        where $\mathcal{T}^k$ is the set of all lists of length $k$ of token IDs.
+        If $\mathbf{p} = \mathtt{predict}\bigl([t_0, t_1, \cdots, t_{k-1}]\bigr)$, then the components of $\mathbf{p}$
+        have to satisfy
+        \\[0.2cm]
+        \hspace*{1.3cm}
+        $\ds \sum\limits_{i=0}^{v-1} p_i = 1$.
+        \\[0.2cm]
+        The number $p_i$ is interpreted as the \blue{conditional probability} that the token $i$ comes next,
+        provided the text starts with the tokens $t_0, t_1, \cdots, t_{k-1}$, i.e.~we have
+        \\[0.2cm]
+        \hspace*{1.3cm}
+        $p_i = P(t_k = i \;|\; t_0, t_1, \cdots, t_{k-1})$.  \eoxs
+  \end{enumerate}
 \end{Definition}
 
 \example
@@ -66,6 +82,11 @@ Given the text \textsl{the White}, the model that we develop in this chapter pre
 \textsl{Whale} with a probability of about $67\%$.  Given the text \textsl{Captain}, it predicts that the next word is
 either \textsl{Peleg} or \textsl{Ahab} with a probability of about $50\%$.  Both of them are captains in the novel
 \textsl{Moby Dick}.  \eox
+
+\remark
+The function \texttt{predict} can be applied to lists of any length $k \leq n$.  During the training,
+the model only processes lists of length $n$.  We will see later that such a list provides a training example for
+every length $k \in \{1, \cdots, n\}$.  \eox
 
 \noindent
 At first sight, predicting the next token does not seem to be very useful.  However, a language model is able to write
