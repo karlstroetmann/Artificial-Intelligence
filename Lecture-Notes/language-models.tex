@@ -385,7 +385,7 @@ $(\texttt{'\textvisiblespace t'}, \texttt{'he'})$.
 \\[0.2cm]
 Hence, after only five steps the frequent word \texttt{'\textvisiblespace the'} is a single token.  The
 longest token of the vocabulary is \texttt{'\textvisiblespace harpooneers'}.  This reveals that the merge rules have been
-learned from a novel about whaling.  The first sentence of the novel, \textsl{Call me Ishmael.}, is split into eight tokens:
+learned from a novel about whaling.  The first sentence of the novel, \textsl{``Call me Ishmael.''}, is split into eight tokens:
 \\[0.2cm]
 \hspace*{1.3cm}
 \texttt{'C'}, \texttt{'all'}, \texttt{'\textvisiblespace me'}, \texttt{'\textvisiblespace I'}, \texttt{'sh'},
@@ -510,8 +510,8 @@ the matrix $E$ is filled with random numbers.  These numbers are parameters of t
 network.  Hence, they are changed during the training.  Nobody tells the model what these vectors should look
 like, but we will see in Section \ref{sec:lm-results} that tokens that are used in a similar way end up with similar vectors.
 
-The order of the tokens is important:  The sentences \textsl{the whale killed the captain} and \textsl{the captain killed the
-whale} consist of the same words but have a different meaning.  However, the vector $E_t$ of a token $t$ is the same at every
+The order of the tokens is important:  The sentences \textsl{``the whale killed the captain''} and \textsl{``the captain killed the
+whale''} consist of the same words but have a different meaning.  However, the vector $E_t$ of a token $t$ is the same at every
 position.  In the next section, the vectors of the previous tokens will be combined by computing weighted averages, where the
 weights depend on these vectors but not on their positions.  As a sum does not depend on the order of its summands, the
 information about the order would be lost.  Therefore, we use a second matrix
@@ -539,7 +539,7 @@ So far, the vector of a token does not depend on the text in which this token oc
 following text:
 \\[0.2cm]
 \hspace*{1.3cm}
-\textsl{The old captain had only one leg.  He was looking for the whale.}
+\textsl{``The old captain had only one leg.  He was looking for the whale.''}
 \\[0.2cm]
 In order to predict how this text continues, it is important to know that \textsl{He} refers to the captain.  Hence, the
 vector at the position of \textsl{He} has to collect information from previous positions.  This is the
@@ -965,7 +965,7 @@ data.  Hence, it could just learn the training data by heart.
 
 A sequence of $n+1$ consecutive tokens $t_0, t_1, \cdots, t_n$ provides $n$ training examples at once:  For every position
 $i \in \{0, \cdots, n-1\}$, the model has to predict the token $t_{i+1}$ from the tokens $t_0, \cdots, t_i$.  For example,
-the text \textsl{Call me Ishmael.} provides the following training examples:
+the text \textsl{``Call me Ishmael.''} provides the following training examples:
 \\[0.2cm]
 \hspace*{1.3cm}
 $
