@@ -1007,11 +1007,11 @@ subtle points that might easily be overlooked otherwise, we proceed to discuss t
         X = np.reshape(x, (n,1))
         X = np.append(np.ones((n, 1)), X, axis=-1)
         y = 2 * y - 1
-        start   = np.zeros((2,))
-        eps     = 10 ** -8
-        f       = lambda w: ll(X, y, w)
-        gradF   = lambda w: gradLL(X, y, w)
-        w, _, _ = gradient_ascent.findMaximum(f, gradF, start, eps)
+        start = np.zeros((2,))
+        eps   = 10 ** -8
+        f     = lambda w: ll(X, y, w)
+        gradF = lambda w: gradLL(X, y, w)
+        w, _  = gradient_ascent.findMaximum(f, gradF, start, eps)
         return w
 \end{minted}
 
